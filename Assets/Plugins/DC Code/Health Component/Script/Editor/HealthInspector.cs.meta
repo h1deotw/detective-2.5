@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: a89ec3442340e2141883dc9670ea8a78
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 254426
+  packageName: Health System
+  packageVersion: 1.0.0
+  assetPath: Assets/Plugins/DC Code/Health Component/Script/Editor/HealthInspector.cs
+  uploadId: 596109

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 0c96db0fb1c1a7745992916b5fc8887e
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 254426
+  packageName: Health System
+  packageVersion: 1.0.0
+  assetPath: Assets/Plugins/DC Code/Health Component/Misc (Can Delete)/TestHealthScript.cs
+  uploadId: 596109

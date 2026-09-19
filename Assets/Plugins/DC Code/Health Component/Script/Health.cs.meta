@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: a662653b341643a40ac9a323c1f12ae3
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 254426
+  packageName: Health System
+  packageVersion: 1.0.0
+  assetPath: Assets/Plugins/DC Code/Health Component/Script/Health.cs
+  uploadId: 596109
