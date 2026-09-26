@@ -10,7 +10,7 @@
 
 | Задача | Ветка | Статус | Кто/где |
 |---|---|---|---|
-| Этап 1. Система здоровья/урона + HP-бар (`DamageDealer`, `PlayerHealth`, `PlayerHealthUI`) | feature_health | готово | тег `v0.1`, коммит `857c7fb` |
-| Этап 2. Взаимодействие: подбор аптечки через зону-триггер и кнопку E (`HealPickup`, `InteractionSceneSetup`) | feature_health | готово | тег `v0.1`, коммит `857c7fb` |
+| Этап 1. Система здоровья/урона + HP-бар (`DamageDealer`, `PlayerHealth`, `PlayerHealthUI`) | feature_health | готово (доработка возможна в др. чате) | тег `v0.1`, коммит `857c7fb` |
+| Этап 2. Взаимодействие: подбор аптечки через зону-триггер и кнопку E (`HealPickup`, `InteractionSceneSetup`) | feature_health | готово (доработка возможна в др. чате) | тег `v0.1`, коммит `857c7fb` |
 | Этап 3. — (задача выбирается пользователем) | — | ждёт запуска | — |
 | Бэкап основного проекта перед импортом Easy Interaction System | — | готово | чат A; путь: `D:\Downloads\Unity Project\_backups\Detective 2.5 d game\2026-09-19_pre-easy-interaction` (Assets/Packages/ProjectSettings/UserSettings, 2181 файл, без Library) |
