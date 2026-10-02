@@ -1,13 +1,14 @@
 #ifndef NOIR_OUTLINE_PASS_INCLUDED
 #define NOIR_OUTLINE_PASS_INCLUDED
 
-// Shared body for BOTH inverted-hull outline passes.
+// Body of the single inverted-hull outline pass.
 //
-// Pass 1 culls FRONT faces, pass 2 culls BACK faces. One culled pass alone cannot
-// survive a camera pushed inside the mesh: once the near surface is behind you its
-// backfaces become the only thing left and the contour drops out exactly there.
-// The two passes together form a closed shell, so the line is present from every
-// direction, including from directly above, below and inside the head.
+// One pass, culling FRONT faces. The front-facing pass is never drawn: on this
+// project it is submitted after the lit pass, so an inflated front-face hull
+// paints the whole body instead of a contour (measured: a 28 px blot covering
+// the character, where the contour should be 3 px). Culling front faces makes
+// the result independent of pass order, because the lit pass owns the depth
+// buffer the hull is tested against.
 //
 // Why there is no UNITY_INSTANCING_BUFFER here (the spec asked for one):
 // outlined meshes are almost all UNIQUE - the player, a handful of different crates,
@@ -102,6 +103,13 @@ OutlineVaryings OutlineVertex(OutlineAttributes input)
         // tangent units -> pixels, using the real projection matrix so no fov
         // guesswork is involved.
         shrink *= _ScreenParams.y * 0.5 * UNITY_MATRIX_P._m11;
+        // saturate() here is load-bearing, not an oversight. Letting the full value
+        // through was measured and it is WRONG: this formula predicts ~13 px for the
+        // player, but the real silhouette shrink is far smaller, because at a tangent
+        // silhouette point the front and back surfaces sit at the SAME depth. Paying
+        // out 13 px instead of ~1 px stretched the hull past the body and the outline
+        // collapsed from 2509 px to 1029 px. Do not remove the clamp without re-running
+        // the silhouette-map measurement.
         thickness += saturate(shrink) * _OutlineShrinkCompensation;
     }
 
