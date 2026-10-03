@@ -182,8 +182,35 @@ public class OutlineManager : MonoBehaviour
         get { return _entryCount; }
     }
 
+    // Активный менеджер. Рендер-фича берёт список отсюда, чтобы не искать
+    // менеджер поиском по сцене каждый кадр.
+    public static OutlineManager Active { get; private set; }
+
+    // Отдаёт рендереры с включённым контуром в переиспользуемый список.
+    // Список чистится и заполняется заново каждый кадр, поэтому переиспользуй
+    // свой экземпляр List<Renderer> - новый создавать не нужно.
+    public void FillOutlineRenderers(System.Collections.Generic.List<Renderer> results)
+    {
+        for (int i = 0; i < _entryCount; i++)
+        {
+            Entry e = _entries[i];
+            if (e != null && e.Enabled && e.Renderer != null && e.Renderer.enabled)
+            {
+                results.Add(e.Renderer);
+            }
+        }
+    }
+
+    // Статик обнуляется на domain reload, а Awake в play mode повторно не
+    // вызывается - поэтому восстанавливаем ссылку и на включении объекта.
+    private void OnEnable()
+    {
+        Active = this;
+    }
+
     private void Awake()
     {
+        Active = this;
         BuildCache();
 
         _pending = new PendingChange[Mathf.Max(1, _pendingCapacity)];

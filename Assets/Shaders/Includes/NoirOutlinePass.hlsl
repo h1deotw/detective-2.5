@@ -29,6 +29,10 @@ float OutlineClockWidth()  { return SteppedHold(_StepFps, _StepHold); }
 float OutlineClockInk()    { return SteppedHold(_StepFps * 0.77, _StepHold); }
 float OutlineClockColor()  { return SteppedHold(_StepFps * 1.31, _StepHold) + _PulseSeed * 0.017; }
 
+// Глобал от NoirOutlineRendererFeature: 1 = рисовать экранную обводку и не
+// выдавливать хулл. Объявлен здесь, потому что используется только в этом файле.
+float _NoirOutlineHullOff;
+
 struct OutlineAttributes
 {
     float4 positionOS : POSITION;
@@ -172,6 +176,12 @@ half4 OutlineFragment(OutlineVaryings input) : SV_Target
     #endif
 
     if (_OutlineOn < 0.5)
+        discard;
+
+    // Переключатель «экранная обводка вместо хулла»: ставится глобалом из
+    // NoirOutlineRendererFeature. Название с Off - потому что глобалы в Unity
+    // по умолчанию 0, и при uninitialized хулл обязан остаться включённым.
+    if (_NoirOutlineHullOff > 0.5)
         discard;
 
     #if defined(_ALPHATEST_ON)
