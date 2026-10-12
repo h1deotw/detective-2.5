@@ -5,7 +5,7 @@ public class DialogueRunner : MonoBehaviour
 {
     public static DialogueRunner Instance { get; private set; }
 
-    public static bool IsOpen => Instance != null && Instance._graph != null && Instance._graph.IsRunning;
+    public static bool IsOpen => Instance != null && Instance._graph != null && !Instance._graph.IsFinished;
 
     public static event Action<DialogueSO> DialogueStarted;
     public static event Action DialogueEnded;
@@ -71,6 +71,19 @@ public class DialogueRunner : MonoBehaviour
             return;
 
         _graph.Choose(index);
+        if (_graph.IsFinished)
+        {
+            EndDialogue();
+        }
+    }
+
+    // Игрок закрывает терминальную реплику (узел без ответов).
+    public void Continue()
+    {
+        if (_graph == null || !_graph.IsRunning)
+            return;
+
+        _graph.Continue();
         if (_graph.IsFinished)
         {
             EndDialogue();
