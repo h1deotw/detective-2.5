@@ -177,9 +177,12 @@ public class OutlineManager : MonoBehaviour
         get { return _targets != null ? _targets.Length : 0; }
     }
 
+    // Валидное число рендереров возможно только вместе с массивом записей.
+    // После пересборки скриптов (domain reload) управляемый _entries теряется,
+    // а _entryCount может остаться прежним: тогда 0 - единственное честное число.
     public int RendererCount
     {
-        get { return _entryCount; }
+        get { return _entries != null ? _entryCount : 0; }
     }
 
     // Активный менеджер. Рендер-фича берёт список отсюда, чтобы не искать
@@ -191,6 +194,13 @@ public class OutlineManager : MonoBehaviour
     // свой экземпляр List<Renderer> - новый создавать не нужно.
     public void FillOutlineRenderers(System.Collections.Generic.List<Renderer> results)
     {
+        // Кэш теряется на domain reload, а _entryCount может остаться - без этой
+        // проверки проход по _entries падал бы NullReference каждый кадр.
+        if (_entries == null)
+        {
+            return;
+        }
+
         for (int i = 0; i < _entryCount; i++)
         {
             Entry e = _entries[i];
@@ -331,6 +341,11 @@ public class OutlineManager : MonoBehaviour
 
     public void SetState(OutlineTarget target, OutlineState state)
     {
+        if (_entries == null)
+        {
+            return;
+        }
+
         for (int i = 0; i < _entryCount; i++)
         {
             if (_entries[i].Owner == target)
@@ -342,6 +357,11 @@ public class OutlineManager : MonoBehaviour
 
     public void SetOutlineEnabled(OutlineTarget target, bool enabled)
     {
+        if (_entries == null)
+        {
+            return;
+        }
+
         for (int i = 0; i < _entryCount; i++)
         {
             if (_entries[i].Owner == target)
@@ -356,6 +376,11 @@ public class OutlineManager : MonoBehaviour
     // Перекрашивает обводку конкретного объекта поверх текущего состояния.
     public void SetOutlineColor(OutlineTarget target, Color color)
     {
+        if (_entries == null)
+        {
+            return;
+        }
+
         for (int i = 0; i < _entryCount; i++)
         {
             Entry entry = _entries[i];
@@ -391,6 +416,11 @@ public class OutlineManager : MonoBehaviour
 
     public OutlineState GetState(OutlineTarget target)
     {
+        if (_entries == null)
+        {
+            return OutlineTarget.OutlineState.Normal;
+        }
+
         for (int i = 0; i < _entryCount; i++)
         {
             if (_entries[i].Owner == target)
@@ -404,6 +434,11 @@ public class OutlineManager : MonoBehaviour
 
     public bool IsOutlineEnabled(OutlineTarget target)
     {
+        if (_entries == null)
+        {
+            return false;
+        }
+
         for (int i = 0; i < _entryCount; i++)
         {
             if (_entries[i].Owner == target)
@@ -480,7 +515,7 @@ public class OutlineManager : MonoBehaviour
 
     private void Enqueue(int entryIndex, OutlineState state)
     {
-        if (_entryCount == 0)
+        if (_entries == null || _entryCount == 0)
         {
             return;
         }
@@ -705,6 +740,11 @@ public class OutlineManager : MonoBehaviour
 
     private void RecountBatches()
     {
+        if (_entries == null)
+        {
+            return;
+        }
+
         // Реальные draw calls в рантайме не читаются дёшево; здесь считаем
         // число уникальных материалов - надёжный прокси для батчей SRP Batcher.
         // HashSet переиспользуется, иначе каждая смена состояния давала бы GC.
@@ -747,6 +787,11 @@ public class OutlineManager : MonoBehaviour
 
     private int CountVariants()
     {
+        if (_entries == null)
+        {
+            return 0;
+        }
+
         int count = 0;
         for (int i = 0; i < _entryCount; i++)
         {

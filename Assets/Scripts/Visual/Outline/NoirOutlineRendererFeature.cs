@@ -60,8 +60,11 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
     {
         if (OutlineManager.Active != null)
         {
+            // НЕ выходим сразу: самовосстановление ниже должно сработать и для
+            // этого пути. Иначе Active с пустым/устаревшим кэшем (entryCount>0,
+            // entries==null после domain reload) ронял FillOutlineRenderers
+            // каждый кадр, и консоль заваливало NullReferenceException.
             _manager = OutlineManager.Active;
-            return _manager;
         }
 
         if (_manager == null)
@@ -70,7 +73,8 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
         }
 
         // После domain reload кэш рендереров пуст, а Awake не перезапускается -
-        // пересобираем один раз, дальше просто проверяем счётчик.
+        // пересобираем, пока кэш пуст. RendererCount отдаёт 0, если массив записей
+        // потерян, поэтому проверка ловит и рассогласованное состояние.
         if (_manager != null && _manager.RendererCount == 0 && _manager.TargetCount > 0)
         {
             _manager.BuildCache();
