@@ -70,15 +70,28 @@ public class PlayerController : MonoBehaviour
             {
                 var rend = ground.GetComponent<Renderer>();
                 if (rend != null) platformBounds = rend.bounds;
-            }
         }
-        // Сужаем границы внутрь на радиус капсулы (+запас), чтобы капсула
-        // никогда не свисала краем за площадку.
+        }
+        // ����������� ���������� ������� ��� ������������ �������� (+���������?), ����� ����������
+        // ���������� ��� ������������ ��?����? ���� ����������?.
         platformBounds.Expand(new Vector3(
             -(cc.radius + 0.1f) * 2f,
             0f,
             -(cc.radius + 0.1f) * 2f
         ));
+    }
+
+    public void SetPlatformBounds(Collider collider)
+    {
+        if (collider != null)
+        {
+            platformBounds = collider.bounds;
+        }
+    }
+
+    public void SetPlatformBounds(Bounds bounds)
+    {
+        platformBounds = bounds;
     }
 
     void Update()
