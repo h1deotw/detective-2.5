@@ -70,7 +70,7 @@ public class PlayerController : MonoBehaviour
             {
                 var rend = ground.GetComponent<Renderer>();
                 if (rend != null) platformBounds = rend.bounds;
-        }
+            }
         }
         // ����������� ���������� ������� ��� ������������ �������� (+���������?), ����� ����������
         // ���������� ��� ������������ ��?����? ���� ����������?.
