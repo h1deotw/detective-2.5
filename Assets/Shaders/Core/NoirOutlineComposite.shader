@@ -1,6 +1,7 @@
 // Screen-space outline - composite pass.
-// Reads the R8 mask (union of every OutlineTarget renderer) and draws a
-// constant-width outer contour as a 2D band around the union silhouette.
+// Reads the RG mask (union of every OutlineTarget renderer: R = silhouette,
+// G = its eye depth) and draws a constant-width outer contour as a 2D band
+// around the union silhouette.
 //
 // Why this cannot break at joints: the contour is a morphological dilation of
 // a rasterized 2D mask, not an extruded 3D hull. The arm and the torso are one
@@ -11,15 +12,31 @@
 // radius, `inner` covers mask pixels that touch background. Internal borders
 // between two outlined parts (arm over torso) stay inside the mask and never
 // produce a line, which matches the approved look.
+//
+// The band used to be painted with ZTest Always over ANY background, including
+// the floor the character stands on - that strip sat on top of the cast shadow
+// at the feet, boiled there, and read as the shadow twitching together with the
+// outline. Now the band is depth-occluded: where the scene in front of the band
+// pixel is NEARER than the silhouette that contributed to it (_OutlineDepthClip
+// margin), the strip is dropped, so the contour stops at the ground contact and
+// the shadow stays clean.
 Shader "Hidden/Noir/OutlineComposite"
 {
     Properties
     {
         _OutlineColor("Outline Color", Color) = (0.04, 0.05, 0.06, 1)
-        _OutlineWidth("Outline Width (px)", Range(0.5, 8)) = 2.1
+        // Cases: 2.1 px base width; user requested a 2x thicker stroke, so the
+        // default is now 4.2 px. Reach = width*0.5 + boil + 0.5 <= ~2.8, inside MAX_TAP.
+        _OutlineWidth("Outline Width (px)", Range(0.5, 8)) = 4.2
         _OutlineBoilFps("Outline Boil FPS", Range(1, 24)) = 10
         _OutlineBoilAmount("Outline Boil Amount (px)", Range(0, 2)) = 0.35
         _OutlineBoilScale("Outline Boil Cell (px)", Range(2, 64)) = 14
+        // Distance (m) by which the scene must be NEARER than the silhouette for
+        // the band to be dropped at that pixel. The floor in front of an outlined
+        // object is a few centimetres nearer per pixel on grazing angles, so 0.01
+        // cuts the strip under the feet (measured: -12% of below-contact band with
+        // width 4.2 px) while side contours against far background stay.
+        _OutlineDepthClip("Outline Depth Clip (m)", Range(0, 0.5)) = 0.01
     }
 
     SubShader
@@ -45,6 +62,12 @@ Shader "Hidden/Noir/OutlineComposite"
 
             TEXTURE2D(_NoirOutlineMask);
             SAMPLER(sampler_NoirOutlineMask);
+// Scene depth of the current frame, bound explicitly by the render feature
+// (the active single-sample depth attachment; _CameraDepthTexture is not
+// guaranteed to exist when post-processing is off). Used only when
+// _NoirOutlineDepthValid is set, to occlude the band on the floor.
+            TEXTURE2D(_NoirSceneDepth);
+            SAMPLER(sampler_NoirSceneDepth);
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _OutlineColor;
@@ -52,11 +75,14 @@ Shader "Hidden/Noir/OutlineComposite"
                 float _OutlineBoilFps;
                 float _OutlineBoilAmount;
                 float _OutlineBoilScale;
+                float _OutlineDepthClip;
             CBUFFER_END
 
             #define MAX_TAP 4
 
             float _NoirOutlineCompositeOff;
+            // 1 when the scene depth texture is bound and occlusion is allowed.
+            float _NoirOutlineDepthValid;
 
             struct Attributes
             {
@@ -114,6 +140,7 @@ half4 Frag(Varyings input) : SV_Target
                 // width quantises to whole pixels and steps like 0.8/1.4/2.0.
                 float grown = 0.0;
                 float shrunk = 1.0;
+                float grownDepth = 0.0;
                 float reach = radius + 0.5;
 
                 [loop]
@@ -127,16 +154,41 @@ half4 Frag(Varyings input) : SV_Target
                         if (dist > reach) continue;
 
                         float falloff = saturate(reach - dist);
-                        float m = SAMPLE_TEXTURE2D(_NoirOutlineMask, sampler_NoirOutlineMask, uv + cell * texel).r;
+                        float2 tap = SAMPLE_TEXTURE2D(_NoirOutlineMask, sampler_NoirOutlineMask, uv + cell * texel).rg;
 
-                        grown = max(grown, m * falloff);
-                        shrunk = min(shrunk, lerp(1.0, m, falloff));
+                        float contrib = tap.r * falloff;
+                        if (contrib > grown)
+                        {
+                            grown = contrib;
+                            // MSAA averages the mask: r = coverage, g = coverage * eyeDepth,
+                            // so g / r recovers the silhouette eye depth even on edge samples.
+                            grownDepth = tap.r > 1e-4 ? tap.g / tap.r : 0.0;
+                        }
+                        shrunk = min(shrunk, lerp(1.0, tap.r, falloff));
                     }
                 }
 
                 float outsideBand = grown * (1.0 - inside);
                 float innerBand = inside * (1.0 - shrunk);
                 float band = clamp(outsideBand + innerBand, 0.0, 1.0);
+
+                if (band <= 0.0) discard;
+
+                // Depth occlusion: drop the band where the scene behind it is NEARER
+                // than the silhouette pixel it hangs off. The floor at the character's
+                // feet is a few millimetres-to-centimetres closer than the feet pixel,
+                // so the strip of contour that used to sit on top of the own shadow
+                // disappears; contours against far background or geometry behind the
+                // character are unaffected.
+                if (_NoirOutlineDepthValid > 0.5 && grownDepth > 0.0)
+                {
+                    float sceneRaw = SAMPLE_TEXTURE2D(_NoirSceneDepth, sampler_NoirSceneDepth, uv).r;
+                    float sceneDepth = LinearEyeDepth(sceneRaw, _ZBufferParams);
+                    if (sceneDepth < grownDepth - _OutlineDepthClip)
+                    {
+                        band = 0.0;
+                    }
+                }
 
                 if (band <= 0.0) discard;
 

@@ -142,6 +142,9 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
             internal Material material;
             internal MaterialPropertyBlock properties;
             internal RTHandle mask;
+            // Глубина сцены (activeDepthTexture): по ней композит гасит полосу
+            // там, где фон ближе силуэта (пол/тень у ног).
+            internal TextureHandle depth;
         }
 
         public OutlineRenderPass(Material maskMaterial, Material compositeMaterial, List<Renderer> renderers)
@@ -168,7 +171,10 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
 
             RenderTextureDescriptor desc = camDesc;
             desc.depthBufferBits = 0;
-            desc.graphicsFormat = GraphicsFormat.R8_UNorm;
+            // R = маска-силуэт, G = eye-depth силуэта (для depth-occlusion полосы
+            // на полу/тени у ног). Float-формат: у пола на пологом взгляде дельта
+            // глубин - сантиметры, но в значениях ~4-6 м half уже даёт шум.
+            desc.graphicsFormat = GraphicsFormat.R32G32_SFloat;
             desc.depthStencilFormat = GraphicsFormat.None;
             desc.useMipMap = false;
             desc.autoGenerateMips = false;
@@ -267,15 +273,36 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
             {
                 compositeData.material = _compositeMaterial;
                 compositeData.mask = _maskTexture;
+                compositeData.depth = resources.activeDepthTexture;
                 compositeData.properties = _mpb;
 
                 builder.UseTexture(mask, AccessFlags.Read);
+                // Глубина СЦЕНЫ для окклюзии полосы: берём activeDepthTexture, а не
+                // _CameraDepthTexture - последняя создаётся URP только когда постпроцесс/
+                // эффекты явно запрашивают depthTexture (renderPostProcessing=false), а
+                // activeDepth это та же single-sample глубина (MSAA=1), которую маска
+                // уже читает как depth attachment.
+                TextureHandle sceneDepth = resources.activeDepthTexture;
+                bool sdValid = sceneDepth.IsValid();
+                if (sdValid)
+                {
+                    builder.UseTexture(sceneDepth, AccessFlags.Read);
+                }
                 builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.Write);
 
                 builder.SetRenderFunc(static (CompositePassData data, RasterGraphContext context) =>
                 {
                     data.properties.Clear();
                     data.properties.SetTexture(NoirOutlineRendererFeature.MaskTextureId, data.mask);
+                    if (data.depth.IsValid())
+                    {
+                        data.properties.SetTexture(NoirOutlineRendererFeature.SceneDepthId, data.depth);
+                        data.properties.SetFloat(NoirOutlineRendererFeature.DepthValidId, 1f);
+                    }
+                    else
+                    {
+                        data.properties.SetFloat(NoirOutlineRendererFeature.DepthValidId, 0f);
+                    }
                     context.cmd.DrawProcedural(Matrix4x4.identity, data.material, 0, MeshTopology.Triangles, 3, 1, data.properties);
                 });
             }
@@ -283,5 +310,7 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
     }
 
     internal static readonly int MaskTextureId = Shader.PropertyToID("_NoirOutlineMask");
+    internal static readonly int SceneDepthId = Shader.PropertyToID("_NoirSceneDepth");
+    internal static readonly int DepthValidId = Shader.PropertyToID("_NoirOutlineDepthValid");
     internal static readonly int HullOffId = Shader.PropertyToID("_NoirOutlineHullOff");
 }
