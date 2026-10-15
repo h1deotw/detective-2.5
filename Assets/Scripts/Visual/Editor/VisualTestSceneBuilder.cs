@@ -63,6 +63,39 @@ public static class VisualTestSceneBuilder
     // подставляем текстуру по имени слота.
     const string TreeTextureFolder = "Assets/Models/Props/Nature/Retro Tree Pack v1.0/Retro Tree Pack/Textures/Low Res";
 
+    // --- Тест PSX-текстур (Tools/Visual/Build Texture Probe Scene) --------------
+    // Отдельная сцена-стенд: как PSX-текстуры и РЕАЛЬНЫЕ ассеты читаются под
+    // NoirToon. Сцена ИЗОЛИРОВАНА от VisualTest и его файл не трогает.
+    // Текстуры при сборке переводятся в Point без мипов (PSX-резкость, EnsurePointImport):
+    // bilinear+mips размывали пиксель-арт в «мыло».
+    const string ProbeScenePath = "Assets/Scenes/VisualTest/TextureProbe.unity";
+    const string ProbeMaterialFolder = "Assets/Materials/Noir/Probes";
+    static readonly string[] ProbeTextures =
+    {
+        "Assets/Models/Building/Street/Diners/6twelve/textures/Bricks.jpeg",
+        "Assets/Models/Building/Street/Diners/6twelve/textures/Concrete.jpeg",
+        "Assets/Models/Building/Street/Diners/6twelve/textures/Asphalt.jpeg",
+        "Assets/Models/Building/Street/Diners/6twelve/textures/Door.jpeg",
+        "Assets/Models/Props/Nature/Retro Tree Pack v1.0/Retro Tree Pack/Textures/Low Res/tree_bark_rt_a.png",
+    };
+
+    // Реальные ассеты для стенда (фидбек: мало абстрактных кубов, нужны настоящие
+    // модели под нуаром). Пропы - готовые префабы с реальным масштабом;
+    // дом - FBX диорамы, распакованный из .rar (см. DinerStripNames).
+    const string PropBarrelPath = "Assets/BrokenVector/LowPolyStoragePack/Prefabs/Barrel_01.prefab";
+    const string PropCratePath = "Assets/BrokenVector/LowPolyStoragePack/Prefabs/Crate_01.prefab";
+    const string DinerModelPath = "Assets/Models/Building/Street/Diners/_imported/DINER/Models/DINER.fbx";
+
+    // DINER - это целая диорама-левел (309 объектов: здание + интерьер + улица,
+    // 122x48x122 ед.), а не домик. Эти узлы - задник/террейн/озеленение, которые
+    // раздувают габарит до 122 м и в стенде не нужны: убираем по префиксу имени,
+    // остаётся само здание и интерьер.
+    static readonly string[] DinerStripNames =
+    {
+        "Background", "Bush", "Grass", "Asphalt", "Fences", "Trees",
+        "Lines", "guard_rails", "Sewer", "Moss", "Trash", "Dumpster", "Garbage_bag",
+    };
+
     // Базовая толщина обводки. Подобрана по замеру в кадре: персонаж высотой
     // ~393 px, и при W=1.5 разброс толщины давал лишь ±0.18 px - линия стояла
     // как вклеенная. Субпиксельная линия к тому же не выглядит тонкой, она
@@ -136,6 +169,12 @@ public static class VisualTestSceneBuilder
     // обычном _BaseColor 0.36 итоговый albedo падал до 0.08 и деревья были чёрными.
     // _BaseColor - единственный множитель albedo, поэтому он выше единицы.
     static readonly Color FoliageCutoutGain = new Color(2.5f, 2.7f, 2.4f);
+
+    // Целевая яркость albedo для cutout-листвы. Гейн подбирается ПОД неё, а не
+    // жёстким множителем: тёмные листья пака остаются на своём усилении, а светлые
+    // (комнатные calathea/leaf, luma 0.25-0.29) придавливаются - иначе фиксированный
+    // ×2.5 поднимал их albedo до ~0.7 и зелень выжигалась в пересвет.
+    const float FoliageTargetLuma = 0.30f;
 
     // Кэш найденных текстур: один и тот же bark.png ищется для каждого слота и
     // каждой пересборки, а LoadAssetAtPath ходит на диск.
@@ -1146,12 +1185,47 @@ public static class VisualTestSceneBuilder
 
         // Leaf PNG из пака очень тёмные: средняя яркость ~0.21. При _BaseColor 0.36
         // albedo падал до 0.08, и после умножения на свет деревья были ЧЁРНЫМИ.
-        // _BaseColor - единственный множитель albedo, поэтому здесь он выше единицы:
-        // это «усиление», поднимающее тёмную текстуру в средний тон.
-        mat.SetColor("_BaseColor", FoliageCutoutGain);
+        // _BaseColor - единственный множитель albedo, поэтому здесь он выше единицы.
+        // Гейн адаптивный: тёмные листья усиливаются до FoliageTargetLuma, светлые
+        // придавливаются, чтобы не выжигаться (см. FoliageTargetLuma).
+        float luma = AverageLuma(texture);
+        float need = luma > 0.0001f ? FoliageTargetLuma / luma : 1f;
+        float scale = Mathf.Min(1f, need / FoliageCutoutGain.r);
+        Color gain = new Color(FoliageCutoutGain.r * scale, FoliageCutoutGain.g * scale, FoliageCutoutGain.b * scale, 1f);
+        mat.SetColor("_BaseColor", gain);
 
         EditorUtility.SetDirty(mat);
         return mat;
+    }
+
+    // Средняя яркость текстуры (Rec.709). Импортированные текстуры не readable,
+    // поэтому считаем через промежуточный RenderTexture и ReadPixels, а не GetPixel.
+    static float AverageLuma(Texture texture)
+    {
+        if (texture == null)
+        {
+            return 0f;
+        }
+
+        RenderTexture rt = RenderTexture.GetTemporary(16, 16, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+        RenderTexture previous = RenderTexture.active;
+        Graphics.Blit(texture, rt);
+        RenderTexture.active = rt;
+        Texture2D tmp = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+        tmp.ReadPixels(new Rect(0, 0, 16, 16), 0, 0);
+        tmp.Apply();
+        RenderTexture.active = previous;
+        RenderTexture.ReleaseTemporary(rt);
+
+        Color[] px = tmp.GetPixels();
+        float sum = 0f;
+        for (int i = 0; i < px.Length; i++)
+        {
+            sum += 0.2126f * px[i].r + 0.7152f * px[i].g + 0.0722f * px[i].b;
+        }
+
+        UnityEngine.Object.DestroyImmediate(tmp);
+        return px.Length > 0 ? sum / px.Length : 0f;
     }
 
     static Material CreateMaterial(Shader shader, string path, Color baseColor)
@@ -1268,5 +1342,487 @@ public static class VisualTestSceneBuilder
         {
             AssetDatabase.CreateFolder(path.Substring(0, path.LastIndexOf('/')), path.Substring(path.LastIndexOf('/') + 1));
         }
+    }
+
+    // ===== Тест PSX-текстур: отдельная сцена-стенд =============================
+    // Стенд «текстуры + реальные ассеты» под нуаром:
+    //   Блок A (X -0.9/+0.9, Z -1.0): ПАРА кубов на одной текстуре - RAW (URP/Lit)
+    //     vs Noir (скринтон ВКЛ) - референс «до/после» стиля.
+    //   Блок B (Z 0.6): ПАРА форм (сфера + панель) на той же текстуре под Noir -
+    //     как текстура ложится на изгиб и на плоскость.
+    //   Реальные ассеты (Z 3..10): бочка и ящик (BrokenVector), дом - диорама DINER
+    //     из .rar без задника/террейна.
+    // Обводку вешаем только на нуарные объекты стенда: RAW - это URP/Lit, своего
+    // контура у него нет, и в общий менеджер его добавлять незачем.
+    // Текстуры при сборке переводятся в Point без мипов (PSX-резкость), см.
+    // EnsurePointImport: bilinear+mips размывали пиксель-арт в «мыло».
+    [MenuItem("Tools/Visual/Build Texture Probe Scene", false, 14)]
+    static void BuildProbeSceneFromMenu()
+    {
+        BuildProbeScene(true);
+    }
+
+    static void BuildProbeScene(bool ask)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning("[TextureProbe] Сначала выйди из Play Mode.");
+            return;
+        }
+
+        Shader noirShader = Shader.Find(ShaderName);
+        if (noirShader == null)
+        {
+            Debug.LogError("[TextureProbe] Шейдер " + ShaderName + " не найден.");
+            return;
+        }
+
+        Scene scene = FindLoadedScene(ProbeScenePath);
+        if (scene.IsValid())
+        {
+            if (ask && !EditorUtility.DisplayDialog(
+                    "TextureProbe уже открыта",
+                    "Пересобрать сцену? Все её объекты будут удалены.",
+                    "Пересобрать", "Отмена"))
+            {
+                return;
+            }
+        }
+        else if (ask && AssetDatabase.LoadAssetAtPath<SceneAsset>(ProbeScenePath) != null && !EditorUtility.DisplayDialog(
+                     "TextureProbe уже существует",
+                     "Перезаписать сцену " + ProbeScenePath + "?",
+                     "Перезаписать", "Отмена"))
+        {
+            return;
+        }
+
+        if (!scene.IsValid())
+        {
+            scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
+        }
+        s_Scene = scene;
+
+        GameObject root = new GameObject("TextureProbe");
+        MoveToScene(root);
+        ClearSceneExcept(scene, root);
+        SceneManager.SetActiveScene(scene);
+
+        EnsureFolder("Assets/Materials");
+        EnsureFolder(MaterialFolder);
+        EnsureFolder(ProbeMaterialFolder);
+
+        // Камера ФИКСИРОВАННАЯ, смотрит на стенд: VisualTestCameraFollow тут не нужен -
+        // цель замера ровный кадр сетки, а не ходьба. Имя уникальное, чтобы можно было
+        // захватить скриншот именно этой камеры, когда рядом открыта VisualTest.
+        Camera camera = null;
+        foreach (Camera c in Object.FindObjectsByType<Camera>())
+        {
+            if (c.gameObject.scene == scene)
+            {
+                camera = c;
+                break;
+            }
+        }
+        if (camera == null)
+        {
+            camera = new GameObject("Probe Camera").AddComponent<Camera>();
+            MoveToScene(camera.gameObject);
+        }
+        camera.gameObject.name = "Probe Camera";
+        camera.gameObject.tag = "MainCamera";
+        camera.transform.position = new Vector3(0f, 4.6f, -7.5f);
+        camera.transform.LookAt(new Vector3(0f, 1.3f, 2.5f));
+        camera.fieldOfView = 50f;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(0.16f, 0.19f, 0.24f, 1f);
+        if (camera.GetComponent<UniversalAdditionalCameraData>() == null)
+        {
+            camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        }
+
+        // Свет - ровно настройки VisualTest: иначе "текстура под нуаром" мерила бы
+        // другой свет, и сравнение с готовой сценой было бы нечестным.
+        Light key = null;
+        foreach (Light l in Object.FindObjectsByType<Light>())
+        {
+            if (l.gameObject.scene == scene && l.type == LightType.Directional)
+            {
+                key = l;
+                break;
+            }
+        }
+        if (key == null)
+        {
+            key = new GameObject("Directional Light").AddComponent<Light>();
+            key.type = LightType.Directional;
+            MoveToScene(key.gameObject);
+        }
+        key.transform.rotation = Quaternion.Euler(30f, -38f, 0f);
+        key.color = new Color(0.86f, 0.90f, 1f);
+        key.intensity = 1.2f;
+        key.shadows = LightShadows.Soft;
+        key.shadowStrength = 0.9f;
+        key.shadowNormalBias = 0f;
+        key.shadowBias = 0.05f;
+        key.shadowNearPlane = 0.05f;
+
+        // Пол - материал окружения (без обводки и скринтона), как в VisualTest.
+        Material environment = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Environment.mat", new Color(0.62f, 0.63f, 0.64f));
+        SetFloat(environment, "_OutlineOff", 1f);
+        SetFloat(environment, "_InkStrength", 0.55f);
+        SetFloat(environment, "_OutlineWidth", 1.0f);
+        SetFloat(environment, "_ScreentoneOn", 0f);
+        // Пол 30x30: дом-диорама после обрезки задника всё равно широкий, на прежних
+        // 16x16 он стоял бы в воздухе.
+        GameObject ground = CreatePrimitive(PrimitiveType.Cube, "Ground", root.transform, new Vector3(0f, -0.1f, 0f), new Vector3(30f, 0.2f, 30f));
+        ApplyMaterial(ground, environment);
+
+        var noirProbes = new System.Collections.Generic.List<GameObject>();
+
+        // --- Блок A: ПАРА кубов на одной текстуре - RAW (URP/Lit) vs Noir, референс
+        // «до/после». Раньше была сетка 5 текстур x 3 варианта; задача найдена,
+        // держим минимум, чтобы не заслонять реальные ассеты.
+        Texture2D probeTex = AssetDatabase.LoadAssetAtPath<Texture2D>(ProbeTextures[0]);
+        string probeTexName = System.IO.Path.GetFileNameWithoutExtension(ProbeTextures[0]);
+        if (probeTex == null)
+        {
+            Debug.LogError("[TextureProbe] Текстура не найдена: " + ProbeTextures[0]);
+        }
+        else
+        {
+            EnsurePointImport(probeTex);
+        }
+        Material rawCube = CreateLitProbeMaterial(ProbeMaterialFolder + "/M_Probe_RAW_" + probeTexName + ".mat", probeTex);
+        Material noirCubeMat = CreateProbeMaterial(noirShader, ProbeMaterialFolder + "/M_Probe_Noir_" + probeTexName + ".mat", Color.white, probeTex);
+        // Скринтон ВЫКЛ на стенде: halftone-точки в полутени забивают саму текстуру,
+        // а цель стенда - оценить, как текстура читается под нуаром.
+        SetFloat(noirCubeMat, "_ScreentoneOn", 0f);
+
+        GameObject cubes = new GameObject("Cubes");
+        MoveToScene(cubes);
+        cubes.transform.SetParent(root.transform, false);
+
+        const float cubeSize = 0.8f;
+        MakeProbeShape(PrimitiveType.Cube, cubes.transform, "RAW", new Vector3(-0.9f, cubeSize * 0.5f, 0f), new Vector3(cubeSize, cubeSize, cubeSize), rawCube);
+        GameObject noirCube = MakeProbeShape(PrimitiveType.Cube, cubes.transform, "Noir", new Vector3(0.9f, cubeSize * 0.5f, 0f), new Vector3(cubeSize, cubeSize, cubeSize), noirCubeMat);
+        if (noirCube != null)
+        {
+            noirProbes.Add(noirCube);
+        }
+
+        // --- Блок B: ПАРА форм (сфера + панель) на той же текстуре, Noir. Смотрим,
+        // как текстура ложится на изгиб и на плоскость. Панель - тонкий куб, а не
+        // Quad: у куба нет проблем с отсечением задних граней.
+        Material geomNoir = CreateProbeMaterial(noirShader, ProbeMaterialFolder + "/M_Probe_Noir_geo.mat", Color.white, probeTex);
+        SetFloat(geomNoir, "_ScreentoneOn", 0f);
+
+        GameObject shapes = new GameObject("Shapes");
+        MoveToScene(shapes);
+        shapes.transform.SetParent(root.transform, false);
+
+        GameObject noirSphere = MakeProbeShape(PrimitiveType.Sphere, shapes.transform, "Sphere", new Vector3(-0.9f, 0.5f, 0f), new Vector3(1f, 1f, 1f), geomNoir);
+        if (noirSphere != null)
+        {
+            noirProbes.Add(noirSphere);
+        }
+        GameObject noirPanel = MakeProbeShape(PrimitiveType.Cube, shapes.transform, "Panel", new Vector3(0.9f, 0.7f, 0f), new Vector3(1.6f, 1.4f, 0.06f), geomNoir);
+        if (noirPanel != null)
+        {
+            noirProbes.Add(noirPanel);
+        }
+
+        // Кубы/формы ближе к камере, реальные ассеты - глубже.
+        cubes.transform.localPosition = new Vector3(0f, 0f, -1.0f);
+        shapes.transform.localPosition = new Vector3(0f, 0f, 0.6f);
+
+        // --- Реальные ассеты. Материалы сохраняют текстуру каждого слота, поэтому
+        // один кэш на все объекты: 300+ слотов диорамы не должны наплодить дублей.
+        var assetMatCache = new System.Collections.Generic.Dictionary<Material, Material>();
+        Material assetFallback = CreateProbeMaterial(noirShader, ProbeMaterialFolder + "/M_Probe_Asset_Fallback.mat", new Color(0.62f, 0.63f, 0.64f), null);
+
+        // Мелкий реквизит: бочка + ящик (реальный масштаб ~0.4-0.6 м).
+        PlaceNoirAsset(PropBarrelPath, "Prop_Barrel", root.transform, new Vector3(-3.4f, 0f, 3.2f), 0f, 0f, noirShader, assetFallback, assetMatCache, null);
+        PlaceNoirAsset(PropCratePath, "Prop_Crate", root.transform, new Vector3(-2.5f, 0f, 4.1f), 25f, 0f, noirShader, assetFallback, assetMatCache, null);
+
+        // Дом: FBX диорамы без задника/террейна/озеленения, нормируем по габариту в
+        // плане до ~9 м и ставим позади машины.
+        PlaceNoirAsset(DinerModelPath, "House_Diner", root.transform, new Vector3(0f, 0f, 10f), 180f, 9f, noirShader, assetFallback, assetMatCache, DinerStripNames);
+
+        // PSX-резкость: Point, без мипов, анизо 0 - и у текстур стенда, и у текстур
+        // реальных ассетов. Иначе bilinear+mips размазывают пиксель-арт в «мыло».
+        AssetDatabase.StartAssetEditing();
+        System.Collections.Generic.HashSet<Texture2D> pointTex = new System.Collections.Generic.HashSet<Texture2D>();
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (Material m in r.sharedMaterials)
+            {
+                if (m == null)
+                {
+                    continue;
+                }
+                Texture t = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+                if (t == null)
+                {
+                    t = m.mainTexture;
+                }
+                Texture2D t2 = t as Texture2D;
+                if (t2 != null && pointTex.Add(t2))
+                {
+                    EnsurePointImport(t2);
+                }
+            }
+        }
+        AssetDatabase.StopAssetEditing();
+        AssetDatabase.Refresh();
+
+        WireOutlineSystem(root, noirProbes.ToArray());
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene, ProbeScenePath);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+
+        Debug.LogWarning("[TextureProbe] СЦЕНА СОБРАНА: " + ProbeScenePath
+            + "\n    Блок A: 2 куба (RAW vs Noir) на текстуре " + probeTexName
+            + "\n    Блок B: 2 формы (сфера + панель) под Noir"
+            + "\n    Ассеты: бочка, ящик, дом-диорама DINER (без задника)"
+            + "\n    Объектов в обводке: " + noirProbes.Count);
+
+        s_Scene = default(Scene);
+    }
+
+    // Объект стенда. Материал null - объект не создаём (RAW пропал без URP/Lit).
+    static GameObject MakeProbeShape(PrimitiveType type, Transform parent, string name, Vector3 localPos, Vector3 localScale, Material material)
+    {
+        if (material == null)
+        {
+            return null;
+        }
+
+        GameObject go = CreatePrimitive(type, name, parent, localPos, localScale);
+        ApplyMaterial(go, material);
+        return go;
+    }
+
+    // Ставит реальный ассет (префаб/FBX) в стенд под нуар-стиль: сохраняет текстуру
+    // каждого слота (в отличие от ApplyMaterial, который сворачивает всю модель в
+    // один цвет), убирает лишние дочерние объекты по префиксу имени и нормирует по
+    // габариту в плане. targetMaxXZ <= 0 - масштаб НЕ трогаем (реальный масштаб).
+    static GameObject PlaceNoirAsset(string assetPath, string name, Transform parent, Vector3 localPos, float yaw, float targetMaxXZ, Shader noirShader, Material fallback, System.Collections.Generic.Dictionary<Material, Material> cache, string[] stripPrefixes)
+    {
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+        if (asset == null)
+        {
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+            asset = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+        }
+        if (asset == null)
+        {
+            Debug.LogError("[TextureProbe] НЕ НАЙДЕН ассет " + assetPath + " (объект " + name + ").");
+            return null;
+        }
+
+        GameObject instance = PrefabUtility.InstantiatePrefab(asset) as GameObject;
+        if (instance == null)
+        {
+            instance = Object.Instantiate(asset) as GameObject;
+        }
+        if (instance == null)
+        {
+            Debug.LogError("[TextureProbe] Не удалось создать экземпляр " + assetPath + ".");
+            return null;
+        }
+
+        instance.name = name;
+        MoveToScene(instance);
+        instance.transform.SetParent(parent, false);
+
+        if (stripPrefixes != null && stripPrefixes.Length > 0)
+        {
+            StripChildren(instance, stripPrefixes);
+        }
+
+        ApplyNoirPreservingTextures(instance, noirShader, fallback, cache);
+        instance.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+        if (targetMaxXZ > 0f)
+        {
+            Bounds initial = CalcBounds(instance);
+            float maxXZ = Mathf.Max(initial.size.x, initial.size.z);
+            if (maxXZ > 0.0001f)
+            {
+                instance.transform.localScale = instance.transform.localScale * (targetMaxXZ / maxXZ);
+            }
+        }
+
+        // Прижимаем к полу и центруем по XZ (bounds уже с учётом поворота и масштаба).
+        Bounds bounds = CalcBounds(instance);
+        instance.transform.localPosition = localPos + new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
+
+        Debug.Log("[TextureProbe] " + name + ": рендереров " + instance.GetComponentsInChildren<Renderer>().Length
+            + ", габарит " + bounds.size.x.ToString("F2") + " x " + bounds.size.y.ToString("F2") + " x " + bounds.size.z.ToString("F2"));
+        return instance;
+    }
+
+    // Удаляет прямых детей, чьё имя равно или начинается с одного из префиксов.
+    static void StripChildren(GameObject root, string[] prefixes)
+    {
+        var toRemove = new System.Collections.Generic.List<GameObject>();
+        foreach (Transform child in root.transform)
+        {
+            for (int i = 0; i < prefixes.Length; i++)
+            {
+                if (child.name == prefixes[i] || child.name.StartsWith(prefixes[i], System.StringComparison.Ordinal))
+                {
+                    toRemove.Add(child.gameObject);
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < toRemove.Count; i++)
+        {
+            Object.DestroyImmediate(toRemove[i]);
+        }
+    }
+
+    // Переводит рендереры на NoirToon, СОХРАНЯЯ текстуру каждого слота: на каждый
+    // уникальный исходный материал заводим один нуарный (кэш). Иначе модель с 300+
+    // слотами наплодила бы дубли материалов, а ApplyMaterial свернул бы все текстуры
+    // в один цвет. Материалы встроенные - Unity сериализует их прямо в сцену.
+    static void ApplyNoirPreservingTextures(GameObject root, Shader noirShader, Material fallback, System.Collections.Generic.Dictionary<Material, Material> cache)
+    {
+        foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] slots = renderer.sharedMaterials;
+            if (slots == null || slots.Length == 0)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Material src = slots[i];
+                if (src == null)
+                {
+                    slots[i] = fallback;
+                    continue;
+                }
+
+                Material noir;
+                if (!cache.TryGetValue(src, out noir))
+                {
+                    noir = new Material(noirShader);
+                    noir.name = "M_Noir_" + src.name;
+
+                    Texture tex = null;
+                    if (src.HasProperty("_BaseMap"))
+                    {
+                        tex = src.GetTexture("_BaseMap");
+                    }
+                    if (tex == null)
+                    {
+                        tex = src.mainTexture;
+                    }
+
+                    if (tex != null)
+                    {
+                        // albedo = текстура (белый множитель), как у probe-материалов.
+                        noir.SetTexture("_BaseMap", tex);
+                        noir.SetColor("_BaseColor", Color.white);
+                    }
+                    else if (src.HasProperty("_BaseColor"))
+                    {
+                        // Без текстуры сохраняем цвет источника (корпус машины, металл).
+                        noir.SetColor("_BaseColor", src.GetColor("_BaseColor"));
+                    }
+                    else if (fallback != null && fallback.HasProperty("_BaseColor"))
+                    {
+                        noir.SetColor("_BaseColor", fallback.GetColor("_BaseColor"));
+                    }
+
+                    ApplyStyleDefaults(noir);
+                    // Скринтон ВЫКЛ на стенде (см. BuildProbeScene): точки в полутени
+                    // мешают оценивать текстуру реальных ассетов.
+                    noir.SetFloat("_ScreentoneOn", 0f);
+                    cache[src] = noir;
+                }
+                slots[i] = noir;
+            }
+
+            renderer.sharedMaterials = slots;
+        }
+    }
+
+    // PSX-фильтр для текстуры стенда: Point, без мипов, анизо 0. Правим через
+    // TextureImporter, а не руками в .meta - Unity сам перезапишет и переимпортирует.
+    // ВНИМАНИЕ: это меняет импорт САМОГО ассета (текстуры общие с игровым миром).
+    static void EnsurePointImport(Texture2D tex)
+    {
+        if (tex == null)
+        {
+            return;
+        }
+
+        string path = AssetDatabase.GetAssetPath(tex);
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+        {
+            return;
+        }
+
+        bool changed = false;
+        if (importer.filterMode != FilterMode.Point) { importer.filterMode = FilterMode.Point; changed = true; }
+        if (importer.mipmapEnabled) { importer.mipmapEnabled = false; changed = true; }
+        if (importer.anisoLevel != 0) { importer.anisoLevel = 0; changed = true; }
+        if (changed)
+        {
+            importer.SaveAndReimport();
+            Debug.Log("[TextureProbe] " + System.IO.Path.GetFileName(path) + " -> Point, mips off, aniso 0");
+        }
+    }
+
+    // Материал NoirToon для текстурной пробы: та же база стиля, что у сцены,
+    // но albedo = текстура (base color белый - чистый замер текстуры).
+    static Material CreateProbeMaterial(Shader shader, string path, Color baseColor, Texture texture)
+    {
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            material = new Material(shader);
+            AssetDatabase.CreateAsset(material, path);
+        }
+        material.shader = shader;
+        material.SetColor("_BaseColor", baseColor);
+        material.SetTexture("_BaseMap", texture);
+        ApplyStyleDefaults(material);
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    // Референс "до стиля": стандартный URP/Lit с той же текстурой. Материал ассетом,
+    // чтобы не размножать его на каждый куб.
+    static Material CreateLitProbeMaterial(string path, Texture texture)
+    {
+        Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+        if (lit == null)
+        {
+            Debug.LogError("[TextureProbe] Не найден шейдер 'Universal Render Pipeline/Lit' - RAW-референс пропущен.");
+            return null;
+        }
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            material = new Material(lit);
+            AssetDatabase.CreateAsset(material, path);
+        }
+        material.shader = lit;
+        material.SetTexture("_BaseMap", texture);
+        material.SetColor("_BaseColor", Color.white);
+        SetFloat(material, "_Metallic", 0f);
+        SetFloat(material, "_Smoothness", 0f);
+        EditorUtility.SetDirty(material);
+        return material;
     }
 }
