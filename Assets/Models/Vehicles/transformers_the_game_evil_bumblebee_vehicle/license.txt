@@ -1,0 +1,11 @@
+Model Information:
+* title:	Transformers The Game Evil Bumblebee Vehicle
+* source:	https://sketchfab.com/3d-models/transformers-the-game-evil-bumblebee-vehicle-00f23415020a40338a4b19b034585b28
+* author:	Pipogame (https://sketchfab.com/joseclaudio162001)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Transformers The Game Evil Bumblebee Vehicle" (https://sketchfab.com/3d-models/transformers-the-game-evil-bumblebee-vehicle-00f23415020a40338a4b19b034585b28) by Pipogame (https://sketchfab.com/joseclaudio162001) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

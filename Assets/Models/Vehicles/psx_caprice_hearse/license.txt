@@ -1,0 +1,11 @@
+Model Information:
+* title:	PSX Caprice Hearse
+* source:	https://sketchfab.com/3d-models/psx-caprice-hearse-3780f0430f614a439f7fd65fa76c56b4
+* author:	shinpansen (https://sketchfab.com/shinpansen)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "PSX Caprice Hearse" (https://sketchfab.com/3d-models/psx-caprice-hearse-3780f0430f614a439f7fd65fa76c56b4) by shinpansen (https://sketchfab.com/shinpansen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

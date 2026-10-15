@@ -1,0 +1,557 @@
+{
+  "accessors": [
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 985,
+      "max": [
+        17.219636917114258,
+        2.363103151321411,
+        1.0460783243179321
+      ],
+      "min": [
+        -18.878591537475586,
+        -4.927164554595947,
+        -1.1538699865341187
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 11820,
+      "componentType": 5126,
+      "count": 985,
+      "max": [
+        1.0,
+        0.9999997615814209,
+        0.9999853372573853
+      ],
+      "min": [
+        -1.0,
+        -0.9999997615814209,
+        -0.9999853372573853
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 985,
+      "max": [
+        0.9542738795280457,
+        0.8688639402389526
+      ],
+      "min": [
+        0.031904857605695724,
+        0.32600104808807373
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5125,
+      "count": 1608,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 23640,
+      "componentType": 5126,
+      "count": 60,
+      "max": [
+        12.531850814819336,
+        1.1805393695831299,
+        0.4907820224761963
+      ],
+      "min": [
+        5.940826416015625,
+        0.10014498233795166,
+        -0.644900381565094
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 24360,
+      "componentType": 5126,
+      "count": 60,
+      "max": [
+        0.8612289428710938,
+        0.8095094561576843,
+        0.9508016109466553
+      ],
+      "min": [
+        -0.8466171622276306,
+        -0.9999997615814209,
+        -0.9513196349143982
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 7880,
+      "componentType": 5126,
+      "count": 60,
+      "max": [
+        0.6018173694610596,
+        0.5258239507675171
+      ],
+      "min": [
+        0.4425956904888153,
+        0.3903490900993347
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 6432,
+      "componentType": 5125,
+      "count": 90,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 25080,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.04000001400709152,
+        0.09000002592802048,
+        0.04000001400709152
+      ],
+      "min": [
+        -0.04000001400709152,
+        -0.09000002592802048,
+        -0.04000001400709152
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 25656,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.9238767623901367,
+        1.0,
+        0.9238767623901367
+      ],
+      "min": [
+        -0.9238767623901367,
+        -1.0,
+        -0.9238767623901367
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 8360,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.7537125945091248,
+        0.7796655893325806
+      ],
+      "min": [
+        0.17458902299404144,
+        0.11218810081481934
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 6792,
+      "componentType": 5125,
+      "count": 84,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 26232,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.04000001400709152,
+        0.09000002592802048,
+        0.04000001400709152
+      ],
+      "min": [
+        -0.04000001400709152,
+        -0.09000002592802048,
+        -0.04000001400709152
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 26808,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.9238767623901367,
+        1.0,
+        0.9238767623901367
+      ],
+      "min": [
+        -0.9238767623901367,
+        -1.0,
+        -0.9238767623901367
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 8744,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.7537125945091248,
+        0.7796655893325806
+      ],
+      "min": [
+        0.17458902299404144,
+        0.11218810081481934
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 7128,
+      "componentType": 5125,
+      "count": 84,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "author": "P4TENT (https://sketchfab.com/P4TENT)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/psx-shotgun-51f19c946dcd455389267bde81781e10",
+      "title": "PSX Shotgun"
+    },
+    "generator": "Sketchfab-17.8.0",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 7464,
+      "name": "floatBufferViews",
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9128,
+      "byteOffset": 7464,
+      "byteStride": 8,
+      "name": "floatBufferViews",
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 27384,
+      "byteOffset": 16592,
+      "byteStride": 12,
+      "name": "floatBufferViews",
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 43976,
+      "uri": "scene.bin"
+    }
+  ],
+  "images": [
+    {
+      "uri": "textures/Material.001_baseColor.png"
+    },
+    {
+      "uri": "textures/Material_baseColor.png"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Material.001",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.5
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Material",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.5
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Object_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Object_1",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 5,
+            "POSITION": 4,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Object_2",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 9,
+            "POSITION": 8,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Object_3",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 13,
+            "POSITION": 12,
+            "TEXCOORD_0": 14
+          },
+          "indices": 15,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [
+        1
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Sketchfab_model"
+    },
+    {
+      "children": [
+        2
+      ],
+      "name": "root"
+    },
+    {
+      "children": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        1.0,
+        0.0,
+        0.0,
+        -1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "GLTF_SceneRootNode"
+    },
+    {
+      "children": [
+        4
+      ],
+      "matrix": [
+        0.12554141879081726,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.12554141879081726,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.10980912297964096,
+        0.0,
+        0.018874693661928177,
+        0.1307266354560852,
+        0.025727856904268265,
+        1.0
+      ],
+      "name": "Gun_0"
+    },
+    {
+      "mesh": 0,
+      "name": "Object_4"
+    },
+    {
+      "children": [
+        6
+      ],
+      "matrix": [
+        0.12554141879081726,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.12554141879081726,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.10980912297964096,
+        0.0,
+        0.01127171516418457,
+        0.1307266354560852,
+        0.025727856904268265,
+        1.0
+      ],
+      "name": "ReloadHandleThing_1"
+    },
+    {
+      "mesh": 1,
+      "name": "Object_6"
+    },
+    {
+      "children": [
+        8
+      ],
+      "matrix": [
+        0.8504403651660495,
+        -0.5219245712833697,
+        0.06592364664448702,
+        0.0,
+        0.5217637862665537,
+        0.8528313878659359,
+        0.021004171286952106,
+        0.0,
+        -0.06718434815510635,
+        0.016533776378440137,
+        0.997603577380134,
+        0.0,
+        -0.10694930702447891,
+        0.06579543650150299,
+        0.29703328013420105,
+        1.0
+      ],
+      "name": "Cylinder_2"
+    },
+    {
+      "mesh": 2,
+      "name": "Object_8"
+    },
+    {
+      "children": [
+        10
+      ],
+      "matrix": [
+        -0.4929627931145357,
+        -0.6398123253831851,
+        0.5895997565234206,
+        0.0,
+        -0.8168912623008036,
+        0.1071205038342079,
+        -0.5667573230536201,
+        0.0,
+        0.2994600978115705,
+        -0.7610291623492932,
+        -0.57546352088783,
+        0.0,
+        -0.019722260534763336,
+        0.030727412551641464,
+        0.27031585574150085,
+        1.0
+      ],
+      "name": "Cylinder.001_3"
+    },
+    {
+      "mesh": 3,
+      "name": "Object_10"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ]
+}

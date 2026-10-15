@@ -1,0 +1,11 @@
+Model Information:
+* title:	1972 Chevrolet Chevelle (Driver 1)
+* source:	https://sketchfab.com/3d-models/1972-chevrolet-chevelle-driver-1-d74a53e146cc48c2bf586b7616ff47d8
+* author:	maregajavier (https://sketchfab.com/maregajavier)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "1972 Chevrolet Chevelle (Driver 1)" (https://sketchfab.com/3d-models/1972-chevrolet-chevelle-driver-1-d74a53e146cc48c2bf586b7616ff47d8) by maregajavier (https://sketchfab.com/maregajavier) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

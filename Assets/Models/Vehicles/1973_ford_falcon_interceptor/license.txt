@@ -1,0 +1,11 @@
+Model Information:
+* title:	1973 Ford Falcon (Interceptor)
+* source:	https://sketchfab.com/3d-models/1973-ford-falcon-interceptor-ee8063913625448a9784b667df1c6d85
+* author:	overheat (https://sketchfab.com/steelerace)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "1973 Ford Falcon (Interceptor)" (https://sketchfab.com/3d-models/1973-ford-falcon-interceptor-ee8063913625448a9784b667df1c6d85) by overheat (https://sketchfab.com/steelerace) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

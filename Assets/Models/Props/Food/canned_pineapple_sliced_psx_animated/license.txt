@@ -1,0 +1,11 @@
+Model Information:
+* title:	Canned Pineapple Sliced (PSX) Animated
+* source:	https://sketchfab.com/3d-models/canned-pineapple-sliced-psx-animated-db080c11816d47b4a19f67a5c32d605d
+* author:	3D Workshop (https://sketchfab.com/TimonPokemon)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Canned Pineapple Sliced (PSX) Animated" (https://sketchfab.com/3d-models/canned-pineapple-sliced-psx-animated-db080c11816d47b4a19f67a5c32d605d) by 3D Workshop (https://sketchfab.com/TimonPokemon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

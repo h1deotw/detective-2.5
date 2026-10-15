@@ -1,0 +1,11 @@
+Model Information:
+* title:	Psx Style Fridge
+* source:	https://sketchfab.com/3d-models/psx-style-fridge-1b5727b1952043339b4501a72df1bd6c
+* author:	pixapexel (https://sketchfab.com/pixapexel)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Psx Style Fridge" (https://sketchfab.com/3d-models/psx-style-fridge-1b5727b1952043339b4501a72df1bd6c) by pixapexel (https://sketchfab.com/pixapexel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

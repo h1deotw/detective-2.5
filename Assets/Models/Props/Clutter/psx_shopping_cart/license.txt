@@ -1,0 +1,11 @@
+Model Information:
+* title:	psx shopping cart
+* source:	https://sketchfab.com/3d-models/psx-shopping-cart-96534b56f0d9487db08f00f1f9301fa1
+* author:	zynxeror (https://sketchfab.com/zynxeror)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "psx shopping cart" (https://sketchfab.com/3d-models/psx-shopping-cart-96534b56f0d9487db08f00f1f9301fa1) by zynxeror (https://sketchfab.com/zynxeror) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Beer Vending Machine
+* source:	https://sketchfab.com/3d-models/beer-vending-machine-5bb5ba2196e94a2fbdc7d2d84eccbcce
+* author:	Radint (https://sketchfab.com/radint20)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Beer Vending Machine" (https://sketchfab.com/3d-models/beer-vending-machine-5bb5ba2196e94a2fbdc7d2d84eccbcce) by Radint (https://sketchfab.com/radint20) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

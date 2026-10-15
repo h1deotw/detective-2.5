@@ -1,0 +1,11 @@
+Model Information:
+* title:	Low Poly Psx Fridge
+* source:	https://sketchfab.com/3d-models/low-poly-psx-fridge-2648f95807b5494e8129cb8aaf9e4249
+* author:	lourenco_mendes (https://sketchfab.com/lourenco_mendes)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Low Poly Psx Fridge" (https://sketchfab.com/3d-models/low-poly-psx-fridge-2648f95807b5494e8129cb8aaf9e4249) by lourenco_mendes (https://sketchfab.com/lourenco_mendes) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

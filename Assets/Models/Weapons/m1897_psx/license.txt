@@ -1,0 +1,11 @@
+Model Information:
+* title:	M1897 [psx]
+* source:	https://sketchfab.com/3d-models/m1897-psx-40a3e3c025dc4e44a0b35f2653a3b5b3
+* author:	Radint (https://sketchfab.com/radint20)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "M1897 [psx]" (https://sketchfab.com/3d-models/m1897-psx-40a3e3c025dc4e44a0b35f2653a3b5b3) by Radint (https://sketchfab.com/radint20) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

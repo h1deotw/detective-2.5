@@ -1,0 +1,11 @@
+Model Information:
+* title:	PSX Lo-Fi Van
+* source:	https://sketchfab.com/3d-models/psx-lo-fi-van-27b216ba778a494a9a638d77234db29f
+* author:	Vaportrash (https://sketchfab.com/vaportrash)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "PSX Lo-Fi Van" (https://sketchfab.com/3d-models/psx-lo-fi-van-27b216ba778a494a9a638d77234db29f) by Vaportrash (https://sketchfab.com/vaportrash) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

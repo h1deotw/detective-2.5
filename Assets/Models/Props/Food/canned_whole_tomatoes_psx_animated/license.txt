@@ -1,0 +1,11 @@
+Model Information:
+* title:	Canned Whole Tomatoes (PSX) Animated
+* source:	https://sketchfab.com/3d-models/canned-whole-tomatoes-psx-animated-4e5691e937b04a598f7c45a2094a9f52
+* author:	3D Workshop (https://sketchfab.com/TimonPokemon)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Canned Whole Tomatoes (PSX) Animated" (https://sketchfab.com/3d-models/canned-whole-tomatoes-psx-animated-4e5691e937b04a598f7c45a2094a9f52) by 3D Workshop (https://sketchfab.com/TimonPokemon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

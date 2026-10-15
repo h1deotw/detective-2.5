@@ -1,0 +1,11 @@
+Model Information:
+* title:	PSX/Retro EastGerman Trabant (Civilian & Police)
+* source:	https://sketchfab.com/3d-models/psxretro-eastgerman-trabant-civilian-police-90efd37137bd409b9a139af44ece8661
+* author:	creativecipher (https://sketchfab.com/creativecipher)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "PSX/Retro EastGerman Trabant (Civilian & Police)" (https://sketchfab.com/3d-models/psxretro-eastgerman-trabant-civilian-police-90efd37137bd409b9a139af44ece8661) by creativecipher (https://sketchfab.com/creativecipher) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

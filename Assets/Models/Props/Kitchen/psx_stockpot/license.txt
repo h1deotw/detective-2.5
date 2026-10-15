@@ -1,0 +1,8 @@
+Model Information:
+* title:	PSX Stockpot
+* source:	https://sketchfab.com/3d-models/psx-stockpot-5df3dba1a5634e558040e37483ff509e
+* author:	Charckes (https://sketchfab.com/charlesmoch)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

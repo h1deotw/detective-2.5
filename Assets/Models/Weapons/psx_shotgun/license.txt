@@ -1,0 +1,11 @@
+Model Information:
+* title:	PSX Shotgun
+* source:	https://sketchfab.com/3d-models/psx-shotgun-51f19c946dcd455389267bde81781e10
+* author:	P4TENT (https://sketchfab.com/P4TENT)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "PSX Shotgun" (https://sketchfab.com/3d-models/psx-shotgun-51f19c946dcd455389267bde81781e10) by P4TENT (https://sketchfab.com/P4TENT) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

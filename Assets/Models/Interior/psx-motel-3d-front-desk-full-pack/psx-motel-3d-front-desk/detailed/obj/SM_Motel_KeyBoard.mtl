@@ -1,0 +1,52 @@
+# Blender 5.2.1 LTS MTL File: 'None'
+# www.blender.org
+
+newmtl M_Motel_KeyBoardBrass
+Ns 360.000000
+Ka 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd key_board_atlas.png
+
+newmtl M_Motel_KeyBoardFob
+Ns 302.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.300000 0.300000 0.300000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd key_board_atlas.png
+
+newmtl M_Motel_KeyBoardKey
+Ns 360.000000
+Ka 0.850000 0.850000 0.850000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd key_board_atlas.png
+
+newmtl M_Motel_KeyBoardSteel
+Ns 422.499969
+Ka 0.900000 0.900000 0.900000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd key_board_atlas.png
+
+newmtl M_Motel_KeyBoardWood
+Ns 302.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.300000 0.300000 0.300000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd key_board_atlas.png
