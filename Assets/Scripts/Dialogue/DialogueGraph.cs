@@ -57,6 +57,7 @@ public class DialogueGraph
         if (_finished || HasChoices)
             return;
         _finished = true;
+        _current = null;
     }
 
     private void Advance(string nextNodeId)
@@ -64,6 +65,7 @@ public class DialogueGraph
         if (string.IsNullOrEmpty(nextNodeId))
         {
             _finished = true;
+            _current = null;
             return;
         }
 
@@ -71,6 +73,7 @@ public class DialogueGraph
         if (next == null)
         {
             _finished = true;
+            _current = null;
             return;
         }
 

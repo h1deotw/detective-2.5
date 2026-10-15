@@ -95,9 +95,13 @@ public class DialogueTests
         DialogueGraph graph = CreateLinearGraph();
         graph.Choose(0);
 
-        Assert.IsTrue(graph.IsFinished, "Узел без ответов — финальная реплика.");
-        Assert.IsFalse(graph.Current.HasChoices);
+        Assert.IsFalse(graph.Current.HasChoices, "Узел без ответов — финальная реплика.");
         Assert.AreEqual(0, graph.ChoiceCount);
+        Assert.IsTrue(graph.IsRunning, "Финальная реплика показывается и ждёт Continue.");
+
+        graph.Continue();
+        Assert.IsTrue(graph.IsFinished, "После Continue диалог закрыт.");
+        Assert.IsFalse(graph.IsRunning);
     }
 
     [Test]
@@ -180,8 +184,10 @@ public class DialogueTests
         {
             DialogueGraph graph = CreateLinearGraph();
             Assert.IsTrue(graph.Choose(i));
-            Assert.IsTrue(graph.IsFinished, $"Ветка {i} должна вести к финальной реплике.");
-            Assert.IsNotEmpty(graph.CurrentLine);
+            Assert.IsNotEmpty(graph.CurrentLine, $"Ветка {i} должна вести к финальной реплике.");
+            Assert.IsFalse(graph.Current.HasChoices);
+            graph.Continue();
+            Assert.IsTrue(graph.IsFinished, $"Ветка {i} завершается после Continue.");
         }
     }
 }
