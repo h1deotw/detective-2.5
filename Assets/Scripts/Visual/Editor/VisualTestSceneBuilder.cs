@@ -79,6 +79,14 @@ public static class VisualTestSceneBuilder
         "Assets/Models/Props/Nature/Retro Tree Pack v1.0/Retro Tree Pack/Textures/Low Res/tree_bark_rt_a.png",
     };
 
+    // Игрок и следящая камера стенда. Смещение камеры взято РОВНО как в основной
+    // сцене: там камера (0, 1.12, -4.39) стоит при игроке (0, 0.089, 0.72), то есть
+    // 5.11 м позади и 1.03 м выше, и смотрит почти горизонтально (pitch -0.54°).
+    // Стенд повторяет этот ракурс, чтобы текстуры читались в кадре как в игре.
+    static readonly Vector3 ProbePlayerSpawn = new Vector3(0f, 0f, -4f);
+    static readonly Vector3 ProbeFollowOffset = new Vector3(0f, 1.031f, -5.11f);
+    static readonly Vector3 ProbeFollowLookAt = new Vector3(0f, 0.983f, 0f);
+
     // Реальные ассеты для стенда (фидбек: мало абстрактных кубов, нужны настоящие
     // модели под нуаром). Пропы - готовые префабы с реальным масштабом;
     // дом - FBX диорамы, распакованный из .rar (см. DinerStripNames).
@@ -339,6 +347,40 @@ public static class VisualTestSceneBuilder
         }
     }
 
+    // Защита от потери ручных правок: перед очисткой сцены показываем, сколько
+    // объектов будет удалено. Пересборка воссоздаёт сцену из кода, поэтому всё,
+    // что добавлено вручную (модели, пропсы, свет), уходит безвозвратно.
+    // false - пользователь отказался, сборку нужно прервать.
+    static bool ConfirmSceneWipe(Scene scene, GameObject keep)
+    {
+        // Новая несохранённая сцена - очищать нечего ценного.
+        if (string.IsNullOrEmpty(scene.path)) return true;
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        int total = 0;
+        string names = "";
+        int shown = 0;
+        foreach (GameObject r in roots)
+        {
+            if (r == keep) continue;
+            total += r.GetComponentsInChildren<Transform>(true).Length;
+            if (shown < 10)
+            {
+                names += (shown > 0 ? ", " : "") + r.name;
+                shown++;
+            }
+        }
+        if (total == 0) return true;
+
+        return EditorUtility.DisplayDialog(
+            "Пересборка сотрёт сцену",
+            "Сцена будет очищена и пересобрана из кода: удалятся " + total +
+            " объект(ов), включая всё, что добавлено вручную (модели, пропсы, свет).\n\n" +
+            "Корневые объекты: " + names + (roots.Length - 1 > shown ? ", ..." : "") +
+            "\n\nНезакоммиченные правки восстановить нельзя.",
+            "Пересборать", "Отмена");
+    }
+
     // Сборка сцены. ask = true - диалоги подтверждения, false - молча пересобрать.
     public static void Build()
     {
@@ -373,7 +415,7 @@ public static class VisualTestSceneBuilder
                 return;
             }
         }
-        else if (ask && AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null && !EditorUtility.DisplayDialog(
+        else if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null && !EditorUtility.DisplayDialog(
                      "VisualTest уже существует",
                      "Перезаписать сцену " + ScenePath + "?",
                      "Перезаписать", "Отмена"))
@@ -392,6 +434,12 @@ public static class VisualTestSceneBuilder
         // пользователь терял всё содержимое и не понимал почему.
         GameObject root = new GameObject("VisualTest");
         MoveToScene(root);
+
+        if (!ConfirmSceneWipe(scene, root))
+        {
+            Object.DestroyImmediate(root);
+            return;
+        }
 
         // Старое содержимое удаляем, новый корень не трогаем.
         ClearSceneExcept(scene, root);
@@ -1362,6 +1410,14 @@ public static class VisualTestSceneBuilder
         BuildProbeScene(true);
     }
 
+    // Тот же стенд без диалогов: обычный вариант молча отменяется на вопросе
+    // "пересобрать?", и сцена остаётся старой.
+    [MenuItem("Tools/Visual/Rebuild Texture Probe Scene (no questions)", false, 15)]
+    static void RebuildProbeSceneFromMenu()
+    {
+        BuildProbeScene(false);
+    }
+
     static void BuildProbeScene(bool ask)
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -1388,7 +1444,7 @@ public static class VisualTestSceneBuilder
                 return;
             }
         }
-        else if (ask && AssetDatabase.LoadAssetAtPath<SceneAsset>(ProbeScenePath) != null && !EditorUtility.DisplayDialog(
+        else if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ProbeScenePath) != null && !EditorUtility.DisplayDialog(
                      "TextureProbe уже существует",
                      "Перезаписать сцену " + ProbeScenePath + "?",
                      "Перезаписать", "Отмена"))
@@ -1404,6 +1460,12 @@ public static class VisualTestSceneBuilder
 
         GameObject root = new GameObject("TextureProbe");
         MoveToScene(root);
+
+        if (!ConfirmSceneWipe(scene, root))
+        {
+            Object.DestroyImmediate(root);
+            return;
+        }
         ClearSceneExcept(scene, root);
         SceneManager.SetActiveScene(scene);
 
@@ -1411,9 +1473,10 @@ public static class VisualTestSceneBuilder
         EnsureFolder(MaterialFolder);
         EnsureFolder(ProbeMaterialFolder);
 
-        // Камера ФИКСИРОВАННАЯ, смотрит на стенд: VisualTestCameraFollow тут не нужен -
-        // цель замера ровный кадр сетки, а не ходьба. Имя уникальное, чтобы можно было
-        // захватить скриншот именно этой камеры, когда рядом открыта VisualTest.
+        // Камера СЛЕДЯЩАЯ (VisualTestCameraFollow): цель стенда - ходить по нему WASD
+        // и осматривать текстуры с разных дистанций, а не ровный кадр сетки. Смещение
+        // задаётся как в основной сцене (см. ProbeFollowOffset/ProbeFollowLookAt).
+        // Имя уникальное, чтобы отличать эту камеру, когда рядом открыта VisualTest.
         Camera camera = null;
         foreach (Camera c in Object.FindObjectsByType<Camera>())
         {
@@ -1430,8 +1493,6 @@ public static class VisualTestSceneBuilder
         }
         camera.gameObject.name = "Probe Camera";
         camera.gameObject.tag = "MainCamera";
-        camera.transform.position = new Vector3(0f, 4.6f, -7.5f);
-        camera.transform.LookAt(new Vector3(0f, 1.3f, 2.5f));
         camera.fieldOfView = 50f;
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = new Color(0.16f, 0.19f, 0.24f, 1f);
@@ -1476,6 +1537,63 @@ public static class VisualTestSceneBuilder
         // 16x16 он стоял бы в воздухе.
         GameObject ground = CreatePrimitive(PrimitiveType.Cube, "Ground", root.transform, new Vector3(0f, -0.1f, 0f), new Vector3(30f, 0.2f, 30f));
         ApplyMaterial(ground, environment);
+
+        // Игровой персонаж как ПРЕФАБ - со скриптами управления: по стенду можно
+        // ХОДИТЬ (WASD) и осматривать текстуры с разных ракурсов. targetHeight = 0:
+        // масштаб и начало координат префаба не трогаем. Материал нейтральный, как у
+        // игрока в VisualTest: свои текстуры персонажа под замер стенда не мешаем
+        // (и заодно они не попадают в Point-переимпорт ниже).
+        Material neutral = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Neutral.mat", new Color(0.62f, 0.63f, 0.64f));
+        GameObject player = InstantiateModel(PlayerPrefabPath, "Player", root.transform, ProbePlayerSpawn, 0f, neutral);
+        if (player == null)
+        {
+            Debug.LogError("[TextureProbe] ИГРОК НЕ ЗАГРУЖЕН, путь: " + PlayerPrefabPath);
+        }
+        else
+        {
+            CharacterController cc = player.GetComponent<CharacterController>();
+            if (cc == null)
+            {
+                Debug.LogError("[TextureProbe] На Player нет CharacterController - он не сдвинется.");
+            }
+            else
+            {
+                cc.center = new Vector3(0f, cc.height * 0.5f, 0f);
+                player.transform.localPosition = ProbePlayerSpawn;
+            }
+
+            // Границы движения - ссылкой на коллайдер пола, а не поиском по имени:
+            // GameObject.Find("Ground") берёт первый "Ground" по ВСЕМ сценам, а в
+            // SampleScene их два - игрок получил бы чужой прямоугольник.
+            BoxCollider groundBox = ground.GetComponent<BoxCollider>();
+            PlayerController controller = player.GetComponent<PlayerController>();
+            if (groundBox == null || controller == null)
+            {
+                Debug.LogError("[TextureProbe] Нет коллайдера пола или PlayerController - границы движения не задать.");
+            }
+            else
+            {
+                // В редакторе autoSyncTransforms выключен: сразу после создания пола
+                // collider.bounds отдаёт устаревший кэш физики (1x1 вместо 30x30).
+                // Синхронизируем перед замером - в Play Mode движок делает это сам.
+                Physics.SyncTransforms();
+                controller.SetPlatformBounds(groundBox);
+                // Игрок - префаб-инстанс: прямая запись поля не сохраняется без явной записи модификаций.
+                PrefabUtility.RecordPrefabInstancePropertyModifications(controller);
+            }
+
+            // Камера едет за игроком на том же расстоянии, что в основной сцене.
+            VisualTestCameraFollow follow = camera.gameObject.GetComponent<VisualTestCameraFollow>();
+            if (follow == null)
+            {
+                follow = camera.gameObject.AddComponent<VisualTestCameraFollow>();
+            }
+            follow.Configure(ProbeFollowOffset, ProbeFollowLookAt);
+            follow.SetTarget(player.transform);
+
+            Debug.Log("[TextureProbe] Игрок готов: CC h=" + (cc != null ? cc.height : 0f).ToString("0.00")
+                + ", камера следит (MainCamera=" + (Camera.main != null) + ").");
+        }
 
         var noirProbes = new System.Collections.Generic.List<GameObject>();
 

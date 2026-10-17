@@ -15,6 +15,14 @@ public class VisualTestCameraFollow : MonoBehaviour
     private Transform _target;
     private Vector3 _velocity;
 
+    // Смещение и высоту взгляда можно задать из сборщика сцены: стенду нужно ровно
+    // то же расстояние камеры от игрока, что в основной сцене (SampleScene).
+    public void Configure(Vector3 offset, Vector3 lookAtHeight)
+    {
+        _offset = offset;
+        _lookAtHeight = lookAtHeight;
+    }
+
     // Вызывается из VisualTestSceneBuilder сразу после создания сцены.
     public void SetTarget(Transform target)
     {
