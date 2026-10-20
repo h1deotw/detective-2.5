@@ -9,6 +9,7 @@ public class PlayerHealth : MonoBehaviour
     public System.Action OnPlayerDied;
 
     private Health _health;
+    private DodgeController _dodge;
 
     private Health Health
     {
@@ -25,6 +26,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_dodge == null) _dodge = GetComponent<DodgeController>();
         Health.OnDamage += HandleDamaged;
         Health.OnHeal += HandleHealed;
         Health.OnDeath += HandleDied;
@@ -41,6 +43,8 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        // Кадры уворота: во время рывка урон игнорируется.
+        if (_dodge != null && _dodge.IsInvulnerable) return;
         Health.Damage(amount);
     }
 

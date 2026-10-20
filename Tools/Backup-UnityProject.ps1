@@ -2,18 +2,18 @@
     Единый скрипт бэкапа Unity-проекта.
 
     Копирует Assets, Packages, ProjectSettings, UserSettings (без Library/Temp/Logs -
-    кэш пересоздаётся сам), проверяет целостность по количеству файлов и
-    подчищает старые бэкапы того же проекта, оставляя последние $Keep.
+    кэш пересоздаётся сам) и проверяет целостность по количеству файлов.
+    По умолчанию старые бэкапы НЕ удаляются (Keep = 0 = хранить все).
 
     Пример:
         powershell -ExecutionPolicy Bypass -File .\Tools\Backup-UnityProject.ps1 `
-            -ProjectPath "D:\...\MyGame" -Description "outline-fix" -Keep 3
+            -ProjectPath "D:\...\MyGame" -Description "outline-fix"
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$ProjectPath,
     [string]$Description = 'backup',
-    [int]$Keep = 3
+    [int]$Keep = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -73,8 +73,8 @@ if ($srcCount -ne $dstCount) {
 Write-Host "Целостность        : OK"
 Write-Host "Время              : $([int]$sw.Elapsed.TotalSeconds) c"
 
-# --- ротация ---------------------------------------------------------------
-if (Test-Path -LiteralPath $projectBackupRoot) {
+# --- ротация (только если явно задан -Keep > 0) -----------------------------
+if ($Keep -gt 0 -and (Test-Path -LiteralPath $projectBackupRoot)) {
     $old = Get-ChildItem -LiteralPath $projectBackupRoot -Directory |
            Sort-Object Name -Descending
     if ($old.Count -gt $Keep) {

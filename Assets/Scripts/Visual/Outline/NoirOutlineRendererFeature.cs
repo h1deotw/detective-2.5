@@ -97,7 +97,7 @@ public class NoirOutlineRendererFeature : ScriptableRendererFeature
         }
 
         OutlineManager manager = ResolveManager();
-        if (manager == null || manager.RendererCount == 0)
+        if (manager == null || manager.RendererCount == 0 || !manager.ScreenOutline)
         {
             // Нет контуров - возвращаем хулл, иначе он исчезнет навсегда.
             Shader.SetGlobalFloat(HullOffId, 0f);

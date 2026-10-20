@@ -21,17 +21,18 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_Probe_RAW_Concrete
-  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Shader: {fileID: 4800000, guid: 69bfc107d7bd22c47bfe84a994eac146, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _PAPER_ON
+  - _SCREENTONE_ON
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -74,6 +75,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _PaperTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -101,30 +106,70 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
+    - _BreakFreq: 10
+    - _BreakThreshold: 1
     - _BumpScale: 1
+    - _CarveOn: 0
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _Cutoff: 0.5
+    - _CutoutInk: 0.55
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _EdgeNoise: 0
     - _EnvironmentReflections: 1
+    - _FillOpacity: 0.85
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _InkStrength: 0.85
+    - _Jitter: 0.8
     - _Metallic: 0
+    - _MidLevel: 0.6
     - _OcclusionStrength: 1
+    - _OutlineDepthBias: 0.03
+    - _OutlineHalfDepth: 0.25
+    - _OutlineMinWidth: 1.2
+    - _OutlineOff: 0
+    - _OutlineOn: 1
+    - _OutlineRadius: 1
+    - _OutlineRefDist: 6
+    - _OutlineShrinkCompensation: 1
+    - _OutlineWidth: 2.2
+    - _PaperOn: 1
+    - _PaperScale: 220
+    - _PaperStrength: 0.25
     - _Parallax: 0.005
+    - _PulseAmount: 0
+    - _PulseMaxWidth: 2.6
+    - _PulseMinWidth: 1.6
+    - _PulseSeed: 0
+    - _PulseSpeed: 0.6
     - _QueueOffset: 0
+    - _RampDeep: 0.22
+    - _RampMid: 0.8
     - _ReceiveShadows: 1
+    - _ScreentoneOn: 1
     - _Smoothness: 0
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
+    - _StepFps: 8
+    - _StepHold: 2
     - _Surface: 0
+    - _ToneAngle: 45
+    - _ToneCut: 0.15
+    - _ToneDepth: 0.5
+    - _ToneInkMax: 0.4
+    - _ToneMode: 2
+    - _ToneScale: 8
+    - _ToneStrength: 0.55
+    - _Unlit: 0
+    - _VertexColor: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
@@ -132,6 +177,9 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _LightColor: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - _OutlineColor: {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - _ShadowColor: {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

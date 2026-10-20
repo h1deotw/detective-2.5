@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 // Алиас для вложенного enum, чтобы не писать OutlineTarget.OutlineState везде.
 using OutlineState = OutlineTarget.OutlineState;
@@ -74,6 +74,10 @@ public class OutlineManager : MonoBehaviour
     // Сколько заявок на смену состояния можно накопить за один кадр.
     [SerializeField] private int _pendingCapacity = 128;
     [SerializeField] private bool _logOnAwake = true;
+
+    // Экранная обводка (композит-пасс рендер-фичи) вкл/выкл. Пресеты стиля
+    // переключают её вместе с материалами: пресет None выключает совсем.
+    [SerializeField] private bool _screenOutline = true;
 
     private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
     private static readonly int OutlineOnId = Shader.PropertyToID("_OutlineOn");
@@ -175,6 +179,15 @@ public class OutlineManager : MonoBehaviour
     public int TargetCount
     {
         get { return _targets != null ? _targets.Length : 0; }
+    }
+
+    // Включена ли экранная обводка. Рендер-фича читает это, чтобы решить,
+    // добавлять ли композит-пасс. Материальная часть (hull/ink) переключается
+    // отдельно - через пропсы материалов в пресете.
+    public bool ScreenOutline
+    {
+        get { return _screenOutline; }
+        set { _screenOutline = value; }
     }
 
     // Валидное число рендереров возможно только вместе с массивом записей.
@@ -846,5 +859,104 @@ public class OutlineManager : MonoBehaviour
 
         GUI.Label(new Rect(10f, 10f, 420f, 120f), text);
 #endif
+    }
+
+
+    // Снимок трёх стилей обводки (Normal/Blocked/Highlighted) для пресетов стиля.
+    public OutlineStyle[] GetStyles()
+    {
+        return new[] { _normalStyle, _blockedStyle, _highlightedStyle };
+    }
+
+    // Применяет три стиля обводки и пересобирает варианты материалов, чтобы
+    // новые цвета/ширины вступили в силу без пересборки сцены.
+    public void SetStyles(OutlineStyle[] styles)
+    {
+        if (styles == null || styles.Length < StateCount)
+        {
+            return;
+        }
+
+        _normalStyle = styles[0];
+        _blockedStyle = styles[1];
+        _highlightedStyle = styles[2];
+
+        RefreshVariants();
+    }
+
+    // Варианты кэшируют ЦВЕТ и ШИРИНУ стиля, поэтому после смены стиля кэш нужно
+    // обнулить и переприменить состояние каждого объекта.
+    private void RefreshVariants()
+    {
+        // В edit mode Awake не вызывался - строим кэш на месте.
+        if (_entries == null)
+        {
+            BuildCache();
+        }
+
+        if (_entries == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _entryCount; i++)
+        {
+            Entry entry = _entries[i];
+            if (entry == null)
+            {
+                continue;
+            }
+
+            for (int s = 0; s < StateCount; s++)
+            {
+                Material[] cached = entry.Variants[s];
+                if (cached != null && cached != entry.Source)
+                {
+                    for (int m = 0; m < cached.Length; m++)
+                    {
+                        SafeDestroy(cached[m]);
+                    }
+                }
+
+                entry.Variants[s] = null;
+            }
+        }
+
+        for (int i = 0; i < _entryCount; i++)
+        {
+            Entry entry = _entries[i];
+            if (entry == null || entry.Renderer == null)
+            {
+                continue;
+            }
+
+            Material[] target = entry.Enabled
+                ? GetVariant(entry, entry.State, GetStyle(entry.State), i)
+                : GetDisabledVariant(entry);
+
+            if (target != null)
+            {
+                entry.Renderer.sharedMaterials = target;
+            }
+        }
+
+        RecountBatches();
+    }
+
+    private static void SafeDestroy(Material material)
+    {
+        if (material == null)
+        {
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            UnityEngine.Object.Destroy(material);
+        }
+        else
+        {
+            UnityEngine.Object.DestroyImmediate(material);
+        }
     }
 }

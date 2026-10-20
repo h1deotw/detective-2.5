@@ -43,7 +43,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: -5663573486915500083}
-  m_RendererFeatureMap: ad6b866f10d7b46c
+  - {fileID: 8898881758724691593}
+  m_RendererFeatureMap: ad6b866f10d7b46c8916fdaecf2d7f7b
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -98,3 +99,34 @@ MonoBehaviour:
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
+--- !u!114 &8898881758724691593
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cad08e46f439c6341ac1becdf903047a, type: 3}
+  m_Name: NoirPostFeature
+  m_EditorClassIdentifier: Assembly-CSharp::NoirPostFeature
+  m_Active: 1
+  _shader: {fileID: 4800000, guid: 19f091a0acdfa704699ab82a0e27c040, type: 3}
+  _bypass: 1
+  _grainStrength: 0.15
+  _grainFps: 12
+  _grainScale: 1.6
+  _chromaStrength: 0.15
+  _vignetteStrength: 0.4
+  _vignetteSoftness: 0.45
+  _coldTeint: 0.7
+  _coldSaturation: 0.8
+  _coldColor: {r: 0.72, g: 0.86, b: 0.92, a: 1}
+  _gradeExposure: 0
+  _gradeContrast: 1
+  _retroOn: 1
+  _bitDepth: 5
+  _ditherStrength: 1
+  _snapGrid: 0
+  _snapResolution: 160

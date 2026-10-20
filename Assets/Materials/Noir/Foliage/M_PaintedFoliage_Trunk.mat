@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_PaintedFoliage_Trunk
+  m_Shader: {fileID: 4800000, guid: 0d77fa0df09c3294b9228db230b5db11, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _PAPER_ON
+  - _WIND_ON
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 07721e0734c207249842603ee047db82, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PaperTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaClip: 0
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _CutoutInk: 0.55
+    - _GustStrength: 0.35
+    - _InkStrength: 0.85
+    - _MidLevel: 0.6
+    - _OutlineRefDist: 6
+    - _OutlineWidth: 2.2
+    - _PaperOn: 1
+    - _PaperScale: 220
+    - _PaperStrength: 0.25
+    - _RampDeep: 0.22
+    - _RampMid: 0.8
+    - _RimExp: 3
+    - _RimStrength: 0.25
+    - _ScreentoneOn: 0
+    - _ToneAngle: 45
+    - _ToneCut: 0.15
+    - _ToneDepth: 0.5
+    - _ToneInkMax: 0.4
+    - _ToneMode: 2
+    - _ToneScaleLeaf: 14
+    - _ToneStrengthLeaf: 0.4
+    - _VariaScale: 0.35
+    - _VariaStrength: 0.45
+    - _VertexColor: 0
+    - _WindHeight: 8
+    - _WindOn: 1
+    - _WindPhase: 0
+    - _WindSpeed: 0.7
+    - _WindStepFps: 13
+    - _WindStrength: 0.04
+    m_Colors:
+    - _BaseColor: {r: 1.1, g: 1.15, b: 1.1, a: 1}
+    - _LightColor: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - _OutlineColor: {r: 0.04, g: 0.049999982, b: 0.059999965, a: 1}
+    - _RimColor: {r: 0.62, g: 0.72, b: 0.82, a: 1}
+    - _ShadowColor: {r: 0.07799999, g: 0.101999976, b: 0.11799998, a: 1}
+    - _VariaCool: {r: 0.23999995, g: 0.29999998, b: 0.33999997, a: 1}
+    - _VariaWarm: {r: 0.45999992, g: 0.5, b: 0.37999994, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

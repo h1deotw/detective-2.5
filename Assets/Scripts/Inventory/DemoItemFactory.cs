@@ -1,19 +1,31 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Демо-предметы, создаваемые в рантайме. Нужны потому, что .asset-файлы ItemData в рамках
-// задачи не создаются, а проверить инвентарь и подбор без предметов нельзя.
-// В боевой сборке демо-набор не нужен — тогда в инспекторе выключается _createDemoItems.
+// Источник предметов для инвентаря. В первую очередь подхватывает ассеты ItemData из
+// Assets/Resources/Items (там лежат 10 боевых предметов с моделями, иконками и описаниями).
+// Если ассетов нет (например, проверка на пустом проекте) — создаёт простые демо-предметы,
+// чтобы инвентарь и подбор можно было проверить без сцены.
 public static class DemoItemFactory
 {
+    private const string ItemsResourcePath = "Items";
+
     private static readonly List<ItemData> _items = new List<ItemData>();
+    private static bool _loaded;
 
     public static IReadOnlyList<ItemData> All => _items;
 
-    // Создаёт демо-набор один раз. Тип подбора — по требованию: аптечка, патроны, оружие.
+    // Создаёт набор предметов один раз. Сначала ищет ассеты в Resources, иначе — демо-набор.
     public static List<ItemData> CreateAll()
     {
-        if (_items.Count > 0) return _items;
+        if (_loaded) return _items;
+        _loaded = true;
+
+        ItemData[] assets = Resources.LoadAll<ItemData>(ItemsResourcePath);
+        if (assets != null && assets.Length > 0)
+        {
+            for (int i = 0; i < assets.Length; i++) _items.Add(assets[i]);
+            return _items;
+        }
 
         // Аптечка не стакается: в одном слоте максимум одна, иначе не видно, сколько
         // осталось при 100% здоровья. Патроны по-прежнему стакаются.
@@ -27,6 +39,7 @@ public static class DemoItemFactory
     // Предмет заданного типа для сценарного объекта, у которого не назначен ассет.
     public static ItemData GetFirstOfType(ItemType type)
     {
+        CreateAll();
         for (int i = 0; i < _items.Count; i++)
         {
             if (_items[i] != null && _items[i].Type == type) return _items[i];

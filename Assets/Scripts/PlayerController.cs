@@ -51,6 +51,34 @@ public class PlayerController : MonoBehaviour
     float verticalVelocity;        // Текущая вертикальная скорость (гравитация)
     float currentSpeed;            // Текущая скорость со сглаживанием разгона
 
+    // Уворот: пока true, ввод не обрабатывается, а горизонталь задаёт внешний код (DodgeController).
+    bool _dodgeOverride;
+    Vector3 _dodgeDelta;
+
+    // Шаги: накапливаем пройденный путь и периодически публикуем шум (для врагов-заражённых).
+    [Header("Шум шагов")]
+    [Tooltip("Радиус слышимости шагов (м). Бег слышно дальше ходьбы.")]
+    [SerializeField, Min(0f)] private float _walkNoiseRadius = 8f;
+    [Tooltip("Множитель радиуса шума при беге.")]
+    [SerializeField, Min(1f)] private float _runNoiseMultiplier = 2f;
+    [Tooltip("Дистанция между шагами (м), после которой публикуется шум.")]
+    [SerializeField, Min(0.1f)] private float _stepDistance = 1.6f;
+    float _stepAccumulator;
+
+    // Включает/выключает управление на время внешнего рывка (уворот).
+    public void BeginExternalMove() => _dodgeOverride = true;
+
+    public void EndExternalMove()
+    {
+        _dodgeOverride = false;
+        _dodgeDelta = Vector3.zero;
+    }
+
+    // Задаёт разовое горизонтальное смещение на текущий кадр (в метрах).
+    public void AddExternalDelta(Vector3 delta) => _dodgeDelta += delta;
+
+    public bool IsExternallyControlled => _dodgeOverride;
+
     void Start()
     {
         // Получаем нужные компоненты один раз при старте
@@ -72,8 +100,8 @@ public class PlayerController : MonoBehaviour
                 if (rend != null) platformBounds = rend.bounds;
             }
         }
-        // ����������� ���������� ������� ��� ������������ �������� (+���������?), ����� ����������
-        // ���������� ��� ������������ ��?����? ���� ����������?.
+        // Чуть поджимаем границы на радиус капсулы, чтобы персонаж не маячил краем капсулы на самом краю площадки.
+        // (платформа может быть чуть больше видимой геометрии).
         platformBounds.Expand(new Vector3(
             -(cc.radius + 0.1f) * 2f,
             0f,
@@ -109,6 +137,14 @@ public class PlayerController : MonoBehaviour
         Vector2 input = GetInput();
         bool running = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 
+        // Во время уворота управление внешнее: ввод игнорируем, но гравитацию и границы держим.
+        if (_dodgeOverride)
+        {
+            input = Vector2.zero;
+            running = false;
+            currentSpeed = 0f;
+        }
+
         // Направление движения относительно камеры (вперёд = куда смотрит камера)
         Vector3 moveDir = GetCameraRelativeDirection(input);
         // Целевая скорость: бег / ходьба / остановка, затем плавно к ней разгоняемся
@@ -129,10 +165,15 @@ public class PlayerController : MonoBehaviour
 
         // Итоговая скорость с вертикальной составляющей, двигаем капсулу
         Vector3 velocity = new Vector3(moveDir.x * currentSpeed, verticalVelocity, moveDir.z * currentSpeed);
+        velocity += _dodgeDelta / Mathf.Max(Time.deltaTime, 0.0001f);
         cc.Move(velocity * Time.deltaTime);
+        _dodgeDelta = Vector3.zero;
 
         // Не даём выйти за границы платформы
         ClampToBounds();
+
+        // Шаги: накапливаем путь и публикуем шум, на который реагируют враги.
+        EmitFootsteps(moveDir, running);
 
         // Прокидываем скорость в аниматор (1 = бег, 0.5 = ходьба, 0 = стоп)
         if (anim != null)
@@ -140,6 +181,16 @@ public class PlayerController : MonoBehaviour
             float animSpeed = input.sqrMagnitude > 0.01f ? (running ? 1f : 0.5f) : 0f;
             anim.SetFloat("Speed", animSpeed, 0.15f, Time.deltaTime);
         }
+    }
+
+    // Внешнее управление скоростью анимации (например, при открытии инвентаря).
+    // Нужно, чтобы персонаж не «зависал» на бегу, когда контроллер выключен.
+    public void SetAnimationSpeed(float value)
+    {
+        var switcher = GetComponent<PlayerModelSwitcher>();
+        if (switcher != null && switcher.ModelAnimator != null) anim = switcher.ModelAnimator;
+        if (anim == null) anim = GetComponentInChildren<Animator>();
+        if (anim != null) anim.SetFloat("Speed", value);
     }
 
     // Ввод: WASD -> вектор (h, v). W вперёд(+), S назад(-), A влево(-), D вправо(+).
@@ -173,6 +224,19 @@ public class PlayerController : MonoBehaviour
         fwd.Normalize();
         right.Normalize();
         return (fwd * input.y + right * input.x).normalized;
+    }
+
+    // Публикует шум шагов, когда игрок прошёл достаточное расстояние. Бег «звонче» ходьбы.
+    void EmitFootsteps(Vector3 moveDir, bool running)
+    {
+        if (moveDir.sqrMagnitude < 0.01f || currentSpeed < 0.1f) return;
+
+        _stepAccumulator += currentSpeed * Time.deltaTime;
+        if (_stepAccumulator < _stepDistance) return;
+
+        _stepAccumulator = 0f;
+        float radius = _walkNoiseRadius * (running ? _runNoiseMultiplier : 1f);
+        NoiseEvent.Publish(transform.position, radius, gameObject);
     }
 
     // Ограничивает X и Z позиции персонажа границами платформы.

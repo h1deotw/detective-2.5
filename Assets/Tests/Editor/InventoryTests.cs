@@ -33,6 +33,15 @@ public class InventoryTests
         return CreateItem(id, ItemType.Heal, true, maxStack, healAmount);
     }
 
+    private ItemData CreateSized(string id, int w, int h, bool stackable = false, int maxStack = 1,
+        ItemType type = ItemType.Weapon)
+    {
+        var item = ScriptableObject.CreateInstance<ItemData>();
+        item.Configure(id, id, type, null, stackable, maxStack, 0f, 0, null, new Vector2Int(w, h));
+        _created.Add(item);
+        return item;
+    }
+
     [Test]
     public void StackableItem_FillsExistingStackBeforeTakingNewSlot()
     {
@@ -195,5 +204,214 @@ public class InventoryTests
         Assert.IsFalse(inventory.CanAdd(medkit, 7), "Седьмая штука уже не помещается.");
         Assert.IsFalse(inventory.CanAdd(null, 1), "Предмет null добавить нельзя.");
         Assert.IsFalse(inventory.CanAdd(medkit, 0), "Нулевое количество — бессмысленная операция.");
+    }
+
+    [Test]
+    public void ItemData_DefaultSizeIsOneByOne()
+    {
+        ItemData item = CreateItem("plain");
+
+        Assert.AreEqual(new Vector2Int(1, 1), item.Size, "Без явного размера предмет занимает одну ячейку.");
+    }
+
+    [Test]
+    public void ItemData_SizeIsClampedToAtLeastOne()
+    {
+        ItemData item = CreateSized("broken", 0, -3);
+
+        Assert.AreEqual(new Vector2Int(1, 1), item.Size, "Некорректный размер сводится к 1x1.");
+    }
+
+    [Test]
+    public void ItemData_StoresDescription()
+    {
+        const string text = "Кто-то читал её слишком внимательно.";
+        var item = ScriptableObject.CreateInstance<ItemData>();
+        _created.Add(item);
+
+        item.Configure("bible", "Библия", ItemType.Weapon, null, false, 1, 0f, 0, text);
+
+        Assert.AreEqual(text, item.Description);
+    }
+
+    [Test]
+    public void LargeItem_OccupiesABlockOfCells()
+    {
+        var inventory = new Inventory(9); // 3x3
+        ItemData shotgun = CreateSized("shotgun", 3, 2);
+
+        Assert.IsTrue(inventory.Add(shotgun, 1));
+        Assert.AreEqual(1, inventory.UsedSlotsCount, "Предмет 3x2 — одно размещение.");
+
+        InventorySlot origin = inventory.GetSlot(0);
+        Assert.AreSame(origin, inventory.GetSlot(1), "Верхняя строка занята одним блоком.");
+        Assert.AreSame(origin, inventory.GetSlot(2));
+        Assert.AreSame(origin, inventory.GetSlot(3), "Нижняя строка того же блока.");
+        Assert.AreSame(origin, inventory.GetSlot(4));
+        Assert.AreSame(origin, inventory.GetSlot(5));
+        Assert.IsTrue(inventory.GetSlot(6).IsEmpty, "Третья строка не задета.");
+    }
+
+    [Test]
+    public void LargeItem_DoesNotFit_WhenNoFreeBlock()
+    {
+        var inventory = new Inventory(4); // 2x2
+        ItemData medkit = CreateSized("medkit", 2, 2);
+
+        Assert.IsTrue(inventory.Add(medkit, 1), "2x2 влезает в сетку 2x2 ровно один раз.");
+        Assert.IsFalse(inventory.Add(medkit, 1), "Под второй блок 2x2 места уже нет.");
+        Assert.AreEqual(1, inventory.UsedSlotsCount);
+    }
+
+    [Test]
+    public void Ammo_StacksUpToFourPerSlot()
+    {
+        var inventory = new Inventory(9);
+        ItemData ammo = CreateSized("ammo12ga", 1, 1, stackable: true, maxStack: 4, type: ItemType.Ammo);
+
+        Assert.IsTrue(inventory.Add(ammo, 4));
+        Assert.AreEqual(1, inventory.UsedSlotsCount);
+        Assert.AreEqual(4, inventory.GetSlot(0).Count);
+
+        Assert.IsTrue(inventory.Add(ammo, 1));
+        Assert.AreEqual(2, inventory.UsedSlotsCount, "Пятая единица уходит в новый стек.");
+        Assert.AreEqual(1, inventory.GetSlot(1).Count);
+    }
+
+    [Test]
+    public void MixedSizes_PackWithoutOverlapping()
+    {
+        var inventory = new Inventory(9);
+        ItemData shotgun = CreateSized("shotgun", 3, 2);
+        ItemData tape = CreateSized("tape", 1, 1);
+
+        Assert.IsTrue(inventory.Add(shotgun, 1));
+        Assert.IsTrue(inventory.Add(tape, 3));
+
+        Assert.AreEqual(4, inventory.UsedSlotsCount, "Один дробовик и три отдельных кассеты.");
+        Assert.AreSame(tape, inventory.GetSlot(6).Item);
+        Assert.AreSame(tape, inventory.GetSlot(7).Item);
+        Assert.AreSame(tape, inventory.GetSlot(8).Item);
+    }
+
+    [Test]
+    public void CanAdd_RespectsItemFootprint()
+    {
+        var inventory = new Inventory(9);
+        ItemData shotgun = CreateSized("shotgun", 3, 2);
+        ItemData tape = CreateSized("tape", 1, 1);
+
+        Assert.IsTrue(inventory.CanAdd(shotgun, 1));
+        inventory.Add(shotgun, 1);
+        Assert.IsFalse(inventory.CanAdd(shotgun, 1), "После 3x2 двух свободных строк на второй блок нет.");
+        Assert.IsTrue(inventory.CanAdd(tape, 3), "Нижняя строка ещё свободна.");
+    }
+
+    [Test]
+    public void RemovingLargeItem_FreesItsBlock()
+    {
+        var inventory = new Inventory(4); // 2x2
+        ItemData medkit = CreateSized("medkit", 2, 2);
+        ItemData tape = CreateSized("tape", 1, 1);
+
+        inventory.Add(medkit, 1);
+        Assert.IsFalse(inventory.CanAdd(tape, 1), "Сетка 2x2 целиком занята аптечкой.");
+
+        Assert.IsTrue(inventory.Remove(0, 1));
+        Assert.IsTrue(inventory.GetSlot(0).IsEmpty, "Блок аптечки освобождён.");
+        Assert.IsTrue(inventory.CanAdd(tape, 4), "Освободившиеся ячейки снова доступны.");
+    }
+
+    [Test]
+    public void Clear_EmptiesEveryCellOfTheGrid()
+    {
+        var inventory = new Inventory(9);
+        ItemData shotgun = CreateSized("shotgun", 3, 2);
+        inventory.Add(shotgun, 1);
+        inventory.Add(CreateSized("tape", 1, 1), 3);
+
+        inventory.Clear();
+
+        Assert.AreEqual(0, inventory.UsedSlotsCount);
+        for (int i = 0; i < inventory.Capacity; i++)
+        {
+            Assert.IsTrue(inventory.GetSlot(i).IsEmpty, $"Ячейка {i} должна опустеть.");
+        }
+    }
+
+    [Test]
+    public void GridShape_UsesThreeColumns_ForNineCells()
+    {
+        var inventory = new Inventory(9);
+
+        Assert.AreEqual(3, inventory.Columns);
+        Assert.AreEqual(3, inventory.Rows);
+        Assert.AreEqual(9, inventory.Capacity);
+    }
+
+    [Test]
+    public void GridShape_FallsBackToSingleColumn_WhenCapacityIsPrime()
+    {
+        var inventory = new Inventory(5);
+
+        Assert.AreEqual(1, inventory.Columns, "Пять ячеек без общего делителя с 3 — один столбец.");
+        Assert.AreEqual(5, inventory.Rows);
+    }
+
+    [Test]
+    public void Remove_FromNonOriginCell_FreesWholeBlock()
+    {
+        var inventory = new Inventory(4); // 2x2
+        ItemData medkit = CreateSized("medkit", 2, 2);
+
+        inventory.Add(medkit, 1);
+        // Ячейка 3 — тоже часть блока 2x2 (правый низ): снятие с неё чистит весь блок.
+        Assert.IsTrue(inventory.Remove(3, 1));
+
+        for (int i = 0; i < inventory.Capacity; i++)
+        {
+            Assert.IsTrue(inventory.GetSlot(i).IsEmpty, $"Ячейка {i} должна освободиться.");
+        }
+        Assert.AreEqual(0, inventory.UsedSlotsCount);
+    }
+
+    [Test]
+    public void Remove_LessThanCount_KeepsBlockOccupied()
+    {
+        var inventory = new Inventory(9);
+        ItemData ammo = CreateSized("ammo", 2, 1, stackable: true, maxStack: 4, type: ItemType.Ammo);
+
+        inventory.Add(ammo, 4);
+        Assert.IsTrue(inventory.Remove(0, 1));
+
+        Assert.AreEqual(3, inventory.GetSlot(0).Count);
+        Assert.AreEqual(1, inventory.UsedSlotsCount, "Блок остаётся занят, пока в нём есть предмет.");
+        Assert.AreSame(ammo, inventory.GetSlot(1).Item, "Вторая ячейка блока всё ещё занята.");
+    }
+
+    [Test]
+    public void Add_SplitsBetweenStackAndNewBlock_WithFootprint()
+    {
+        var inventory = new Inventory(9);
+        ItemData ammo = CreateSized("ammo", 2, 1, stackable: true, maxStack: 4, type: ItemType.Ammo);
+
+        Assert.IsTrue(inventory.Add(ammo, 6), "Четыре в первый блок, два — во второй.");
+
+        Assert.AreEqual(2, inventory.UsedSlotsCount);
+        Assert.AreEqual(4, inventory.GetSlot(0).Count);
+        Assert.AreEqual(2, inventory.GetSlot(3).Count, "Второй блок начинается в следующей свободной паре ячеек (строка ниже).");
+    }
+
+    [Test]
+    public void Add_FailsAtomically_WhenSecondBlockDoesNotFit()
+    {
+        var inventory = new Inventory(6); // 3x2
+        ItemData wide = CreateSized("wide", 3, 1);
+
+        Assert.IsTrue(inventory.Add(wide, 2), "Две полосы 3x1 заполняют сетку ровно.");
+        Assert.AreEqual(2, inventory.UsedSlotsCount);
+
+        Assert.IsFalse(inventory.Add(wide, 1), "Третья полоса не влезает — отказ целиком.");
+        Assert.AreEqual(2, inventory.UsedSlotsCount, "Неудачное добавление не меняет инвентарь.");
     }
 }

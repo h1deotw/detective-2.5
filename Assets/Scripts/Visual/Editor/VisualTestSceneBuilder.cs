@@ -27,7 +27,21 @@ public static class VisualTestSceneBuilder
 {
     const string ScenePath = "Assets/Scenes/VisualTest/VisualTest.unity";
     const string MaterialFolder = "Assets/Materials/Noir";
+    const string StylePresetFolder = "Assets/Scripts/Visual/Style/Presets";
     const string ShaderName = "Noir/Core/NoirToon";
+
+    // Имя объекта fill-света. Ищем строго по нему: Fill ставится в сцену поверх
+    // уже существующего key, и без имени повторная сборка создавала бы новый
+    // источник каждый раз.
+    const string FillLightName = "Fill Light";
+
+    // Контейнер уличных фонарей (локальный тёплый свет + фейковый объёмный луч).
+    // Одна общая группа: пересборка чистит её целиком, отдельные фонари не плодятся.
+    const string StreetLightRootName = "Street Lights";
+    // Готовый префаб фонаря из ассета Mono Limbo Simple Fake Volume: модель столба,
+    // Point Light и объёмный конус луча уже собраны вместе. Экземпляр берём как есть
+    // и лишь подкручиваем свет под холодную нуарную сцену.
+    const string StreetLampPrefabPath = "Assets/Mono Limbo/Simple Fake Volume/Bonus/Sample Models/Pole Light.prefab";
 
     // Модели для проверки стиля.
     // Игрок - ГОТОВЫЙ префаб из основной сцены: со всеми скриптами, CharacterController
@@ -456,9 +470,15 @@ public static class VisualTestSceneBuilder
         EnsureFolder("Assets/Materials");
         EnsureFolder(MaterialFolder);
 
-        Material neutral = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Neutral.mat", new Color(0.72f, 0.74f, 0.75f));
-        Material wood = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Wood.mat", new Color(0.40f, 0.38f, 0.36f));
-        Material foliage = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Foliage.mat", new Color(0.34f, 0.38f, 0.32f));
+        Material neutral = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Neutral.mat", new Color(0.70f, 0.73f, 0.76f));
+        // Дерево: сдвинуто из ТЁПЛОГО коричневого (0.40,0.38,0.36) в холодный серо-
+        // коричневый. Прежний цвет под холодным светом давал "согретую" середину
+        // и спорил с синим key/fill - сцена распадалась на тёплый передний план и
+        // холодный фон. Теперь канал B выше R: единая холодная гамма.
+        Material wood = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Wood.mat", new Color(0.36f, 0.38f, 0.40f));
+        // Листва: мёртвенно-серо-зелёная, холодная. Прежняя зелень (0.34,0.38,0.32)
+        // читалась как живая трава; для нуара нужна "крашеная, но серо-зелёная".
+        Material foliage = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Foliage.mat", new Color(0.32f, 0.37f, 0.35f));
 
         // ОКРУЖЕНИЕ БЕЗ ОБВОДКИ. Здания, полы, большие плоскости и реквизит обводятся
         // по-другому: их силуэт и так читается контрастом света, а hull-обводка на
@@ -466,7 +486,10 @@ public static class VisualTestSceneBuilder
         // углы. Поэтому для окружения hull выключен целиком, а форму держит тон,
         // бумага и свет. Обводка остаётся только на персонажах и на том, что должно
         // читаться как «нарисованный герой».
-        Material environment = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Environment.mat", new Color(0.62f, 0.63f, 0.64f));
+        // Пол/окружение: холодный серо-синий, канал B выше R и G - единая гамма
+        // с key/fill. Прежний почти-нейтральный (0.62,0.63,0.64) под холодным
+        // светом выглядел просто серым и не поддерживал общую синеву сцены.
+        Material environment = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Environment.mat", new Color(0.56f, 0.60f, 0.65f));
         SetFloat(environment, "_OutlineOff", 1f);
         SetFloat(environment, "_InkStrength", 0.55f);
         SetFloat(environment, "_OutlineWidth", 1.0f);
@@ -532,10 +555,17 @@ public static class VisualTestSceneBuilder
         camera.backgroundColor = new Color(0.16f, 0.19f, 0.24f, 1f);
 
         // URP навешивает UniversalAdditionalCameraData сам, но в редакторе лучше явно.
-        if (camera.GetComponent<UniversalAdditionalCameraData>() == null)
+        UniversalAdditionalCameraData camData = camera.GetComponent<UniversalAdditionalCameraData>();
+        if (camData == null)
         {
-            camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            camData = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
         }
+
+        // Пост-обработка обязательна: без неё не работают ни глобальный Volume
+        // (тонемап/контраст/виньетка), ни фича NoirPost в AfterRenderingPostProcessing
+        // (нуарная плёнка + постеризация ретро). Раньше флаг не выставлялся - пост
+        // молча не применялся в game view.
+        camData.renderPostProcessing = true;
 
         Light key = null;
         foreach (Light l in Object.FindObjectsByType<Light>())
@@ -565,22 +595,9 @@ public static class VisualTestSceneBuilder
         // грань до неё дотягивается.
         // Земля при этом остаётся в средней ступени: её dot = sin(30°) = 0.5,
         // то есть внутри 0.22..0.8, скринтон на полу сохраняется.
-        key.transform.rotation = Quaternion.Euler(30f, -38f, 0f);
-        key.color = new Color(0.86f, 0.90f, 1f);
-        key.intensity = 1.2f;
-        key.shadows = LightShadows.Soft;
-        key.shadowStrength = 0.9f;
-        // Сдвиги задаются в МЕТРАХ и нормали, и константа. Старые значения
-        // normalBias = 1.5 и bias = 1.0 сдвигали выборку тени на полтора метра
-        // в сторону нормали, и тень игрока на полу буквально отходила от него и
-        // ехала рядом. Чтобы тень примыкала к ногам, сдвиг должен быть порядка
-        // сантиметра, а не метра.
-        // 0.05/0.02 оставляли микрозазор у ступней и делали край тени «ползучим»
-        // при шаге анимации (нормали скелета наклонены), поэтому normalBias = 0,
-        // а акне от неё компенсируется именно глубиной: shadowBias = 0.05.
-        key.shadowNormalBias = 0f;
-        key.shadowBias = 0.05f;
-        key.shadowNearPlane = 0.05f;
+        ApplyKeyLight(key);
+        ApplyFillLight(scene);
+        ApplyEnvironmentTint();
 
         // Пол: большая плоскость, чтобы судить скринтон и падающую тень.
         GameObject ground = CreatePrimitive(PrimitiveType.Cube, "Ground", root.transform, new Vector3(0f, -0.1f, 0f), new Vector3(16f, 0.2f, 16f));
@@ -603,6 +620,15 @@ public static class VisualTestSceneBuilder
         ApplyMaterial(crateB, wood);
 
         ApplyMaterial(CreatePrimitive(PrimitiveType.Sphere, "Sphere", root.transform, new Vector3(1.3f, 0.5f, 0.4f), Vector3.one), neutral);
+
+        // Интерьерные пропсы для проверки стиля на бытовых предметах.
+        GameObject Desk1 = InstantiateModel("Assets/Models/Interior/OFFICE/OFFICE/desks/desk1.fbx", "Desk1", root.transform, new Vector3(2.2f, 0f, 1.0f), 1.0f, neutral);
+        GameObject OfficeChairBlack = InstantiateModel("Assets/Models/Interior/OFFICE/OFFICE/chairs/office_chair_black.fbx", "OfficeChairBlack", root.transform, new Vector3(2.4f, 0f, 0.3f), 1.0f, neutral);
+        GameObject CouchBlue = InstantiateModel("Assets/Models/Interior/OFFICE/OFFICE/couches/couch_blue.fbx", "CouchBlue", root.transform, new Vector3(-2.8f, 0f, 0.8f), 1.0f, neutral);
+        GameObject BookCase = InstantiateModel("Assets/Models/Interior/OFFICE/OFFICE/book_things/book_case.fbx", "BookCase", root.transform, new Vector3(-3.4f, 0f, 2.0f), 1.0f, neutral);
+        GameObject CrtMonitor = InstantiateModel("Assets/Models/Props/Electronics/PSX Computer asset pack/PSX Computer asset pack/fbx/CrtMonitor.fbx", "CrtMonitor", root.transform, new Vector3(2.2f, 0.6f, 0.9f), 0.8f, neutral);
+        GameObject WoodCrateInt = InstantiateModel("Assets/Models/Props/Clutter/psx-wood-box/source/psx wood crate.fbx", "WoodCrateInt", root.transform, new Vector3(-1.0f, 0f, -1.2f), 0.8f, neutral);
+        GameObject Newspaper = InstantiateModel("Assets/Models/Props/Clutter/psx-style-newspaper/source/Newspaper.fbx", "Newspaper", root.transform, new Vector3(2.0f, 0.6f, 1.2f), 0.8f, neutral);
 
         // Игровой персонаж как ПРЕФАБ - со всеми скриптами и управлением.
         // targetHeight = 0: префаб не трогаем (у него своя анимация и физика).
@@ -630,6 +656,9 @@ public static class VisualTestSceneBuilder
             Vector3 pos = new Vector3(-5.2f + i * 2.6f, 0f, 5.2f);
             InstantiateModel(TreeGalleryFolder + file + ".fbx", "Tree_Gal_" + file, root.transform, pos, 4.0f, foliage, true);
         }
+
+        // Пара уличных фонарей: локальный тёплый свет поверх холодной базы.
+        BuildStreetLights(root.transform, wood);
 
         bool playerOk = false;
         if (player == null)
@@ -763,7 +792,7 @@ public static class VisualTestSceneBuilder
 
         // Игрок, манекен и реквизит-ящики. Деревья и растения не включаем: их
         // материалы сами отказываются от hull-обводки (_OUTLINE_OFF).
-        WireOutlineSystem(root, new[] { player, showcase, crateA, crateB });
+        WireOutlineSystem(root, new[] { player, showcase, crateA, crateB, Desk1, OfficeChairBlack, CouchBlue, BookCase, CrtMonitor, WoodCrateInt, Newspaper }, true);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -794,7 +823,7 @@ public static class VisualTestSceneBuilder
     // Всё строго по ссылкам: менеджер сам ничего не ищет и не сканирует, поэтому
     // набор обводимых объектов задаётся здесь, в сборщике. Так же удобнее потом
     // вручную дописать реквизит - просто поставить галку в инспекторе.
-    static void WireOutlineSystem(GameObject root, GameObject[] outlined)
+    static void WireOutlineSystem(GameObject root, GameObject[] outlined, bool withStyleSwitcher = false)
     {
         GameObject system = root.transform.Find("OutlineSystem") != null
             ? root.transform.Find("OutlineSystem").gameObject
@@ -855,6 +884,11 @@ public static class VisualTestSceneBuilder
         // реальные числа, а не нули до первого запуска.
         manager.BuildCache();
 
+        if (withStyleSwitcher)
+        {
+            WireStyleSwitcher(system, manager);
+        }
+
         int slots = 0;
         for (int t = 0; t < targets.Count; t++)
         {
@@ -865,6 +899,31 @@ public static class VisualTestSceneBuilder
             + ", рендереров в списках " + slots
             + ", менеджер взял " + manager.RendererCount
             + ", отфильтровал " + manager.SkippedCount);
+    }
+
+    // Вешает StyleSwitcher на объект обводки и прописывает пресеты ссылками.
+    static void WireStyleSwitcher(GameObject system, OutlineManager manager)
+    {
+        StyleSwitcher switcher = system.GetComponent<StyleSwitcher>();
+        if (switcher == null)
+        {
+            switcher = system.AddComponent<StyleSwitcher>();
+        }
+
+        StylePreset noir = AssetDatabase.LoadAssetAtPath<StylePreset>(StylePresetFolder + "/Preset_Noir.asset");
+        StylePreset none = AssetDatabase.LoadAssetAtPath<StylePreset>(StylePresetFolder + "/Preset_None.asset");
+        StylePreset silver = AssetDatabase.LoadAssetAtPath<StylePreset>(StylePresetFolder + "/Preset_SilverPines.asset");
+
+        var so = new SerializedObject(switcher);
+        so.FindProperty("_noirPreset").objectReferenceValue = noir;
+        so.FindProperty("_nonePreset").objectReferenceValue = none;
+        SerializedProperty silverProp = so.FindProperty("_silverPinesPreset");
+        if (silverProp != null)
+        {
+            silverProp.objectReferenceValue = silver;
+        }
+        so.FindProperty("_outlineManager").objectReferenceValue = manager;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static GameObject CreatePrimitive(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 localScale)
@@ -1384,6 +1443,152 @@ public static class VisualTestSceneBuilder
         }
     }
 
+    // Фаза 7: свет сцены вынесен в один метод, чтобы VisualTest и TextureProbe
+    // держали РОВНО одинаковый свет (иначе сравнение "текстура под нуаром" мерит
+    // другой свет и получается нечестным). Значения - эталон нуарной сцены.
+    static void ApplyKeyLight(Light key)
+    {
+        key.transform.rotation = Quaternion.Euler(30f, -38f, 0f);
+        key.color = new Color(0.86f, 0.90f, 1f);
+        key.intensity = 1.2f;
+        // Жёсткая тень - требование брифа фазы 7. Soft-фильтр размазывал границу
+        // тени на несколько пикселей и убивал "графичность" нуара; Hard + 4096
+        // shadowmap даёт чистый резкий край, как в графическом романе.
+        key.shadows = LightShadows.Hard;
+        key.shadowStrength = 0.9f;
+        // Сдвиги задаются в МЕТРАХ и нормали, и константа. Старые значения
+        // normalBias = 1.5 и bias = 1.0 сдвигали выборку тени на полтора метра
+        // в сторону нормали, и тень игрока на полу буквально отходила от него и
+        // ехала рядом. Чтобы тень примыкала к ногам, сдвиг должен быть порядка
+        // сантиметра, а не метра.
+        // 0.05/0.02 оставляли микрозазор у ступней и делали край тени «ползучим»
+        // при шаге анимации (нормали скелета наклонены), поэтому normalBias = 0,
+        // а акне от неё компенсируется именно глубиной: shadowBias = 0.05.
+        key.shadowNormalBias = 0f;
+        key.shadowBias = 0.05f;
+        key.shadowNearPlane = 0.05f;
+    }
+
+    // Слабый fill: второй направленный БЕЗ теней, с противоположной стороны.
+    // Зачем: тёмная ступень тона без него проваливалась в плоскую заливку
+    // _ShadowColor (0.078, 0.102, 0.118) - силуэты в тени теряли форму. Fill
+    // обходит заднюю-левую сторону, чтобы читались края и затылки, но намеренно
+    // СЛАБЫЙ (0.35): сильный fill задирает тёмную ступень в среднюю и ломает
+    // три-тоновую разбивку. Fill не отбрасывает тени - иначе появился бы второй
+    // комплект теней и сцена стала бы грязной.
+    static void ApplyFillLight(Scene scene)
+    {
+        Light fill = null;
+        foreach (Light l in Object.FindObjectsByType<Light>())
+        {
+            if (l.gameObject.scene == scene && l.type == LightType.Directional && l.name == FillLightName)
+            {
+                fill = l;
+                break;
+            }
+        }
+
+        if (fill == null)
+        {
+            fill = new GameObject(FillLightName).AddComponent<Light>();
+            fill.type = LightType.Directional;
+            MoveToScene(fill.gameObject);
+        }
+
+        // Направление примерно противоположно key (снизу-сзади-справа), чуть выше
+        // горизонта, чтобы давал мягкий контровой подсвет контурам.
+        fill.transform.rotation = Quaternion.Euler(340f, 142f, 0f);
+        fill.color = new Color(0.62f, 0.70f, 0.86f);
+        fill.intensity = 0.35f;
+        fill.shadows = LightShadows.None;
+        fill.shadowStrength = 0f;
+    }
+
+    // Фаза 7: холодная гамма окружения. Ambient mode = Flat, чтобы туман/nебо
+    // скайбокса не подмешивали тёплый низ сцены. Ground-цвет старой сцены был
+    // КОРИЧНЕВАТЫЙ (0.047, 0.043, 0.035) - тёплая дымка снизу противоречила
+    // холодной палитре и "согревала" тени. Здесь всё окружение - сине-серое.
+    // Значения умеренные: ambient - ЭТО заполнение теней, а не свет; если задрать,
+    // тёмная ступень тона поднимется и три-тоновая разбивка снова пропадёт
+    // (см. комментарий про _RampMid в ApplyKeyLight).
+    static void ApplyEnvironmentTint()
+    {
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.16f, 0.19f, 0.24f);
+        RenderSettings.ambientIntensity = 1f;
+        RenderSettings.subtractiveShadowColor = new Color(0.12f, 0.15f, 0.20f);
+    }
+
+    // Пара уличных фонарей для локального тёплого света поверх холодной базы.
+    // Зачем в нуаре: чистый холодный key + fill даёт ровную холодную сцену, но
+    // "живого" пятна света на ней нет - взгляд не за что зацепить. Тёплый локальный
+    // источник справа/слева даёт цветовой контраст (холод/тепло) и объёмный луч,
+    // это классический приём нуара. Свет намеренно локальный и умеренный: он не
+    // должен поднять тёмную ступень тона всей сцены, только осветить ближнюю зону.
+    //
+    // Источник - готовый префаб из ассета Mono Limbo Simple Fake Volume (модель
+    // столба + Point Light + объёмный конус луча собраны в одном объекте). Экземпляр
+    // масштабируется по высоте и переводится на нуарный материал столба.
+    static void BuildStreetLights(Transform root, Material lampMat)
+    {
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(StreetLampPrefabPath);
+        if (asset == null)
+        {
+            Debug.LogWarning("[VisualTest] Не найден префаб фонаря " + StreetLampPrefabPath + " - уличный свет пропущен.");
+            return;
+        }
+
+        // Общая группа: на повторной сборке старую удаляем, чтобы фонари не плодились.
+        Transform existing = root.Find(StreetLightRootName);
+        if (existing != null)
+        {
+            Object.DestroyImmediate(existing.gameObject);
+        }
+        GameObject group = new GameObject(StreetLightRootName);
+        MoveToScene(group);
+        group.transform.SetParent(root, false);
+
+        // Два фонаря по краям площадки: слева-впереди и справа-позади. Позиции
+        // выбраны так, чтобы пятна света не перекрывали друг друга и попадали
+        // в кадр следящей камеры.
+        Vector3[] positions =
+        {
+            new Vector3(-4.6f, 0f, 1.2f),
+            new Vector3(4.2f, 0f, -1.4f),
+        };
+
+        for (int i = 0; i < positions.Length; i++)
+        {
+            GameObject lamp = InstantiateModel(StreetLampPrefabPath, "StreetLamp_" + (i + 1), group.transform, positions[i], 4.0f, lampMat);
+            if (lamp == null)
+            {
+                continue;
+            }
+
+            // Тёплый локальный акцент. Префабный Point Light слабый (0.2) и белый -
+            // поднимаем яркость и красим в тёплый, чтобы давал нуарный контраст
+            // с холодной базой. Range достаточный, чтобы пятно читалось, но не
+            // заливало всю сцену.
+            foreach (Light l in lamp.GetComponentsInChildren<Light>(true))
+            {
+                l.color = new Color(1f, 0.82f, 0.60f);
+                l.intensity = 1.6f;
+                l.range = 7f;
+                l.shadows = LightShadows.None;
+            }
+        }
+
+        int lamps = group.transform.childCount;
+        if (lamps == 0)
+        {
+            Debug.LogWarning("[VisualTest] Уличные фонари не созданы.");
+        }
+        else
+        {
+            Debug.Log("[VisualTest] Уличных фонарей: " + lamps);
+        }
+    }
+
     static void EnsureFolder(string path)
     {
         if (!AssetDatabase.IsValidFolder(path))
@@ -1518,17 +1723,11 @@ public static class VisualTestSceneBuilder
             key.type = LightType.Directional;
             MoveToScene(key.gameObject);
         }
-        key.transform.rotation = Quaternion.Euler(30f, -38f, 0f);
-        key.color = new Color(0.86f, 0.90f, 1f);
-        key.intensity = 1.2f;
-        key.shadows = LightShadows.Soft;
-        key.shadowStrength = 0.9f;
-        key.shadowNormalBias = 0f;
-        key.shadowBias = 0.05f;
-        key.shadowNearPlane = 0.05f;
-
+        ApplyKeyLight(key);
+        ApplyFillLight(scene);
+        ApplyEnvironmentTint();
         // Пол - материал окружения (без обводки и скринтона), как в VisualTest.
-        Material environment = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Environment.mat", new Color(0.62f, 0.63f, 0.64f));
+        Material environment = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Environment.mat", new Color(0.56f, 0.60f, 0.65f));
         SetFloat(environment, "_OutlineOff", 1f);
         SetFloat(environment, "_InkStrength", 0.55f);
         SetFloat(environment, "_OutlineWidth", 1.0f);
@@ -1543,7 +1742,7 @@ public static class VisualTestSceneBuilder
         // масштаб и начало координат префаба не трогаем. Материал нейтральный, как у
         // игрока в VisualTest: свои текстуры персонажа под замер стенда не мешаем
         // (и заодно они не попадают в Point-переимпорт ниже).
-        Material neutral = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Neutral.mat", new Color(0.62f, 0.63f, 0.64f));
+        Material neutral = CreateMaterial(noirShader, MaterialFolder + "/M_NoirToon_Neutral.mat", new Color(0.70f, 0.73f, 0.76f));
         GameObject player = InstantiateModel(PlayerPrefabPath, "Player", root.transform, ProbePlayerSpawn, 0f, neutral);
         if (player == null)
         {
