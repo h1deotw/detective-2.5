@@ -8,18 +8,19 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_Sheriff_RAW
-  m_Shader: {fileID: 4800000, guid: 69bfc107d7bd22c47bfe84a994eac146, type: 3}
+  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
+  m_ValidKeywords: []
+  m_InvalidKeywords:
   - _PAPER_ON
   - _SCREENTONE_ON
-  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
+  stringTagMap:
+    RenderType: Opaque
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -165,8 +166,8 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _LightColor: {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - _OutlineColor: {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
-    - _ShadowColor: {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
+    - _OutlineColor: {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
+    - _ShadowColor: {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

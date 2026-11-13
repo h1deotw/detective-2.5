@@ -4,6 +4,9 @@ Shader "Noir/Core/NoirToon"
     {
         [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (0.72, 0.74, 0.75, 1)
+        // >0 turns mesh UVs off: the texture tiles by world XZ with this many meters per tile.
+        // Used by large ground planes so the tiling does not depend on object scale.
+        _WorldUV("World UV Tile (m, 0 = mesh UVs)", Float) = 0
 
         [Header(Noir Palette)]
         _LightColor("Light Tint (cool)", Color) = (0.78, 0.82, 0.88, 1)
@@ -27,6 +30,18 @@ Shader "Noir/Core/NoirToon"
         _PaperScale("Paper Grain Scale", Range(20, 600)) = 220
         _PaperStrength("Paper Strength", Range(0, 1)) = 0.25
         _PaperTex("Paper Texture (optional)", 2D) = "white" {}
+
+        [Header(Wet Surface)]
+        // Wet asphalt/sheen. 0 = off (every older material keeps its exact look).
+        // The highlight is a hard-edged streak broken up by world-space noise, not a
+        // soft Blinn blob: on a painted surface a smooth highlight reads as plastic.
+        _WetStrength("Wet Strength", Range(0, 1)) = 0
+        _WetGloss("Wet Gloss", Range(8, 512)) = 96
+        _WetTint("Wet Tint (sky)", Color) = (0.86, 0.92, 1.0, 1)
+        _WetStreak("Wet Streak Noise (0 = uniform)", Range(0, 1)) = 0.65
+        // How strongly warm point/spot lights (canopy lamps, interior) spill onto
+        // the material. 0 keeps the flat two-light look of the older scenes.
+        _AddLightStrength("Additional Light Spill", Range(0, 3)) = 1.2
 
         [Header(Ink Outline)]
         _OutlineColor("Outline Color", Color) = (0.04, 0.05, 0.06, 1)
@@ -122,6 +137,12 @@ Shader "Noir/Core/NoirToon"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
+            float _WorldUV;
+            half _WetStrength;
+            half _WetGloss;
+            half4 _WetTint;
+            half _WetStreak;
+            half _AddLightStrength;
             half4 _BaseColor;
             half4 _LightColor;
             half4 _ShadowColor;
@@ -167,6 +188,17 @@ Shader "Noir/Core/NoirToon"
             half _FillOpacity;
             half _OutlineOn;
         CBUFFER_END
+
+        // ---- Scene lamps (canopy lights, shop windows).
+        // Not URP additional lights: the noir look needs a hard-edged, stepped pool
+        // of warm light, and the Forward+ cluster list is per-object invisible here
+        // (GetAdditionalLightsCount() returns 0, so nothing could be sampled).
+        // A tiny fixed global array is deterministic, works in every renderer and
+        // stays outside UnityPerMaterial so it is pushed once for the whole scene.
+        #define NOIR_LAMP_MAX 8
+        float4 _LampPos[NOIR_LAMP_MAX];   // xyz = world position, w = pool radius (m)
+        float4 _LampColor[NOIR_LAMP_MAX]; // rgb = colour, a = intensity
+        half _LampCount;
 
         ENDHLSL
 
@@ -278,7 +310,7 @@ Shader "Noir/Core/NoirToon"
                 output.positionCS = positionInputs.positionCS;
                 output.positionWS = positionInputs.positionWS;
                 output.normalWS = normalInputs.normalWS;
-                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                output.uv = _WorldUV > 0.0001 ? positionInputs.positionWS.xz / _WorldUV : TRANSFORM_TEX(input.uv, _BaseMap);
 
                 #if defined(_VERTEXCOLOR_ON)
                     output.color = input.color;
@@ -339,6 +371,80 @@ Shader "Noir/Core/NoirToon"
                 #endif
 
                 half3 color = albedo * lerp(_ShadowColor.rgb, _LightColor.rgb, light);
+
+                // ---- Warm spill from the scene lamps (canopy lamps, shop windows).
+                // Not a clean disc: the distance is squeezed along X and stretched along Z
+                // so the pool repeats the shape of a tube fixture, and a world-space noise
+                // tears up both the edge and the middle. A perfect circle reads as a dry
+                // patch on the asphalt rather than as light.
+                #if !defined(_UNLIT)
+                    if (_AddLightStrength > 0.001)
+                    {
+                        int lampCount = (int)clamp(_LampCount, 0.0, (float)NOIR_LAMP_MAX);
+                        [loop] for (int li = 0; li < lampCount; li++)
+                        {
+                            float4 lampPos = _LampPos[li];
+                            float4 lampCol = _LampColor[li];
+                            float3 rel = lampPos.xyz - input.positionWS;
+                            // Squeeze hard along Z: the pool becomes a narrow vertical
+                            // streak on the ground (a wet-asphalt reflection), not a disc.
+                            // A round patch is exactly what the eye reads as "circle".
+                            rel.x *= 1.30;
+                            rel.z *= 0.34;
+                            float lampDist = max(length(rel), 0.0001);
+
+                            // The rim must not read as a circle. A low-frequency noise
+                            // (period ~4 m) moves the radius itself, so the pool outline
+                            // wanders in and out instead of describing a perfect disc.
+                            float rimNoise = valueNoise2(input.positionWS.xz * 0.26 + float2(li * 5.1, li * 9.7));
+                            float poolRadius = max(lampPos.w, 0.01) * lerp(0.55, 1.08, rimNoise);
+                            float distTerm = saturate(1.0 - lampDist / poolRadius);
+
+                            // Soft falloff: the toon ramp would put a hard isophote ring
+                            // exactly at the radius, which is what reads as a "circle".
+                            float lampAtten = distTerm * distTerm * (3.0 - 2.0 * distTerm);
+
+                            // Painted, uneven pool: dirt and puddles cut the lit area into
+                            // patches, so the light never turns into a flat bright disc.
+                            float poolNoise = valueNoise2(input.positionWS.xz * 1.9 + float2(li * 13.7, li * 7.3));
+                            lampAtten *= lerp(0.42, 1.0, poolNoise);
+
+                            // High-frequency glint along X, long along Z: the wet asphalt
+                            // gives back a broken vertical smear of light.
+                            float glint = valueNoise2(input.positionWS.xz * float2(7.5, 1.1) + float2(li * 3.3, li * 2.1));
+                            lampAtten *= lerp(0.35, 1.0, glint);
+
+                            float3 lampDir = rel / lampDist;
+                            float lampNdotL = saturate(dot(normalWS, lampDir));
+                            half lampLevel = saturate(lampAtten) * saturate(lampNdotL * 1.35);
+
+                            // Mix a warm tint into the already lit colour. Adding
+                            // albedo * intensity turned the pool white and dry; a lerp keeps
+                            // the asphalt texture and only pushes it toward lamp colour.
+                            // Weak by design, and it mostly lives on wet surfaces: on dry
+                            // ground the light barely tints anything.
+                            float lampPower = saturate(lampCol.a * _AddLightStrength * 0.28);
+                            lampPower *= saturate(0.25 + _WetStrength * 1.2);
+                            color = lerp(color, albedo * lampCol.rgb * 1.30, lampLevel * lampPower);
+                        }
+                    }
+                #endif
+
+                // ---- Wet surface highlight (road, apron, puddles).
+                // It reads as wet, not plastic, because the highlight is broken into
+                // world-space streaks and keeps the hard step of the rest of the look.
+                // _WetStrength = 0 on every other material, so the branch is never taken
+                // for the rest of the scene.
+                if (_WetStrength > 0.001)
+                {
+                    float3 halfDirWS = normalize(mainLight.direction + viewDirWS);
+                    float specRaw = pow(saturate(dot(normalWS, halfDirWS)), max(_WetGloss, 1.0));
+                    float specStep = smoothstep(0.45, 0.60, specRaw);
+                    float fres = pow(1.0 - saturate(dot(normalWS, viewDirWS)), 5.0);
+                    float streakMask = lerp(1.0, smoothstep(0.30, 0.78, valueNoise2(input.positionWS.xz * 0.42)), _WetStreak);
+                    float wetTerm = (specStep * mainLight.shadowAttenuation + fres * 0.35) * streakMask;
+                    color += _WetTint.rgb * wetTerm * _WetStrength;
+                }
 
                 // ---- Screentone in the MIDDLE step only. This is what a screentone
                 // screen is FOR. The mistakes it replaces:

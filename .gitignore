@@ -31,3 +31,6 @@ sysinfo.txt
 
 # Asset Store / plugin temp
 *.unitypackage
+# debug renders
+/Assets/Screenshots/
+/Assets/Screenshots.meta

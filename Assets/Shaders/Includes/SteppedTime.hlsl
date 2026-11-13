@@ -6,17 +6,27 @@
 // breathing frame) reads time from a quantized clock instead of _Time, so it holds
 // still inside one step and jumps once every 1/fps seconds. Result: no shimmer,
 // a deliberate 8-15 fps "boil" on top of smooth 60 fps rendering.
+//
+// _NoirStepFpsOverride is a GLOBAL (set from C# by SteppedTimeProvider):
+//   0  = off, every effect keeps its own fps (wind 13, grain 12, outline 15, breath 6...)
+//   >0 = force this fps for the whole picture, so the debug hotkeys resync everything.
+float _NoirStepFpsOverride;
+
+float NoirResolveStepFps(float fps)
+{
+    return _NoirStepFpsOverride > 0.5f ? _NoirStepFpsOverride : fps;
+}
 
 float SteppedTime(float fps)
 {
-    fps = max(fps, 0.0001f);
+    fps = max(NoirResolveStepFps(fps), 0.0001f);
     return floor(_Time.y * fps + 0.0001f) / fps;
 }
 
 // Integer step index - feed it to the hashes so every step gets its own jitter phase.
 float SteppedIndex(float fps)
 {
-    fps = max(fps, 0.0001f);
+    fps = max(NoirResolveStepFps(fps), 0.0001f);
     return floor(_Time.y * fps + 0.0001f);
 }
 

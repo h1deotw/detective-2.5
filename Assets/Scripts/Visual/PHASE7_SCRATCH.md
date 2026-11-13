@@ -307,3 +307,52 @@ M_PaintedFoliage_Leaf.mat` и `M_PaintedFoliage_Trunk.mat`.
 - `Assets/Materials/Noir/Foliage/M_PaintedFoliage_Leaf.mat` / `_Trunk.mat`.
 - `Assets/Materials/Noir/Generated/M_NoirToon_Cutout_*.mat` — переведены.
 - `Assets/Materials/Noir/M_NoirToon_Foliage.mat` — переведён (стволы).
+
+---
+
+# Фаза 5 — Скетч / имитация ротоскопа (`SketchPass`)
+
+**Цель:** поверх готовой картинки — ощущение ротоскопной разметки без мигания.
+
+### 5.1 Скетч-стадия в `NoirPostProcess.shader` (готово)
+Стадия 7 добавлена **последней** в тот же пасс (поверх готовой плёнки/пикселя).
+- **Кромка:** `SketchEdge` — Sobel-подобный градиент люмы на двух радиусах
+  (near 1 px + far 2 px ×0.5) = дешёвый DoG, ловит и мягкие формы.
+- **Джиттер:** ±`_SketchJitter` px (дефолт **1.4**), пере-брос раз в шаг
+  `_SketchFps` (**13** fps), **привязан к краям** (умножается на маску кромки —
+  на гладких площадях не дрожит).
+- **Обрывы:** хеш ячейки против `_SketchBreak` (**0.25**) — рукотворные разрывы.
+- **Сила:** `_SketchStrength` (глобальный, дефолт **0** = выкл, базовый вид =
+  обводка задачи 3), `_SketchThreshold` (**0.12**), `_SketchColor` (тёмный).
+
+### 5.2 «Дыхание кадра» (готово)
+Сдвиг всего кадра ~1 px, свой медленный шаг `_BreathFps` (**6**),
+`_BreathStrength` (**0.15** px). Применяется в начале `Frag` (сдвиг UV).
+
+### 5.3 Поля фичи (готово)
+`NoirPostFeature.cs`: `_sketchStrength`, `_sketchJitter`, `_sketchFps`,
+`_sketchThreshold`, `_sketchBreak`, `_sketchColor`, `_breathStrength`, `_breathFps`
++ пуши в `AddRenderPasses`. Значения живут в `PC_Renderer.asset` — пересборка
+сцены их не трогает.
+
+> **Выбор (важно):** кромки считаются по **цвету** готового кадра (Sobel/DoG
+> люмы), а НЕ по `_CameraNormalsTexture`/глубине, как в брифе. Причина:
+> `BlitMaterialParameters` в URP 17.5 несёт только `MaterialPropertyBlock`,
+> который не держит `TextureHandle`; биндить нормали/глубину в RenderGraph без
+> ручного `AddRasterRenderPass` нельзя. Картинка уже несёт чернильную обводку из
+> задачи 3, поэтому цветовой DoG даёт нужную разметку. Альтернатива (правильнее
+> по брифу, дороже): свой raster-пасс с `UseTexture(cameraNormalsTexture)`.
+> Переключаемо позже без смены публичных пропсов.
+
+### 5.4 Проверка (готово)
+Play Mode, прямой `camera.Render()`:
+- ON (`_SketchStrength=1`): mean **51.65**, тёмных пикселей **152346**.
+- OFF (`_SketchStrength=0`): mean **56.05**.
+- Разница −**4.4** по средней яркости — чернила скетча добавляются.
+- Консоль **0/0**; шейдер `isSupported=True`, `messages=0`.
+- Скриншоты `Assets/Screenshots/phase5_sketch_on.png`, `phase5_sketch_off.png`.
+
+### Ключевые файлы Фазы 5
+- `Assets/Shaders/Core/NoirPostProcess.shader` — стадии Breath + Sketch.
+- `Assets/Scripts/Visual/PostProcess/NoirPostFeature.cs` — поля и пуши.
+- `Assets/Settings/PC_Renderer.asset` — значения фичи.

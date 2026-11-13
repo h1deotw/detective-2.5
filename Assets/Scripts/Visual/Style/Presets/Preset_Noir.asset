@@ -111,8 +111,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 7df4787fb826b4f46bdf90b3395a4c83, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -209,8 +209,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 3126ae810b2913d458f820aff9ccb10b, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -307,8 +307,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 7338b10bff73fdf49a1488bf72af385c, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -405,8 +405,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 48ca15f454c772c4a8c9c5b43d9f1204, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -503,8 +503,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 4b14cd614a9b2ff499739e6dbb78e84f, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -601,8 +601,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: d3c2176684c307e47b87de8744f2d080, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -699,8 +699,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 4c95415a317af0b458d06a44b3b3b975, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -797,8 +797,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 157eb24351a97ac4bac8d8c1f6e5408d, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -895,8 +895,2360 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: c834e1404569eb348aecc8c2b062f99c, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 1
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 7c667f7428ae6fb49abd0a3f8a0bf4ef, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 1
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 4ed806c2502ee1247bb13955ae7e4f9e, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 58c977b2c681d9645921781642d598ff, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 6088e9ad6fbb743418f781f38328f87d, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 8fe55a95c981ab0478cb78f78a19405e, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 0373863760d48b74f9711619132416c2, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 494cf2c2e722fc44f8ffa487d7b3d71b, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 04d244e348db0da4da2e7e0a8e889cbc, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: cc150cf2741a2304b9fb21e827441746, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: ff89c7524c620254084491491771718e, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 3d15904238ddc9e4390ea606b5138ac1, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: b2307d63c652ffe49a504992f3569f51, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 1
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: cd2478e115c3ccd4380b6d8523de01fa, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 855fe72ab813cf746a94081fa13c6acf, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: f06d8b6797334924aa25e9021d383406, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 77c1cbaf0be4e9048823ecdc2b87a5cb, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 8c258d18147b15a41ab5ebec7ce437a3, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 869c45b89a3c49f408baf1a1b2077d31, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: ecfb3b53837725c4fb55f1c16d7b4909, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 60d0197403230a249a94e45fd47cdc7c, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 1
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: d1cd9ddd5200a5e4daaa93e462fd79fa, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 1
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 05f380713c1737b47a42defcd6d1e89f, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
+  - Material: {fileID: 2100000, guid: 1efc39d520d6f3f42bfc89a2c0315a4f, type: 2}
+    ShaderName: Noir/Core/NoirToon
+    FloatProps:
+    - _RampMid
+    - _RampDeep
+    - _MidLevel
+    - _ScreentoneOn
+    - _ToneScale
+    - _ToneCut
+    - _ToneStrength
+    - _ToneInkMax
+    - _ToneDepth
+    - _ToneAngle
+    - _ToneMode
+    - _PaperOn
+    - _PaperScale
+    - _PaperStrength
+    - _OutlineWidth
+    - _OutlineRefDist
+    - _OutlineMinWidth
+    - _OutlineRadius
+    - _OutlineHalfDepth
+    - _OutlineShrinkCompensation
+    - _OutlineDepthBias
+    - _OutlineOff
+    - _InkStrength
+    - _Jitter
+    - _CarveOn
+    - _EdgeNoise
+    - _BreakThreshold
+    - _BreakFreq
+    - _StepFps
+    - _StepHold
+    - _PulseMinWidth
+    - _PulseMaxWidth
+    - _PulseAmount
+    - _PulseSpeed
+    - _PulseSeed
+    - _FillOpacity
+    - _OutlineOn
+    - _Cull
+    - _AlphaClip
+    - _Cutoff
+    - _CutoutInk
+    - _Unlit
+    - _VertexColor
+    FloatValues:
+    - 0.8
+    - 0.22
+    - 0.6
+    - 0
+    - 8
+    - 0.15
+    - 0.55
+    - 0.4
+    - 0.5
+    - 45
+    - 2
+    - 1
+    - 220
+    - 0.25
+    - 1
+    - 6
+    - 1.8
+    - 1
+    - 0.25
+    - 1
+    - 0.0015
+    - 1
+    - 0.55
+    - 0.6
+    - 0
+    - 0
+    - 1
+    - 10
+    - 12
+    - 2
+    - 2.296
+    - 3.5
+    - 1
+    - 0.6
+    - 0
+    - 1
+    - 1
+    - 2
+    - 0
+    - 0.5
+    - 0.55
+    - 0
+    - 0
+    ColorProps:
+    - _LightColor
+    - _ShadowColor
+    - _OutlineColor
+    ColorValues:
+    - {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 3080fb61537bdd54eae5d2151d38f1c8, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -993,8 +3345,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: be8b09ffb62cc6b419d4d0ba0dd41d88, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1091,8 +3443,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: a0e6ff246597dbd45a146ad2104a763f, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1189,8 +3541,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: ac203216bd1573e4fa078f05fb4b3381, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1287,8 +3639,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.059999965, g: 0.06999998, b: 0.089999996, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
   - Material: {fileID: 2100000, guid: 57e1fc5e3f1736a4e97834d3983995e2, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1385,8 +3737,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 12802b9d741167d49a741ead5e60d1cc, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1483,8 +3835,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 302298487eabcb74199dd1728750f289, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1581,8 +3933,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 5e5d7e44d4ff5af44b823f8a421dfb38, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1679,8 +4031,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: a537fa33275261340922b2e5d0603414, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1777,8 +4129,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 52e7c769c06ed3a4cb12d440cc2b272d, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1875,8 +4227,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 85373c33ed82e1c4c813436a65611cd2, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -1973,8 +4325,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: c367c0bf975ee344c9857432451c3893, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2071,8 +4423,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 13c77ac8ac51c1c4eb47efde3b97a21f, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2169,8 +4521,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 5cefb87f347848c41bb06efa105f8468, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2267,8 +4619,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 7bb00cbb214bb3247b4cf902566a576a, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2365,8 +4717,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: ef0a796b79e671b45bf635b162735398, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2463,8 +4815,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
-    - {r: 0.05999992, g: 0.069999926, b: 0.08999994, a: 1}
+    - {r: 0.07799987, g: 0.10199986, b: 0.11799986, a: 1}
+    - {r: 0.059999898, g: 0.0699999, b: 0.08999991, a: 1}
   - Material: {fileID: 2100000, guid: 644df7e187066654faf0d15ad3e1a6d2, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2561,8 +4913,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   - Material: {fileID: 2100000, guid: b07279cecbe5c1a4382b5e982ca91a44, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2659,8 +5011,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   - Material: {fileID: 2100000, guid: ac8b1026b25edf644be5acfc79bac6be, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2757,8 +5109,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   - Material: {fileID: 2100000, guid: a663515f0ee259f46b2a065e2f23f338, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2855,8 +5207,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   - Material: {fileID: 2100000, guid: 15bfac08b3f82124e95366ba1b9257e1, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -2953,8 +5305,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   - Material: {fileID: 2100000, guid: bfe8508223dad4544815b9f8fc6a8ea3, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -3051,8 +5403,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   - Material: {fileID: 2100000, guid: 3582fb54bb5bec240a2b6760583d50f0, type: 2}
     ShaderName: Noir/Core/NoirToon
     FloatProps:
@@ -3149,8 +5501,8 @@ MonoBehaviour:
     - _OutlineColor
     ColorValues:
     - {r: 0.78, g: 0.82, b: 0.88, a: 1}
-    - {r: 0.07799993, g: 0.101999916, b: 0.11799992, a: 1}
-    - {r: 0.04, g: 0.049999952, b: 0.05999992, a: 1}
+    - {r: 0.07799991, g: 0.10199989, b: 0.11799989, a: 1}
+    - {r: 0.04, g: 0.049999937, b: 0.059999898, a: 1}
   _outlineStyles:
   - Color: {r: 0.06, g: 0.07, b: 0.09, a: 0.85}
     WidthMin: 2.3
@@ -3176,7 +5528,7 @@ MonoBehaviour:
     Intensity: 0.35
     EulerAngles: {x: 340, y: 142, z: 0.0000004542835}
     Shadows: 0
-    ShadowStrength: 0
+    ShadowStrength: 1
     ShadowBias: 0.05
     ShadowNormalBias: 0.4
     ShadowNearPlane: 0.2
@@ -3196,5 +5548,5 @@ MonoBehaviour:
     AmbientMode: 3
     AmbientLight: {r: 0.16, g: 0.19, b: 0.24, a: 1}
     AmbientIntensity: 1
-    SubtractiveShadowColor: {r: 0.12, g: 0.15, b: 0.2, a: 1}
+    SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
     VolumeProfile: {fileID: 11400000, guid: 2741e81f913e44a43a99f34fa4c8c216, type: 2}
