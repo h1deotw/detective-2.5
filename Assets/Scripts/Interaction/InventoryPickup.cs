@@ -4,7 +4,8 @@ using UnityEngine;
 // Предмет, который подбирается на E и кладётся в инвентарь игрока.
 // Наследник ObjectContainer — работает через механику системы взаимодействия
 // (подошёл → появилась подсказка «E» → Interact), ассет не изменяется.
-// После подбора объект исчезает из сцены (destroyOnUse).
+// После подбора объект исчезает из сцены (destroyOnUse). При полном инвентаре
+// предмет НЕ подбирается и НЕ уничтожается, показывается сообщение «Инвентарь заполнен».
 public class InventoryPickup : ObjectContainer
 {
     [Tooltip("Предмет, который попадёт в инвентарь. Если пусто — берётся демо-предмет этого типа.")]
@@ -38,7 +39,22 @@ public class InventoryPickup : ObjectContainer
             return;
         }
 
+        // Если инвентарь не вмещает предмет целиком — не подбираем, не уничтожаем объект.
+        var inventoryService = InventoryService.Instance;
+        if (inventoryService != null && inventoryService.Inventory != null)
+        {
+            if (!inventoryService.Inventory.CanAdd(item, Amount))
+            {
+                if (PickupHintUI.Instance == null) PickupHintUI.EnsureExists();
+                if (PickupHintUI.Instance != null)
+                    PickupHintUI.Instance.Push("Инвентарь заполнен");
+                destroyOnUse = false;
+                return;
+            }
+        }
+
         _collected = true;
+        destroyOnUse = true;
         PickupEvent.Publish(item, Amount);
     }
 

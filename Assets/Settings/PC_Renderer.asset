@@ -44,8 +44,9 @@ MonoBehaviour:
   - {fileID: 7833122117494664109}
   - {fileID: -5663573486915500083}
   - {fileID: 8898881758724691593}
+  - {fileID: 9111541049149707332}
   - {fileID: 11400000, guid: a447c7c995756bc41a60ab829e720877, type: 2}
-  m_RendererFeatureMap: ad6b866f10d7b46c8916fdaecf2d7f7b40f3ad0000000000
+  m_RendererFeatureMap: ad6b866f10d7b46c8916fdaecf2d7f7b40f3ad00000000004454f5264fb2727e
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -141,3 +142,17 @@ MonoBehaviour:
   _sketchColor: {r: 0.03, g: 0.04, b: 0.05, a: 1}
   _breathStrength: 0.11
   _breathFps: 6.2
+--- !u!114 &9111541049149707332
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a86da6cfe60c69246a30ed687ddd4fb6, type: 3}
+  m_Name: NoirTonalFeature
+  m_EditorClassIdentifier: Assembly-CSharp::NoirTonalFeature
+  m_Active: 1
+  _shader: {fileID: 0}

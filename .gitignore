@@ -34,3 +34,7 @@ sysinfo.txt
 # debug renders
 /Assets/Screenshots/
 /Assets/Screenshots.meta
+
+# local tooling config (not part of the game repo)
+/.opencode/
+/AGENTS.md

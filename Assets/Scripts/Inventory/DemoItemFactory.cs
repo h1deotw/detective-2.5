@@ -30,7 +30,7 @@ public static class DemoItemFactory
         // Аптечка не стакается: в одном слоте максимум одна, иначе не видно, сколько
         // осталось при 100% здоровья. Патроны по-прежнему стакаются.
         _items.Add(Create("medkit", "Аптечка", ItemType.Heal, false, 1, 35f));
-        _items.Add(Create("ammo_box", "Коробка патронов", ItemType.Ammo, true, 4, 0f, 12));
+        _items.Add(Create("ammo_box", "Коробка патронов", ItemType.Ammo, true, 6, 0f, 12));
         _items.Add(Create("revolver", "Револьвер", ItemType.Weapon, false, 1));
 
         return _items;

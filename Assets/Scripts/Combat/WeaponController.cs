@@ -26,9 +26,14 @@ public class WeaponController : MonoBehaviour
     private WeaponData[] _weapons;
     private WeaponLogic[] _logics;
     private int _activeIndex;
+    private string _equippedWeaponId;
+    public string EquippedWeaponId => _equippedWeaponId;
 
     private Camera _camera;
     private PlayerController _controller;
+
+    // Буфер под луч: переиспользуется, чтобы не аллоцировать массив на каждый выстрел.
+    private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
 
     public WeaponData ActiveWeapon => _weapons != null && _activeIndex < _weapons.Length
         ? _weapons[_activeIndex] : null;
@@ -89,17 +94,20 @@ public class WeaponController : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
 
-        // Переключение оружия 1/2 (свободны, пока инвентарь закрыт).
+        // Переключение оружия по горячей клавише при наличии в слоте руки
         if (keyboard != null)
         {
-            if (keyboard.digit1Key.wasPressedThisFrame) SwitchWeapon(0);
-            if (keyboard.digit2Key.wasPressedThisFrame) SwitchWeapon(1);
+            if (keyboard.digit1Key.wasPressedThisFrame && !string.IsNullOrEmpty(_equippedWeaponId))
+            {
+                if (_equippedWeaponId == RevolverId) SwitchWeapon(0);
+                else if (_equippedWeaponId == ShotgunId) SwitchWeapon(1);
+            }
             if (keyboard.rKey.wasPressedThisFrame) TryReload();
         }
 
         TickReload();
 
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) TryFire();
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !string.IsNullOrEmpty(_equippedWeaponId)) TryFire();
     }
 
     private void TickReload()
@@ -112,6 +120,18 @@ public class WeaponController : MonoBehaviour
             // Перезарядка завершена по таймеру — списываем патроны.
             ConsumeAmmoForReload();
         }
+    }
+
+    public void EquipWeapon(string weaponId)
+    {
+        _equippedWeaponId = weaponId;
+        if (weaponId == RevolverId) SwitchWeapon(0);
+        else if (weaponId == ShotgunId) SwitchWeapon(1);
+    }
+
+    public void UnequipWeapon()
+    {
+        _equippedWeaponId = null;
     }
 
     private void SwitchWeapon(int index)
@@ -148,7 +168,28 @@ public class WeaponController : MonoBehaviour
         Transform origin = _camera != null ? _camera.transform : transform;
         Ray ray = new Ray(origin.position, origin.forward);
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, weapon.Range))
+        // Камера обычно стоит за спиной игрока, поэтому луч сначала упирается в свой же
+        // коллайдер. Свои попадания пропускаем и берём ближайшую чужую цель.
+        int count = Physics.RaycastNonAlloc(ray, _hitBuffer, weapon.Range, ~0, QueryTriggerInteraction.Ignore);
+
+        RaycastHit hit = default;
+        float nearest = float.MaxValue;
+        bool found = false;
+
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit candidate = _hitBuffer[i];
+            if (IsOwnCollider(candidate.collider)) continue;
+
+            if (candidate.distance < nearest)
+            {
+                nearest = candidate.distance;
+                hit = candidate;
+                found = true;
+            }
+        }
+
+        if (!found)
         {
             if (_logShots) Debug.Log($"[Weapon] {weapon.DisplayName}: промах.");
             return;
@@ -165,6 +206,14 @@ public class WeaponController : MonoBehaviour
         {
             Debug.Log($"[Weapon] {weapon.DisplayName}: попадание в {hit.collider.name} (без Health).");
         }
+    }
+
+    // Свой коллайдер: камера и оружие живут на игроке или рядом с ним, стрелять в себя нельзя.
+    private bool IsOwnCollider(Collider collider)
+    {
+        if (collider == null) return true;
+        if (collider.GetComponentInParent<PlayerHealth>() != null) return true;
+        return collider.transform.root == transform.root;
     }
 
     private void TryReload()

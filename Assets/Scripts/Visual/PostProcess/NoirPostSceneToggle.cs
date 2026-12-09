@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 // Этот компонент, положенный в конкретную сцену (например `VisualTest`), возвращает эффект
 // ТОЛЬКО в ней: в OnEnable снимает `_bypass`, в OnDisable ставит обратно.
 //
-// Как использовать (чат A): создать пустой объект в сцене визуального теста, повесить
+// Как использовать (зона A): создать пустой объект в сцене визуального теста, повесить
 // `NoirPostSceneToggle`. Никакие общие файлы при этом не трогаются.
 [ExecuteAlways]
 public class NoirPostSceneToggle : MonoBehaviour

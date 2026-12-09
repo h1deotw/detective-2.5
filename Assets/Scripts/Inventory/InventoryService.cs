@@ -11,6 +11,13 @@ public class InventoryService : MonoBehaviour
 
     public Inventory Inventory { get; private set; }
 
+    // Оружие, которое сейчас в руках. Отдельный слот вне сетки инвентаря.
+    public ItemData HandItem => _handItem;
+
+    public event System.Action HandChanged;
+
+    private ItemData _handItem;
+
     [SerializeField, Min(1)] private int _capacity = Inventory.DefaultCapacity;
 
     // Демо-предметы нужны только для проверки без ассетов ItemData.
@@ -73,15 +80,72 @@ public class InventoryService : MonoBehaviour
         if (Keyboard.current.f1Key.wasPressedThisFrame) GrantDemoItem();
     }
 
-    // Применяет предмет из слота: лечащий предмет восстанавливает HP и расходуется.
+    // Применяет предмет из слота: оружие — в слот руки, лечащий предмет восстанавливает HP
+    // и расходуется. Патроны и улики не применяются и не тратятся.
     public bool UseSlot(int index)
     {
         if (Inventory == null) return false;
 
         InventorySlot slot = Inventory.GetSlot(index);
-        if (slot == null || slot.IsEmpty || !slot.Item.IsUsable) return false;
+        if (slot == null || slot.IsEmpty || slot.Item == null) return false;
+
+        ItemData item = slot.Item;
+
+        if (item.Type == ItemType.Weapon) return EquipWeaponFromSlot(index, item);
+
+        // Только лечение: IsUsable у Ammo/Misc выключен, но проверяем явно, чтобы не тратить их.
+        if (item.Type != ItemType.Heal || item.HealAmount <= 0f) return false;
 
         return Inventory.Use(index, TryApplyEffect);
+    }
+
+    // Переносит оружие из сетки в руку. Старое оружие возвращается в инвентарь;
+    // если для него нет места — смена отменяется, новое остаётся в сетке.
+    private bool EquipWeaponFromSlot(int index, ItemData weapon)
+    {
+        if (Inventory == null || weapon == null) return false;
+
+        var wc = FindFirstObjectByType<WeaponController>();
+        if (wc == null)
+        {
+            Debug.LogWarning($"[Inventory] WeaponController не найден — «{weapon.DisplayName}» не экипирован.");
+            return false;
+        }
+
+        // Это же оружие уже в руках — второй экземпляр не трогаем.
+        if (_handItem != null && _handItem.Id == weapon.Id) return true;
+
+        ItemData previous = _handItem;
+
+        // Сначала освобождаем ячейку нового оружия, иначе старому может не хватить места.
+        if (!Inventory.Remove(index, 1)) return false;
+
+        if (previous != null && !Inventory.Add(previous, 1))
+        {
+            // Старое не влезло — откатываем перенос, чтобы оружие не потерялось.
+            Inventory.Add(weapon, 1);
+            if (_logActions)
+            {
+                Debug.LogWarning($"[Inventory] Нет места вернуть «{previous.DisplayName}» — смена оружия отменена.");
+            }
+
+            if (PickupHintUI.Instance == null) PickupHintUI.EnsureExists();
+            if (PickupHintUI.Instance != null) PickupHintUI.Instance.Push("Нет места для смены оружия");
+            return false;
+        }
+
+        wc.EquipWeapon(weapon.Id);
+        SetHandItem(weapon);
+
+        if (_logActions) Debug.Log($"[Inventory] В руках: {weapon.DisplayName}.");
+        return true;
+    }
+
+    private void SetHandItem(ItemData item)
+    {
+        if (_handItem == item) return;
+        _handItem = item;
+        HandChanged?.Invoke();
     }
 
     // Отладочная выдача предмета: ближайший по типу к выбранному, иначе первый в наборе.
@@ -101,20 +165,28 @@ public class InventoryService : MonoBehaviour
         if (Inventory == null || item == null) return false;
 
         bool added = Inventory.Add(item, amount);
-        if (!_logActions) return added;
 
         if (added)
         {
-            Debug.Log($"[Inventory] Добавлено: {item.DisplayName} x{amount} " +
-                      $"(занято {Inventory.UsedSlotsCount}/{Inventory.Capacity}).");
+            if (_logActions)
+            {
+                Debug.Log($"[Inventory] Добавлено: {item.DisplayName} x{amount} " +
+                          $"(занято {Inventory.UsedSlotsCount}/{Inventory.Capacity}).");
+            }
+            return true;
         }
-        else
+
+        if (_logActions)
         {
             Debug.LogWarning($"[Inventory] Не влезает: {item.DisplayName} x{amount}. " +
                              "Инвентарь заполнен или предмет не помещается в стек.");
         }
 
-        return added;
+        // Сообщение показываем и при выключенном логе: игрок должен видеть, почему подбор не сработал.
+        if (PickupHintUI.Instance == null) PickupHintUI.EnsureExists();
+        if (PickupHintUI.Instance != null) PickupHintUI.Instance.Push("Инвентарь заполнен");
+
+        return false;
     }
 
     private void HandleItemPickedUp(ItemData item, int amount)

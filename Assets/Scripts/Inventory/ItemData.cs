@@ -5,7 +5,9 @@ public enum ItemType
 {
     Weapon,
     Ammo,
-    Heal
+    Heal,
+    // Нейтральный тип для улик/мусора: не лечит и не экипируется.
+    Misc
 }
 
 // Описание предмета. Обычно создаётся как ассет через Create > Inventory > Item Data,
@@ -43,9 +45,9 @@ public class ItemData : ScriptableObject
     public float HealAmount => _healAmount;
     public int AmmoAmount => _ammoAmount;
 
-    // Применить предмет можно только если это лечащий предмет с ненулевым эффектом.
-    // Оружие и патроны пока просто лежат в инвентаре.
-    public bool IsUsable => _type == ItemType.Heal && _healAmount > 0f;
+    // "Использовать" показывается для лечения с ненулевым эффектом
+    // и для оружия (оно экипируется в слот руки).
+    public bool IsUsable => (_type == ItemType.Heal && _healAmount > 0f) || _type == ItemType.Weapon;
 
     // Заполняет поля предмета, созданного в рантайме. Для обычных предметов значения
     // задаются в инспекторе, этот метод нужен демо-набору и юнит-тестам.

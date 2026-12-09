@@ -19,7 +19,7 @@ MonoBehaviour:
     \u0435\u0451 \u043D\u043E\u0441\u044F\u0442 \u043D\u0435 \u0442\u043E\u043B\u044C\u043A\u043E
     \u0434\u043B\u044F \u0447\u0442\u0435\u043D\u0438\u044F."
   _icon: {fileID: 21300000, guid: c8c2c72e90f78254eb9805560e6e4238, type: 3}
-  _type: 0
+  _type: 3
   _stackable: 0
   _maxStack: 1
   _healAmount: 0
