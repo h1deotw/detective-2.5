@@ -69,7 +69,7 @@ public sealed class Inventory
     public const int DefaultCapacity = 16;
     public const int DefaultColumns = 4;
     // Шесть быстрых слотов под клавиши 1-6. Живут вне сетки и хранят целый стак.
-    public const int QuickSlotsCount = 6;
+    public const int QuickSlotsCount = 3;
 
     // Размещение предмета: куда встаёт блок ячеек и сколько добавить.
     private struct Placement
@@ -410,6 +410,38 @@ public sealed class Inventory
 
         slot.Remove(1);
         if (slot.IsEmpty) ClearCells(slot);
+        Changed?.Invoke();
+        return true;
+    }
+
+    // Применяет предмет из быстрого слота по той же схеме, что Use для сетки:
+    // списываем одну единицу только при успешном эффекте.
+    public bool UseQuickSlot(int quickIndex, Func<ItemData, bool> effect)
+    {
+        if (effect == null) return false;
+        if (quickIndex < 0 || quickIndex >= QuickSlotsCount) return false;
+
+        InventorySlot slot = _quickSlots[quickIndex];
+        if (slot.IsEmpty || !slot.Item.IsUsable) return false;
+        if (!effect(slot.Item)) return false;
+
+        slot.Remove(1);
+        if (slot.IsEmpty) slot.Set(null, 0);
+        Changed?.Invoke();
+        return true;
+    }
+
+    // Забирает предметы из быстрого слота (патроны, расходники). Пустой слот освобождается.
+    public bool RemoveFromQuickSlot(int quickIndex, int amount = 1)
+    {
+        if (amount <= 0) return false;
+        if (quickIndex < 0 || quickIndex >= QuickSlotsCount) return false;
+
+        InventorySlot slot = _quickSlots[quickIndex];
+        if (slot.IsEmpty || slot.Count < amount) return false;
+
+        slot.Remove(amount);
+        if (slot.IsEmpty) slot.Set(null, 0);
         Changed?.Invoke();
         return true;
     }

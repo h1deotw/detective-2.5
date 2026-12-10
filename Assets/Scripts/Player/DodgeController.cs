@@ -18,13 +18,17 @@ public class DodgeController : MonoBehaviour
     [Tooltip("Перезарядка между уворотами (сек).")]
     [SerializeField, Min(0f)] private float _cooldown = 0.5f;
 
-    [Tooltip("Неуязвимость во время рывка (кадры уворота).")]
-    [SerializeField] private bool _invulnerableDuringDodge = true;
+    [Tooltip("Стоимость рывка в очках выносливости (дороже секунды бега).")]
+    [SerializeField, Min(0f)] private float _staminaCost = 25f;
+
+    [Tooltip("Неуязвимость во время рывка. По спеке П4 кадров неуязвимости нет.")]
+    [SerializeField] private bool _invulnerableDuringDodge = false;
 
     [Tooltip("Направление уворота при отсутствии бокового ввода: вправо или влево (true — вправо).")]
     [SerializeField] private bool _defaultRight = true;
 
     private PlayerController _controller;
+    private PlayerStamina _stamina;
     private DodgeLogic _logic;
     private Transform _cam;
     private float _cooldownUntil;
@@ -35,6 +39,7 @@ public class DodgeController : MonoBehaviour
     private void Awake()
     {
         _controller = GetComponent<PlayerController>();
+        _stamina = GetComponent<PlayerStamina>();
         _logic = new DodgeLogic(_duration, _distance);
     }
 
@@ -75,6 +80,10 @@ public class DodgeController : MonoBehaviour
 
         Vector3 dir = ResolveDirection(input);
         if (dir.sqrMagnitude < 0.0001f) return;
+
+        // Рывок стоит выносливости; не хватает — рывка нет.
+        if (_stamina == null) _stamina = GetComponent<PlayerStamina>();
+        if (_stamina != null && !_stamina.TrySpend(_staminaCost)) return;
 
         _controller.BeginExternalMove();
         _logic.Start(dir);

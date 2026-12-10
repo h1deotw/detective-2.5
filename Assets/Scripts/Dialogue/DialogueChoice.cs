@@ -1,3 +1,4 @@
+// Вариант ответа в диалоге: текст кнопки и id следующей ноды графа.
 using System;
 using System.Collections.Generic;
 using UnityEngine;

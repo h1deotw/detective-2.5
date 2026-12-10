@@ -1,3 +1,4 @@
+// Индикатор здоровья на экране: полоса и текст, слушает события PlayerHealth.
 using UnityEngine;
 using UnityEngine.UI;
 

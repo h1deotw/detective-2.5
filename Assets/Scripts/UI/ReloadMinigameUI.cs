@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -13,7 +13,6 @@ public class ReloadMinigameUI : MonoBehaviour
     [Header("Вид")]
     [SerializeField] private float _ringSize = 260f;
     [SerializeField] private float _ringThickness = 26f;
-    [SerializeField] private int _ringSegments = 96;
     [SerializeField] private int _textureSize = 256;
 
     [Header("Цвета (нуар-ротоскоп)")]
@@ -151,7 +150,7 @@ public class ReloadMinigameUI : MonoBehaviour
 
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.referenceResolution = UiTheme.ReferenceResolution;
         scaler.matchWidthOrHeight = 0.5f;
 
         var rootObject = new GameObject("Root", typeof(RectTransform));

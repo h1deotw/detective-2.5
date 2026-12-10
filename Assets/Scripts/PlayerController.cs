@@ -14,8 +14,12 @@ public class PlayerController : MonoBehaviour
     public float walkSpeed = 3f;
 
     [InspectorName("Скорость бега")]
-    [Tooltip("Скорость движения персонажа при беге (зажата левая клавиша Shift). По умолчанию в сцене 4.")]
+    [Tooltip("Скорость движения персонажа при беге (зажата левая клавиша Shift и есть выносливость). По умолчанию в сцене 4.")]
     public float runSpeed = 6f;
+
+    [InspectorName("Скорость приседа")]
+    [Tooltip("Скорость движения в приседе (зажат левый Ctrl).")]
+    public float crouchSpeed = 1.5f;
 
     [InspectorName("Плавность поворота")]
     [Tooltip("Время плавного поворота модели в сторону движения. Чем меньше — тем резче поворот.")]
@@ -65,6 +69,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _stepDistance = 1.6f;
     float _stepAccumulator;
 
+    // Режимы движения подключаются позднее через bootstrap.
+    private CrouchController _crouch;
+    private PlayerStamina _stamina;
+    private PlayerModelSwitcher _modelSwitcher;
+
     // Включает/выключает управление на время внешнего рывка (уворот).
     public void BeginExternalMove() => _dodgeOverride = true;
 
@@ -85,6 +94,9 @@ public class PlayerController : MonoBehaviour
         cc = GetComponent<CharacterController>();
         anim = GetComponentInChildren<Animator>();
         cam = Camera.main.transform;
+        _crouch = GetComponent<CrouchController>();
+        _stamina = GetComponent<PlayerStamina>();
+        _modelSwitcher = GetComponent<PlayerModelSwitcher>();
         Cursor.lockState = CursorLockMode.Locked; // прячем курсор
 
         // Автоопределение границ площадки по объекту "Ground"
@@ -129,26 +141,35 @@ public class PlayerController : MonoBehaviour
 
         // Свежий аниматор: модель могла быть переключена через PlayerModelSwitcher,
         // поэтому каждый кадр берём текущую модель, а не кэшированную ссылку.
-        var switcher = GetComponent<PlayerModelSwitcher>();
-        if (switcher != null && switcher.ModelAnimator != null)
-            anim = switcher.ModelAnimator;
+        if (_modelSwitcher != null && _modelSwitcher.ModelAnimator != null)
+            anim = _modelSwitcher.ModelAnimator;
 
-        // Читаем ввод с клавиатуры (WASD) и состояние бега (Shift)
+        // Читаем ввод с клавиатуры (WASD), присед (Ctrl) и запрос бега (Shift).
         Vector2 input = GetInput();
-        bool running = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        bool crouching = _crouch != null && _crouch.IsCrouching;
+        bool moveRequested = input.sqrMagnitude > 0.01f;
+        bool sprintHeld = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        bool running = moveRequested && !crouching && sprintHeld &&
+                       (_stamina == null || _stamina.CanRun);
 
         // Во время уворота управление внешнее: ввод игнорируем, но гравитацию и границы держим.
         if (_dodgeOverride)
         {
             input = Vector2.zero;
+            moveRequested = false;
             running = false;
             currentSpeed = 0f;
         }
 
+        // Выносливость тратится только в кадрах реального бега.
+        if (_stamina != null) _stamina.SetSprinting(running);
+
         // Направление движения относительно камеры (вперёд = куда смотрит камера)
         Vector3 moveDir = GetCameraRelativeDirection(input);
-        // Целевая скорость: бег / ходьба / остановка, затем плавно к ней разгоняемся
-        float targetSpeed = input.sqrMagnitude > 0.01f ? (running ? runSpeed : walkSpeed) : 0f;
+        // Целевая скорость: бег / присед / ходьба / остановка, затем плавно к ней разгоняемся
+        float targetSpeed = moveRequested
+            ? (crouching ? crouchSpeed : (running ? runSpeed : walkSpeed))
+            : 0f;
         currentSpeed = Mathf.Lerp(currentSpeed, targetSpeed, Time.deltaTime * 10f);
 
         // Поворот модели в сторону движения (только по оси Y, плавно)
@@ -178,7 +199,9 @@ public class PlayerController : MonoBehaviour
         // Прокидываем скорость в аниматор (1 = бег, 0.5 = ходьба, 0 = стоп)
         if (anim != null)
         {
-            float animSpeed = input.sqrMagnitude > 0.01f ? (running ? 1f : 0.5f) : 0f;
+            float animSpeed = moveRequested
+                ? (crouching ? 0.35f : (running ? 1f : 0.5f))
+                : 0f;
             anim.SetFloat("Speed", animSpeed, 0.15f, Time.deltaTime);
         }
     }
@@ -187,8 +210,7 @@ public class PlayerController : MonoBehaviour
     // Нужно, чтобы персонаж не «зависал» на бегу, когда контроллер выключен.
     public void SetAnimationSpeed(float value)
     {
-        var switcher = GetComponent<PlayerModelSwitcher>();
-        if (switcher != null && switcher.ModelAnimator != null) anim = switcher.ModelAnimator;
+        if (_modelSwitcher != null && _modelSwitcher.ModelAnimator != null) anim = _modelSwitcher.ModelAnimator;
         if (anim == null) anim = GetComponentInChildren<Animator>();
         if (anim != null) anim.SetFloat("Speed", value);
     }

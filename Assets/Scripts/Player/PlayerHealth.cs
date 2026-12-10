@@ -1,3 +1,4 @@
+// Здоровье игрока: текущее HP, урон, лечение, смерть и события для UI.
 using DC.HealthSystem;
 using UnityEngine;
 

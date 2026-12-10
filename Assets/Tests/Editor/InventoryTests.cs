@@ -657,15 +657,15 @@ public class InventoryTests
     }
 
     [Test]
-    public void QuickSlots_HasSixSlots()
+    public void QuickSlots_HasThreeSlots()
     {
         var inventory = new Inventory(16);
 
         for (int i = 0; i < Inventory.QuickSlotsCount; i++)
             Assert.IsNotNull(inventory.GetQuickSlot(i), $"Быстрый слот {i + 1} должен существовать.");
 
-        Assert.AreEqual(6, Inventory.QuickSlotsCount);
-        Assert.IsNull(inventory.GetQuickSlot(6), "Седьмого быстрого слота нет.");
+        Assert.AreEqual(3, Inventory.QuickSlotsCount);
+        Assert.IsNull(inventory.GetQuickSlot(3), "Четвёртого быстрого слота нет.");
         Assert.IsNull(inventory.GetQuickSlot(-1));
     }
 
@@ -696,7 +696,7 @@ public class InventoryTests
 
         Assert.IsTrue(inventory.TryEquipToQuickSlot(0, 0));
         Assert.IsFalse(inventory.TryEquipToQuickSlot(1, 0), "Занятый слот не перезаписывается.");
-        Assert.IsFalse(inventory.TryEquipToQuickSlot(1, 6), "Слота 7 нет.");
+        Assert.IsFalse(inventory.TryEquipToQuickSlot(1, 3), "Слота 4 нет.");
         Assert.IsFalse(inventory.TryEquipToQuickSlot(1, -1));
         Assert.IsFalse(inventory.TryEquipToQuickSlot(15, 1), "Пустая ячейка источником быть не может.");
     }
@@ -707,11 +707,11 @@ public class InventoryTests
         var inventory = new Inventory(16);
         ItemData ammo = CreateItem("ammo", ItemType.Ammo, true, 6);
         inventory.Add(ammo, 5);
-        inventory.TryEquipToQuickSlot(0, 3);
+        inventory.TryEquipToQuickSlot(0, 2);
 
-        Assert.IsTrue(inventory.TryUnequipFromQuickSlot(3));
+        Assert.IsTrue(inventory.TryUnequipFromQuickSlot(2));
 
-        Assert.IsTrue(inventory.GetQuickSlot(3).IsEmpty, "Быстрый слот освобождён.");
+        Assert.IsTrue(inventory.GetQuickSlot(2).IsEmpty, "Быстрый слот освобождён.");
         Assert.AreSame(ammo, inventory.GetSlot(0).Item);
         Assert.AreEqual(5, inventory.GetSlot(0).Count);
         Assert.AreEqual(1, inventory.UsedSlotsCount);
@@ -770,5 +770,76 @@ public class InventoryTests
 
         Assert.IsTrue(inventory.GetQuickSlot(1).IsEmpty, "Очистка снимает и быстрые слоты.");
         Assert.AreEqual(0, inventory.CountOf(ammo));
+    }
+
+    [Test]
+    public void UseQuickSlot_SpendsOneOnSuccess()
+    {
+        var inventory = new Inventory(4);
+        ItemData heal = CreateHeal("medkit", 3);
+        inventory.Add(heal, 2);
+        inventory.TryEquipToQuickSlot(0, 0);
+        int applied = 0;
+
+        bool used = inventory.UseQuickSlot(0, _ => { applied++; return true; });
+
+        Assert.IsTrue(used, "Успешный эффект списывает предмет.");
+        Assert.AreEqual(1, applied);
+        Assert.AreEqual(1, inventory.GetQuickSlot(0).Count, "Одна единица списана из двух.");
+    }
+
+    [Test]
+    public void UseQuickSlot_KeepsItemWhenEffectFails()
+    {
+        var inventory = new Inventory(4);
+        ItemData heal = CreateHeal("medkit", 3);
+        inventory.Add(heal, 1);
+        inventory.TryEquipToQuickSlot(0, 0);
+
+        bool used = inventory.UseQuickSlot(0, _ => false);
+
+        Assert.IsFalse(used, "Неудачный эффект не тратит предмет.");
+        Assert.AreEqual(1, inventory.GetQuickSlot(0).Count);
+    }
+
+    [Test]
+    public void UseQuickSlot_EmptyOrInvalidRefused()
+    {
+        var inventory = new Inventory(4);
+        ItemData heal = CreateHeal("medkit", 3);
+        inventory.Add(heal, 1);
+        inventory.TryEquipToQuickSlot(0, 0);
+        int applied = 0;
+
+        Assert.IsFalse(inventory.UseQuickSlot(1, _ => { applied++; return true; }), "Пустой слот не применяется.");
+        Assert.IsFalse(inventory.UseQuickSlot(-1, _ => { applied++; return true; }), "Отрицательный индекс невалиден.");
+        Assert.IsFalse(inventory.UseQuickSlot(3, _ => { applied++; return true; }), "Слота 4 нет.");
+        Assert.AreEqual(0, applied, "Эффект не вызывается для пустых/невалидных слотов.");
+    }
+
+    [Test]
+    public void RemoveFromQuickSlot_ExpiresSlotWhenEmpty()
+    {
+        var inventory = new Inventory(4);
+        ItemData ammo = CreateItem("ammo", ItemType.Ammo, true, 6);
+        inventory.Add(ammo, 5);
+        inventory.TryEquipToQuickSlot(0, 2);
+
+        Assert.IsTrue(inventory.RemoveFromQuickSlot(2, 5), "Забираем весь стек.");
+        Assert.IsTrue(inventory.GetQuickSlot(2).IsEmpty, "Пустой слот освобождается.");
+    }
+
+    [Test]
+    public void RemoveFromQuickSlot_RefusesTooManyOrInvalid()
+    {
+        var inventory = new Inventory(4);
+        ItemData ammo = CreateItem("ammo", ItemType.Ammo, true, 6);
+        inventory.Add(ammo, 3);
+        inventory.TryEquipToQuickSlot(0, 0);
+
+        Assert.IsFalse(inventory.RemoveFromQuickSlot(0, 4), "Больше, чем есть, не забрать.");
+        Assert.IsFalse(inventory.RemoveFromQuickSlot(0, 0), "Ноль невалиден.");
+        Assert.IsFalse(inventory.RemoveFromQuickSlot(1, 1), "Пустой слот не отдаёт.");
+        Assert.AreEqual(3, inventory.GetQuickSlot(0).Count, "Неудачные попытки не трогают стек.");
     }
 }

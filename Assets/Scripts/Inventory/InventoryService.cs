@@ -28,7 +28,14 @@ public class InventoryService : MonoBehaviour
 
     [SerializeField] private bool _logActions = true;
 
+    // Z — быстрое лечение: первая аптечка из инвентаря без открытия панели.
+    [SerializeField] private Key _healKey = Key.Z;
+    [SerializeField, Min(0f)] private float _healCooldown = 0.35f;
+
+    private float _nextHealTime;
+
     private PlayerHealth _playerHealth;
+    private WeaponController _weaponController;
 
     public static void EnsureExists()
     {
@@ -76,8 +83,62 @@ public class InventoryService : MonoBehaviour
 
     private void Update()
     {
-        if (!_enableDebugKey || Keyboard.current == null) return;
-        if (Keyboard.current.f1Key.wasPressedThisFrame) GrantDemoItem();
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return;
+
+        if (_enableDebugKey && keyboard.f1Key.wasPressedThisFrame) GrantDemoItem();
+
+        if (keyboard[_healKey].wasPressedThisFrame) TryQuickHeal();
+    }
+
+    // Z — быстрое лечение без открытия инвентаря. Кулдаун не даёт потратить
+    // весь запас аптечек одним зажатием.
+    public bool TryQuickHeal()
+    {
+        if (Inventory == null) return false;
+        if (Time.unscaledTime < _nextHealTime) return false;
+
+        PlayerHealth health = ResolvePlayerHealth();
+        if (health == null || health.IsDead) return false;
+
+        if (health.CurrentHealth >= health.MaxHealth)
+        {
+            PushHint("Здоровье полное");
+            _nextHealTime = Time.unscaledTime + _healCooldown;
+            return false;
+        }
+
+        if (UseFirstHealSlot())
+        {
+            _nextHealTime = Time.unscaledTime + _healCooldown;
+            return true;
+        }
+
+        PushHint("Нет аптечки");
+        _nextHealTime = Time.unscaledTime + _healCooldown;
+        return false;
+    }
+
+    // Первая аптечка из сетки или быстрых слотов. Порядок: сетка сверху вниз, потом слоты.
+    private bool UseFirstHealSlot()
+    {
+        for (int i = 0; i < Inventory.Capacity; i++)
+        {
+            InventorySlot slot = Inventory.GetSlot(i);
+            if (slot == null || slot.IsEmpty || slot.Item == null) continue;
+            if (slot.Item.Type != ItemType.Heal || slot.Item.HealAmount <= 0f) continue;
+            if (UseSlot(i)) return true;
+        }
+
+        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
+        {
+            InventorySlot slot = Inventory.GetQuickSlot(i);
+            if (slot == null || slot.IsEmpty || slot.Item == null) continue;
+            if (slot.Item.Type != ItemType.Heal || slot.Item.HealAmount <= 0f) continue;
+            if (UseQuickSlot(i)) return true;
+        }
+
+        return false;
     }
 
     // Применяет предмет из слота: оружие — в слот руки, лечащий предмет восстанавливает HP
@@ -99,13 +160,81 @@ public class InventoryService : MonoBehaviour
         return Inventory.Use(index, TryApplyEffect);
     }
 
+    // Применяет предмет из быстрого слота: оружие берётся в руки, лечение расходуется.
+    // Патроны и улики из быстрого слота не применяются.
+    public bool UseQuickSlot(int quickIndex)
+    {
+        if (Inventory == null) return false;
+
+        InventorySlot slot = Inventory.GetQuickSlot(quickIndex);
+        if (slot == null || slot.IsEmpty || slot.Item == null) return false;
+
+        ItemData item = slot.Item;
+
+        if (item.Type == ItemType.Weapon) return EquipWeaponFromQuickSlot(quickIndex, item);
+        if (item.Type != ItemType.Heal || item.HealAmount <= 0f) return false;
+
+        return Inventory.UseQuickSlot(quickIndex, TryApplyEffect);
+    }
+
+    // Кладёт предмет из сетки в быстрый слот. quickIndex < 0 — первый свободный слот.
+    public bool EquipSlotToQuickSlot(int cellIndex, int quickIndex = -1)
+    {
+        if (Inventory == null) return false;
+
+        if (quickIndex < 0) quickIndex = FindFreeQuickSlot();
+        if (quickIndex < 0)
+        {
+            PushHint("Все быстрые слоты заняты");
+            return false;
+        }
+
+        if (!Inventory.TryEquipToQuickSlot(cellIndex, quickIndex))
+        {
+            PushHint("Предмет не помещается в быстрый слот");
+            return false;
+        }
+
+        if (_logActions) Debug.Log($"[Inventory] Предмет в быстром слоте {quickIndex + 1}.");
+        return true;
+    }
+
+    // Возвращает предмет из быстрого слота обратно в сетку.
+    public bool UnequipQuickSlot(int quickIndex)
+    {
+        if (Inventory == null) return false;
+
+        InventorySlot quick = Inventory.GetQuickSlot(quickIndex);
+        if (quick == null || quick.IsEmpty) return false;
+
+        if (!Inventory.TryUnequipFromQuickSlot(quickIndex))
+        {
+            PushHint("В инвентаре нет места");
+            return false;
+        }
+
+        if (_logActions) Debug.Log($"[Inventory] Снято с быстрого слота {quickIndex + 1}.");
+        return true;
+    }
+
+    private int FindFreeQuickSlot()
+    {
+        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
+        {
+            InventorySlot slot = Inventory.GetQuickSlot(i);
+            if (slot != null && slot.IsEmpty) return i;
+        }
+
+        return -1;
+    }
+
     // Переносит оружие из сетки в руку. Старое оружие возвращается в инвентарь;
     // если для него нет места — смена отменяется, новое остаётся в сетке.
     private bool EquipWeaponFromSlot(int index, ItemData weapon)
     {
         if (Inventory == null || weapon == null) return false;
 
-        var wc = FindFirstObjectByType<WeaponController>();
+        WeaponController wc = ResolveWeaponController();
         if (wc == null)
         {
             Debug.LogWarning($"[Inventory] WeaponController не найден — «{weapon.DisplayName}» не экипирован.");
@@ -139,6 +268,50 @@ public class InventoryService : MonoBehaviour
 
         if (_logActions) Debug.Log($"[Inventory] В руках: {weapon.DisplayName}.");
         return true;
+    }
+
+    // Берёт оружие из быстрого слота в руки. Старое оружие возвращается в сетку.
+    private bool EquipWeaponFromQuickSlot(int quickIndex, ItemData weapon)
+    {
+        if (Inventory == null || weapon == null) return false;
+        if (_handItem != null && _handItem.Id == weapon.Id) return true;
+
+        WeaponController wc = ResolveWeaponController();
+        if (wc == null)
+        {
+            Debug.LogWarning($"[Inventory] WeaponController не найден — «{weapon.DisplayName}» не экипирован.");
+            return false;
+        }
+
+        ItemData previous = _handItem;
+        // Место проверяем до изъятия: если старое оружие не вернуть, ничего не меняем.
+        if (previous != null && !Inventory.CanAdd(previous, 1))
+        {
+            PushHint("Нет места для смены оружия");
+            return false;
+        }
+
+        if (!Inventory.RemoveFromQuickSlot(quickIndex, 1)) return false;
+        if (previous != null) Inventory.Add(previous, 1);
+
+        wc.EquipWeapon(weapon.Id);
+        SetHandItem(weapon);
+
+        if (_logActions) Debug.Log($"[Inventory] В руках: {weapon.DisplayName} (быстрый слот {quickIndex + 1}).");
+        return true;
+    }
+
+    private WeaponController ResolveWeaponController()
+    {
+        if (_weaponController != null) return _weaponController;
+        _weaponController = FindFirstObjectByType<WeaponController>();
+        return _weaponController;
+    }
+
+    private static void PushHint(string message)
+    {
+        if (PickupHintUI.Instance == null) PickupHintUI.EnsureExists();
+        if (PickupHintUI.Instance != null) PickupHintUI.Instance.Push(message);
     }
 
     private void SetHandItem(ItemData item)

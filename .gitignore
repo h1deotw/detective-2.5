@@ -38,3 +38,9 @@ sysinfo.txt
 # local tooling config (not part of the game repo)
 /.opencode/
 /AGENTS.md
+
+# local reference images, renders and temp model extractions
+/_previews/
+/Captures/
+/Tools/_tmp_models/
+

@@ -1,3 +1,4 @@
+// ScriptableObject диалога: имя, стартовая нода и список узлов с вариантами ответа.
 using System.Collections.Generic;
 using UnityEngine;
 

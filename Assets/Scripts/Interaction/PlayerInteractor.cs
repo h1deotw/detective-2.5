@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,6 +18,9 @@ public class PlayerInteractor : MonoBehaviour
     [Header("Поиск цели")]
     [Tooltip("Радиус, в котором ищется интерактивный объект вокруг игрока.")]
     [SerializeField] private float _radius = 3f;
+
+    [Tooltip("Как часто (сек) пересчитывать ближайший объект. Поиск каждый кадр не нужен.")]
+    [SerializeField] private float _searchInterval = 0.1f;
 
     [Tooltip("Автоматически создавать объект-интерактор, если его нет в сцене.")]
     [SerializeField] private bool _autoCreate = true;
@@ -40,7 +44,9 @@ public class PlayerInteractor : MonoBehaviour
 
     private TextMeshPro _prompt;
     private Camera _camera;
-    private Renderer[] _focusRenderers;
+    private readonly List<Renderer> _focusRenderers = new List<Renderer>(8);
+    private float _nextSearchTime;
+    private float _nextPlayerSearchTime;
 
     public IInteractable Focused => _focused;
     public bool InputBlocked => _inputBlocked;
@@ -65,6 +71,7 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
         Instance = this;
+        _camera = Camera.main;
     }
 
     private void OnDestroy()
@@ -94,15 +101,21 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        IInteractable nearest = FindNearest();
-        SetFocus(nearest);
+        // Ближайший объект пересчитываем не чаще указанного интервала: игрок
+        // движется плавно, а перебор реестра каждый кадр ничего не добавляет.
+        if (Time.unscaledTime >= _nextSearchTime)
+        {
+            _nextSearchTime = Time.unscaledTime + Mathf.Max(0.02f, _searchInterval);
+            SetFocus(FindNearest());
+        }
+
+        if (_focused == null || !_focused.CanInteract) return;
 
         Keyboard keyboard = Keyboard.current;
-        if (nearest != null && nearest.CanInteract && keyboard != null &&
-            keyboard[_interactKey].wasPressedThisFrame)
+        if (keyboard != null && keyboard[_interactKey].wasPressedThisFrame)
         {
-            InteractableEvent.RaiseInteracted(nearest);
-            nearest.Interact();
+            InteractableEvent.RaiseInteracted(_focused);
+            _focused.Interact();
         }
     }
 
@@ -118,11 +131,13 @@ public class PlayerInteractor : MonoBehaviour
         _prompt.transform.rotation = _camera.transform.rotation;
     }
 
-    // Игрок ищется один раз при первом обращении; дальше ссылка кэшируется.
+    // Игрок ищется не чаще интервала поиска, пока не найден; дальше ссылка кэшируется.
     private bool ResolvePlayer()
     {
         if (_player != null) return true;
+        if (Time.unscaledTime < _nextPlayerSearchTime) return false;
 
+        _nextPlayerSearchTime = Time.unscaledTime + 0.5f;
         PlayerController controller = FindFirstObjectByType<PlayerController>();
         if (controller != null) _player = controller.transform;
         return _player != null;
@@ -154,8 +169,13 @@ public class PlayerInteractor : MonoBehaviour
         if (ReferenceEquals(_focused, target)) return;
         _focused = target;
 
-        // Рендерики кэшируем только при смене цели — не каждый кадр.
-        _focusRenderers = target != null ? target.Transform.GetComponentsInChildren<Renderer>() : null;
+        // Рендерики собираем только при смене цели, в переиспользуемый список —
+        // без аллокации массива на каждое переключение.
+        _focusRenderers.Clear();
+        if (target != null && target.Transform != null)
+        {
+            target.Transform.GetComponentsInChildren(false, _focusRenderers);
+        }
 
         UpdatePrompt();
         InteractableEvent.RaiseFocusChanged(target);
@@ -182,9 +202,9 @@ public class PlayerInteractor : MonoBehaviour
         Vector3 position = _focused.Transform.position;
         float top = position.y;
 
-        if (_focusRenderers != null)
+        if (_focusRenderers.Count > 0)
         {
-            for (int i = 0; i < _focusRenderers.Length; i++)
+            for (int i = 0; i < _focusRenderers.Count; i++)
             {
                 Renderer renderer = _focusRenderers[i];
                 if (renderer == null) continue;

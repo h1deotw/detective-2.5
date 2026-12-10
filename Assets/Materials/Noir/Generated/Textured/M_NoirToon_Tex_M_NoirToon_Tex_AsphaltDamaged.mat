@@ -101,6 +101,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AddLightStrength: 1.6
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
@@ -178,7 +179,7 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.44723734, g: 0.44723734, b: 0.44723734, a: 1}
+    - _BaseColor: {r: 0.33542794, g: 0.33542794, b: 0.33542794, a: 1}
     - _Color: {r: 0.56, g: 0.6, b: 0.65, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _LightColor: {r: 0.95, g: 0.97, b: 1, a: 1}

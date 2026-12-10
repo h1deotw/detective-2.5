@@ -84,7 +84,7 @@ Material:
     - _WetStrength: 0
     - _WorldUV: 0
     m_Colors:
-    - _BaseColor: {r: 0.4, g: 0.33, b: 0.24, a: 1}
+    - _BaseColor: {r: 0.39999998, g: 0.32999998, b: 0.23999995, a: 1}
     - _LightColor: {r: 0.78, g: 0.82, b: 0.88, a: 1}
     - _OutlineColor: {r: 0.04, g: 0.049999982, b: 0.059999965, a: 1}
     - _ShadowColor: {r: 0.07799999, g: 0.101999976, b: 0.11799998, a: 1}

@@ -45,6 +45,7 @@ public class EnemyAI : MonoBehaviour
     private CharacterController _cc;
     private EnemyHearingLogic _hearing;
     private PlayerHealth _player;
+    private float _nextPlayerSearchTime;
 
     private State _state = State.Patrol;
     private Vector3 _homePosition;
@@ -102,7 +103,12 @@ public class EnemyAI : MonoBehaviour
     {
         if (_health.IsDead) return;
 
-        if (_player == null) _player = FindPlayerHealth();
+        // Игрока ищем не каждый кадр: FindFirstObjectByType дорогой, а игрок не исчезает из сцены.
+        if (_player == null && Time.time >= _nextPlayerSearchTime)
+        {
+            _nextPlayerSearchTime = Time.time + 0.5f;
+            _player = FindPlayerHealth();
+        }
 
         switch (_state)
         {

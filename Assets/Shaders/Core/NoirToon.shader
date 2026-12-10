@@ -271,6 +271,7 @@ Shader "Noir/Core/NoirToon"
             #pragma shader_feature_local _VERTEXCOLOR_ON
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
             struct LitAttributes
@@ -293,6 +294,7 @@ Shader "Noir/Core/NoirToon"
                 #if defined(_VERTEXCOLOR_ON)
                     float4 color : TEXCOORD3;
                 #endif
+                float fogFactor   : TEXCOORD4;
                 UNITY_VERTEX_OUTPUT_STEREO
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -315,6 +317,8 @@ Shader "Noir/Core/NoirToon"
                 #if defined(_VERTEXCOLOR_ON)
                     output.color = input.color;
                 #endif
+
+                output.fogFactor = ComputeFogFactor(positionInputs.positionCS.z);
                 return output;
             }
 
@@ -386,18 +390,20 @@ Shader "Noir/Core/NoirToon"
                             float4 lampPos = _LampPos[li];
                             float4 lampCol = _LampColor[li];
                             float3 rel = lampPos.xyz - input.positionWS;
-                            // Squeeze hard along Z: the pool becomes a narrow vertical
+                            // Squeeze along Z: the pool becomes a narrow vertical
                             // streak on the ground (a wet-asphalt reflection), not a disc.
-                            // A round patch is exactly what the eye reads as "circle".
+                            // Y is squeezed too, otherwise the fixture height alone
+                            // eats most of the falloff and the ground never lights up.
                             rel.x *= 1.30;
-                            rel.z *= 0.34;
+                            rel.z *= 0.70;
+                            rel.y *= 0.45;
                             float lampDist = max(length(rel), 0.0001);
 
                             // The rim must not read as a circle. A low-frequency noise
                             // (period ~4 m) moves the radius itself, so the pool outline
                             // wanders in and out instead of describing a perfect disc.
-                            float rimNoise = valueNoise2(input.positionWS.xz * 0.26 + float2(li * 5.1, li * 9.7));
-                            float poolRadius = max(lampPos.w, 0.01) * lerp(0.55, 1.08, rimNoise);
+                            float rimNoise = valueNoise2(input.positionWS.xz * 0.17 + float2(li * 5.1, li * 9.7));
+                            float poolRadius = max(lampPos.w, 0.01) * lerp(0.50, 0.72, rimNoise);
                             float distTerm = saturate(1.0 - lampDist / poolRadius);
 
                             // Soft falloff: the toon ramp would put a hard isophote ring
@@ -406,13 +412,13 @@ Shader "Noir/Core/NoirToon"
 
                             // Painted, uneven pool: dirt and puddles cut the lit area into
                             // patches, so the light never turns into a flat bright disc.
-                            float poolNoise = valueNoise2(input.positionWS.xz * 1.9 + float2(li * 13.7, li * 7.3));
-                            lampAtten *= lerp(0.42, 1.0, poolNoise);
+                            float poolNoise = valueNoise2(input.positionWS.xz * 1.3 + float2(li * 13.7, li * 7.3));
+                            lampAtten *= lerp(0.35, 1.0, poolNoise);
 
                             // High-frequency glint along X, long along Z: the wet asphalt
                             // gives back a broken vertical smear of light.
                             float glint = valueNoise2(input.positionWS.xz * float2(7.5, 1.1) + float2(li * 3.3, li * 2.1));
-                            lampAtten *= lerp(0.35, 1.0, glint);
+                            lampAtten *= lerp(0.30, 1.0, glint);
 
                             float3 lampDir = rel / lampDist;
                             float lampNdotL = saturate(dot(normalWS, lampDir));
@@ -423,9 +429,13 @@ Shader "Noir/Core/NoirToon"
                             // the asphalt texture and only pushes it toward lamp colour.
                             // Weak by design, and it mostly lives on wet surfaces: on dry
                             // ground the light barely tints anything.
-                            float lampPower = saturate(lampCol.a * _AddLightStrength * 0.28);
+                            float lampPower = saturate(lampCol.a * _AddLightStrength * 0.30);
                             lampPower *= saturate(0.25 + _WetStrength * 1.2);
-                            color = lerp(color, albedo * lampCol.rgb * 1.30, lampLevel * lampPower);
+                            // The pool may lift the surface, not just tint it: a little
+                            // lamp colour is added on top of the lit albedo so the centre
+                            // of the pool is clearly brighter and warmer than the rim.
+                            float3 poolCol = albedo * lampCol.rgb * 1.45;
+                            color = lerp(color, poolCol, lampLevel * lampPower);
                         }
                     }
                 #endif
@@ -534,7 +544,7 @@ Shader "Noir/Core/NoirToon"
                     color = ApplyPaper(color, screenPx, _PaperScale, paperTex, _PaperStrength);
                 #endif
 
-                return half4(color, baseSample.a);
+                return half4(MixFog(color, input.fogFactor), baseSample.a);
             }
             ENDHLSL
         }

@@ -35,6 +35,8 @@ public class ThirdPersonCamera : MonoBehaviour
     // с той позиции, куда камера была поставлена в редакторе)
     Vector3 followOffset;
     float baseHeight = 1f;  // рост модели при старте (для пересчёта при смене модели)
+    // Кэш ссылки: GetComponent в LateUpdate каждый кадр не нужен.
+    PlayerModelSwitcher _modelSwitcher;
 
     void Start()
     {
@@ -48,9 +50,9 @@ public class ThirdPersonCamera : MonoBehaviour
         followOffset = transform.position - target.position;
 
         // Базируемся на текущем росте модели
-        var pms = target.GetComponent<PlayerModelSwitcher>();
-        if (pms != null && pms.ModelHeight > 0f)
-            baseHeight = pms.ModelHeight;
+        _modelSwitcher = target.GetComponent<PlayerModelSwitcher>();
+        if (_modelSwitcher != null && _modelSwitcher.ModelHeight > 0f)
+            baseHeight = _modelSwitcher.ModelHeight;
     }
 
     void LateUpdate()
@@ -60,7 +62,7 @@ public class ThirdPersonCamera : MonoBehaviour
         float heightScale = 1f;
         if (autoFitModelHeight)
         {
-            var pms = target.GetComponent<PlayerModelSwitcher>();
+            PlayerModelSwitcher pms = _modelSwitcher;
             float h = (pms != null && pms.ModelHeight > 0f) ? pms.ModelHeight : baseHeight;
             if (baseHeight > 0f)
                 heightScale = h / baseHeight;

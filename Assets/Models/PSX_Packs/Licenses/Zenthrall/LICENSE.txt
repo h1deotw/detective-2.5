@@ -1,0 +1,86 @@
+# ZENTHRALL GAMES — ASSET LICENSE
+
+**Version 1.0 | November 2026**
+
+Copyright © 2026 Zenthrall Games. All rights reserved.
+
+## 1. License Grant
+
+By downloading or purchasing an asset pack from Zenthrall Games, you are granted a non-exclusive, worldwide, perpetual, royalty-free license to use the included assets in personal and commercial projects, subject to the terms below.
+
+This license applies to both free and paid asset packs unless otherwise specified.
+
+## 2. Permitted Uses
+
+You MAY:
+
+- Use the assets in personal or commercial video games.
+- Use the assets in Unity, Unreal Engine, Godot, Blender, or other software.
+- Modify, recolor, retexture, animate, or otherwise customize the assets.
+- Use the assets in videos, animations, renders, promotional materials, and other creative projects.
+- Sell and distribute finished games or other creative works that incorporate the assets.
+- Use the assets in multiple projects without purchasing additional licenses.
+- Work with team members and contractors who need access to the assets for your project, provided they follow this license.
+
+No royalties or additional fees are required.
+
+## 3. Prohibited Uses
+
+You MAY NOT:
+
+- Resell, redistribute, sublicense, or share the original asset files as standalone assets.
+- Upload the assets to other asset marketplaces, including itch.io, Unity Asset Store, Fab, or similar platforms.
+- Repackage the assets into another asset pack, even if modified.
+- Distribute the source files publicly or include them in publicly accessible asset repositories.
+- Claim ownership or authorship of the original, unmodified assets.
+- Use the assets to train, fine-tune, or develop generative AI models or datasets without written permission from Zenthrall Games.
+
+## 4. Game and Application Distribution
+
+You may distribute commercial or free games and applications containing the assets.
+
+Assets may be included in compiled games or packaged project files when reasonably necessary for the finished product.
+
+You must not intentionally distribute the assets in a form that allows them to be easily extracted and reused as a standalone asset collection.
+
+## 5. Attribution
+
+Attribution is appreciated but **not required**.
+
+If you would like to provide credit, you may use:
+
+"Assets by Zenthrall Games — https://zenthrall.itch.io/"
+
+## 6. Ownership
+
+All rights not expressly granted under this license are reserved by Zenthrall Games and any applicable third-party rights holders.
+
+Purchasing or downloading an asset pack grants a license to use the assets, not ownership of the underlying intellectual property.
+
+## 7. Warranty and Liability
+
+Assets are provided "AS IS," without warranties of any kind, to the extent permitted by applicable law.
+
+Zenthrall Games does not guarantee compatibility with every game engine, software version, or project.
+
+To the maximum extent permitted by law, Zenthrall Games is not liable for damages arising from the use or inability to use the assets.
+
+## 8. Termination
+
+This license terminates if you materially violate its terms and fail to correct the violation within 30 days after receiving written notice.
+
+Upon termination, you must stop using and distributing the affected assets, except as otherwise required by applicable law.
+
+## 9. License Updates
+
+Zenthrall Games may publish updated license terms for future releases.
+
+Any updates will not retroactively remove rights already granted under the license applicable when an asset pack was obtained.
+
+---
+
+**Questions or additional licensing requests?**
+
+Contact Zenthrall Games through our itch.io creator page:
+
+https://zenthrall.itch.io/

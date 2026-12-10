@@ -13,23 +13,33 @@ public class DamageDealer : MonoBehaviour
     [SerializeField] private bool destroyOnHit = false;
 
     private readonly Dictionary<Health, float> _lastHitTime = new Dictionary<Health, float>();
+    // Переиспользуемые буферы: FixedUpdate не должен аллоцировать каждый тик.
+    private readonly HashSet<Health> _damagedThisTick = new HashSet<Health>();
+    private readonly Collider[] _overlapBuffer = new Collider[16];
+    private BoxCollider _box;
+
+    private void Awake()
+    {
+        _box = GetComponent<BoxCollider>();
+    }
 
     private void FixedUpdate()
     {
-        var box = GetComponent<BoxCollider>();
-        Vector3 center = transform.TransformPoint(box.center);
-        Vector3 halfExtents = Vector3.Scale(box.size, transform.lossyScale) * 0.5f;
+        if (_box == null) return;
 
-        Collider[] overlaps = Physics.OverlapBox(center, halfExtents, transform.rotation);
+        Vector3 center = transform.TransformPoint(_box.center);
+        Vector3 halfExtents = Vector3.Scale(_box.size, transform.lossyScale) * 0.5f;
 
-        var damagedHealths = new HashSet<Health>();
-        foreach (var other in overlaps)
+        int count = Physics.OverlapBoxNonAlloc(center, halfExtents, _overlapBuffer, transform.rotation);
+
+        _damagedThisTick.Clear();
+        for (int i = 0; i < count; i++)
         {
+            Collider other = _overlapBuffer[i];
             if (other == null || other.transform == transform) continue;
 
             Health health = other.GetComponentInParent<Health>();
-            if (health == null) continue;
-            if (!damagedHealths.Add(health)) continue;
+            if (health == null || !_damagedThisTick.Add(health)) continue;
 
             TryDamage(health);
         }

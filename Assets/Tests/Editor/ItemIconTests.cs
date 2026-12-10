@@ -8,7 +8,8 @@ public class ItemIconTests
     private static readonly string[] KnownIds =
     {
         "revolver", "shotgun", "kitchen_knife", "meyers_knife", "medkit",
-        "ammo_9mm", "ammo_12ga", "newspaper", "bible", "vhs_tape"
+        "ammo_9mm", "ammo_12ga", "newspaper", "bible", "vhs_tape",
+        "syringe", "pills"
     };
 
     [TearDown]

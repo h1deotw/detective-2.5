@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,6 +41,7 @@ public class PickupHintUI : MonoBehaviour
     {
         public GameObject Root;
         public TMP_Text Text;
+        public Image Icon;
         public CanvasGroup Group;
         public float ExpiresAt;
     }
@@ -51,6 +52,7 @@ public class PickupHintUI : MonoBehaviour
     private RectTransform _stackRoot;
     private readonly List<Entry> _entries = new List<Entry>();
     private readonly List<Entry> _pool = new List<Entry>();
+    private float _invFade = 1f;
 
     public static void EnsureExists()
     {
@@ -74,6 +76,7 @@ public class PickupHintUI : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        _invFade = 1f / Mathf.Max(0.0001f, _fadeTime);
         BuildCanvas();
     }
 
@@ -97,11 +100,24 @@ public class PickupHintUI : MonoBehaviour
         if (item == null) return;
 
         string label = amount > 1 ? $"+ {item.DisplayName} x{amount}" : $"+ {item.DisplayName}";
-        Push(label);
+        Push(label, ResolveIcon(item), _holdTime);
+    }
+
+    // Иконка предмета: сначала ручная в ассете, затем нарисованная фабрикой.
+    private static Sprite ResolveIcon(ItemData item)
+    {
+        if (item == null) return null;
+        Sprite icon = ItemIconFactory.Get(item.Id);
+        return icon != null ? icon : item.Icon;
     }
 
     // Добавляет запись в стек и ставит таймер жизни.
-    public void Push(string label)
+    public void Push(string label) => Push(label, null, _holdTime);
+
+    public void Push(string label, float holdSeconds) => Push(label, null, holdSeconds);
+
+    // icon необязателен: подсказки без предмета (задачи, оружие) показываются без картинки.
+    public void Push(string label, Sprite icon, float holdSeconds)
     {
         if (string.IsNullOrEmpty(label)) return;
 
@@ -115,9 +131,11 @@ public class PickupHintUI : MonoBehaviour
 
         Entry entry = GetEntry();
         entry.Text.text = label;
+        entry.Icon.sprite = icon;
+        entry.Icon.enabled = icon != null;
         entry.Group.alpha = 1f;
         entry.Root.SetActive(true);
-        entry.ExpiresAt = Time.time + _holdTime;
+        entry.ExpiresAt = Time.time + Mathf.Max(0.2f, holdSeconds);
         _entries.Add(entry);
         Reposition();
     }
@@ -126,7 +144,6 @@ public class PickupHintUI : MonoBehaviour
     {
         if (_entries.Count == 0) return;
 
-        float fade = Mathf.Max(0.0001f, _fadeTime);
         bool changed = false;
         for (int i = _entries.Count - 1; i >= 0; i--)
         {
@@ -134,7 +151,7 @@ public class PickupHintUI : MonoBehaviour
             float remaining = entry.ExpiresAt - Time.time;
             if (remaining <= 0f)
             {
-                entry.Group.alpha = Mathf.Clamp01(1f + remaining / fade);
+                entry.Group.alpha = Mathf.Clamp01(1f + remaining * _invFade);
                 if (entry.Group.alpha <= 0f)
                 {
                     _entries.RemoveAt(i);
@@ -203,11 +220,26 @@ public class PickupHintUI : MonoBehaviour
         RectTransform textRect = text.rectTransform;
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(12f, 0f);
+        textRect.offsetMin = new Vector2(42f, 0f);
         textRect.offsetMax = new Vector2(-12f, 0f);
 
+        // Иконка предмета слева от текста, чтобы подбор читался без чтения названия.
+        var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        iconObject.transform.SetParent(row.transform, false);
+        Image iconImage = iconObject.GetComponent<Image>();
+        iconImage.raycastTarget = false;
+        iconImage.preserveAspect = true;
+        iconImage.enabled = false;
+
+        RectTransform iconRect = iconImage.rectTransform;
+        iconRect.anchorMin = new Vector2(0f, 0.5f);
+        iconRect.anchorMax = new Vector2(0f, 0.5f);
+        iconRect.pivot = new Vector2(0f, 0.5f);
+        iconRect.anchoredPosition = new Vector2(10f, 0f);
+        iconRect.sizeDelta = new Vector2(24f, 24f);
+
         row.SetActive(false);
-        return new Entry { Root = row, Text = text, Group = row.GetComponent<CanvasGroup>() };
+        return new Entry { Root = row, Text = text, Icon = iconImage, Group = row.GetComponent<CanvasGroup>() };
     }
 
     private void BuildCanvas()
@@ -223,7 +255,7 @@ public class PickupHintUI : MonoBehaviour
 
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.referenceResolution = UiTheme.ReferenceResolution;
         scaler.matchWidthOrHeight = 0.5f;
 
         var stack = new GameObject("Stack", typeof(RectTransform));

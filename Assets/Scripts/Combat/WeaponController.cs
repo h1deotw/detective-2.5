@@ -94,16 +94,11 @@ public class WeaponController : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
 
-        // Переключение оружия по горячей клавише при наличии в слоте руки
-        if (keyboard != null)
-        {
-            if (keyboard.digit1Key.wasPressedThisFrame && !string.IsNullOrEmpty(_equippedWeaponId))
-            {
-                if (_equippedWeaponId == RevolverId) SwitchWeapon(0);
-                else if (_equippedWeaponId == ShotgunId) SwitchWeapon(1);
-            }
-            if (keyboard.rKey.wasPressedThisFrame) TryReload();
-        }
+        // Перезарядка по R. Цифры 1-6 заняты быстрыми слотами инвентаря.
+        if (keyboard != null && keyboard.rKey.wasPressedThisFrame) TryReload();
+
+        // Q — достать/убрать оружие.
+        if (keyboard != null && keyboard.qKey.wasPressedThisFrame) ToggleWeapon();
 
         TickReload();
 
@@ -132,6 +127,57 @@ public class WeaponController : MonoBehaviour
     public void UnequipWeapon()
     {
         _equippedWeaponId = null;
+    }
+
+    // Q: оружие в руках — убираем, иначе достаём первое оружие из инвентаря.
+    private void ToggleWeapon()
+    {
+        if (!string.IsNullOrEmpty(_equippedWeaponId))
+        {
+            string name = ActiveWeapon != null ? ActiveWeapon.DisplayName : "оружие";
+            UnequipWeapon();
+            PushHint($"Убрано: {name}");
+            return;
+        }
+
+        ItemData weapon = FindFirstWeapon();
+        if (weapon == null)
+        {
+            PushHint("В инвентаре нет оружия");
+            return;
+        }
+
+        EquipWeapon(weapon.Id);
+        PushHint($"Достали: {weapon.DisplayName}");
+    }
+
+    // Первое оружие в сетке или быстрых слотах. Нужно только по нажатию Q.
+    private static ItemData FindFirstWeapon()
+    {
+        Inventory inv = GetInventory();
+        if (inv == null) return null;
+
+        for (int i = 0; i < inv.Capacity; i++)
+        {
+            InventorySlot slot = inv.GetSlot(i);
+            if (slot != null && !slot.IsEmpty && slot.Item != null && slot.Item.Type == ItemType.Weapon)
+                return slot.Item;
+        }
+
+        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
+        {
+            InventorySlot slot = inv.GetQuickSlot(i);
+            if (slot != null && !slot.IsEmpty && slot.Item != null && slot.Item.Type == ItemType.Weapon)
+                return slot.Item;
+        }
+
+        return null;
+    }
+
+    private static void PushHint(string label)
+    {
+        if (PickupHintUI.Instance == null) PickupHintUI.EnsureExists();
+        if (PickupHintUI.Instance != null) PickupHintUI.Instance.Push(label);
     }
 
     private void SwitchWeapon(int index)
@@ -202,10 +248,7 @@ public class WeaponController : MonoBehaviour
             if (_logShots) Debug.Log($"[Weapon] {weapon.DisplayName}: попадание в {hit.collider.name} " +
                                     "(-" + weapon.Damage + ").");
         }
-        else if (_logShots)
-        {
-            Debug.Log($"[Weapon] {weapon.DisplayName}: попадание в {hit.collider.name} (без Health).");
-        }
+        else if (_logShots) Debug.Log($"[Weapon] {weapon.DisplayName}: попадание в {hit.collider.name} (без Health).");
     }
 
     // Свой коллайдер: камера и оружие живут на игроке или рядом с ним, стрелять в себя нельзя.
@@ -286,6 +329,14 @@ public class WeaponController : MonoBehaviour
                 total += slot.Count;
         }
 
+        // Патроны могут лежать и в быстрых слотах.
+        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
+        {
+            InventorySlot slot = inv.GetQuickSlot(i);
+            if (slot != null && !slot.IsEmpty && slot.Item != null && slot.Item.Id == ammoItemId)
+                total += slot.Count;
+        }
+
         return total;
     }
 
@@ -302,6 +353,15 @@ public class WeaponController : MonoBehaviour
             if (slot.Item.Id != ammoItemId) continue;
 
             return inv.Remove(i, 1);
+        }
+
+        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
+        {
+            InventorySlot slot = inv.GetQuickSlot(i);
+            if (slot == null || slot.IsEmpty || slot.Item == null) continue;
+            if (slot.Item.Id != ammoItemId) continue;
+
+            return inv.RemoveFromQuickSlot(i, 1);
         }
 
         return false;

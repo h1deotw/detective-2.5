@@ -101,7 +101,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AddLightStrength: 1.2
+    - _AddLightStrength: 1.6
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
@@ -180,13 +180,13 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.44597188, g: 0.44597188, b: 0.44597188, a: 1}
+    - _BaseColor: {r: 0.55, g: 0.535, b: 0.515, a: 1}
     - _Color: {r: 0.56, g: 0.6, b: 0.65, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _LightColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+    - _LightColor: {r: 0.98, g: 0.955, b: 0.9, a: 1}
     - _OutlineColor: {r: 0.059999943, g: 0.06999995, b: 0.08999997, a: 1}
-    - _ShadowColor: {r: 0.43, g: 0.44, b: 0.47, a: 1}
+    - _ShadowColor: {r: 0.475, g: 0.462, b: 0.448, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _WetTint: {r: 0.86, g: 0.92, b: 1, a: 1}
+    - _WetTint: {r: 0.95, g: 0.9, b: 0.83, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

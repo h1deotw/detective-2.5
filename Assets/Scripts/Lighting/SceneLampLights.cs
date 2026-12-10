@@ -44,10 +44,19 @@ public class SceneLampLights : MonoBehaviour
         Shader.SetGlobalFloat("_LampCount", 0f);
     }
 
+    // Сбрасывает кэш и перечитывает детей. Нужен при скриптовой сборке сцены:
+    // OnEnable срабатывает до добавления ламп, и кэш остаётся пустым.
+    public void RefreshLamps()
+    {
+        _lamps = null;
+        Push();
+    }
+
     private void Push()
     {
-        // Пустой список — берём все лампы в дочерних объектах, чтобы не настраивать руками.
-        if (_lamps == null || _lamps.Length == 0)
+        // В редакторе всегда перечитываем детей, иначе кэш, собранный на пустой
+        // иерархии в момент OnEnable, навсегда оставляет _LampCount = 0.
+        if (!Application.isPlaying || _lamps == null || _lamps.Length == 0)
         {
             _lamps = GetComponentsInChildren<Light>(true);
         }

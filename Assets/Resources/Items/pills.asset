@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ebf64d1a1e62ad42ae8af5f62ba8777, type: 3}
+  m_Name: pills
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  _id: pills
+  _displayName: "\u0422\u0430\u0431\u043B\u0435\u0442\u043A\u0438"
+  _description: "\u0411\u043B\u0438\u0441\u0442\u0435\u0440 \u043E\u0431\u0435\u0437\u0431\u043E\u043B\u0438\u0432\u0430\u044E\u0449\u0438\u0445.
+    \u0421\u043D\u0438\u043C\u0430\u044E\u0442 \u0431\u043E\u043B\u044C \u043D\u0430
+    \u0432\u0440\u0435\u043C\u044F."
+  _icon: {fileID: 0}
+  _type: 2
+  _stackable: 1
+  _maxStack: 3
+  _healAmount: 25
+  _ammoAmount: 0
+  _size: {x: 1, y: 1}
+  _model: {fileID: 0}

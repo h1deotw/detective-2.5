@@ -25,23 +25,23 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CloudScale: 1.8
-    - _Coverage: 0.36
-    - _Exposure: 1.23
-    - _GapAmount: 0.75
-    - _GapHeight: 0.156
-    - _GapWidth: 0.123
-    - _GradientHeight: 0.17
-    - _PerspOffset: 0.029
-    - _Softness: 0.5
-    - _Warp: 2.76
+    - _CloudScale: 2.2
+    - _Coverage: 0.6
+    - _Exposure: 1
+    - _GapAmount: 0.55
+    - _GapHeight: 0.05
+    - _GapWidth: 0.1
+    - _GradientHeight: 0.5
+    - _PerspOffset: 0.35
+    - _Softness: 0.35
+    - _Warp: 1.5
     - _WindDir: 190
     - _WindSpeed: 0.0167
     m_Colors:
-    - _BelowColor: {r: 0.35, g: 0.38, b: 0.4, a: 1}
-    - _CloudDark: {r: 0.15, g: 0.17, b: 0.2, a: 1}
-    - _CloudLight: {r: 0.44, g: 0.47, b: 0.5, a: 1}
-    - _HorizonColor: {r: 0.72, g: 0.76, b: 0.78, a: 1}
-    - _ZenithColor: {r: 0.17, g: 0.2, b: 0.24, a: 1}
+    - _BelowColor: {r: 0.055, g: 0.07, b: 0.12, a: 1}
+    - _CloudDark: {r: 0.045, g: 0.06, b: 0.1, a: 1}
+    - _CloudLight: {r: 0.085, g: 0.105, b: 0.165, a: 1}
+    - _HorizonColor: {r: 0.085, g: 0.105, b: 0.19, a: 1}
+    - _ZenithColor: {r: 0.039, g: 0.055, b: 0.102, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

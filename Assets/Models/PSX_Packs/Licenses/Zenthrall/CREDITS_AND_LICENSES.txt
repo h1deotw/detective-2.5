@@ -1,0 +1,16 @@
+PSX CITY PACK - FREE SAMPLE - CREDITS AND THIRD-PARTY LICENSES
+========================================================================
+
+TEXTURES
+  The textures are based on Screaming Brain Studios' "Tiny Texture Pack" and "Tiny Texture
+  Pack 2" (512 x 512), released under CC0 1.0 (public domain), processed and re-tiled by
+  Zenthrall Games. Some materials were generated with Material Maker. No attribution is
+  required for the CC0 sources.
+
+SIGN TEXT
+  Text on sign textures (for example the pizzeria sign and the street-name blades) was drawn
+  with Windows system fonts (Arial Black, Impact, Cooper Black, Times, Georgia, Stencil,
+  Berlin Sans, Rockwell) and rasterised into the PNG textures. No font files are included.
+
+MODELS
+  All models are original work by Zenthrall Games and are covered by LICENSE.txt.

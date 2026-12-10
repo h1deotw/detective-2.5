@@ -80,6 +80,10 @@ public static class ItemIconFactory
             case "medkit":
             case "health_pack":
                 return Medkit();
+            case "syringe":
+                return Syringe();
+            case "pills":
+                return Pills();
             case "ammo_9mm":
             case "ammo_12ga":
             case "pistol_ammo":
@@ -98,16 +102,20 @@ public static class ItemIconFactory
 
     // ---- Силуэты ----
 
+    // Ракурс «сбоку, ствол влево» — как у модели револьвера в руках.
     private static List<Shape> Revolver()
     {
         var s = new List<Shape>();
-        s.Add(Cap(-0.05f, 0.18f, 0.78f, 0.18f, 0.06f));      // ствол
-        s.Add(Cap(-0.10f, 0.30f, 0.30f, 0.30f, 0.085f));     // верхняя рамка
-        s.Add(Circle(0.02f, 0.12f, 0.20f));                  // барабан
-        s.Add(Cap(-0.08f, -0.02f, -0.32f, -0.60f, 0.13f));   // рукоять
-        s.Add(Sub(Circle(0.02f, 0.12f, 0.075f)));            // ось барабана
-        s.Add(Sub(Circle(0.17f, -0.18f, 0.105f)));           // скоба спускового крючка
-        s.Add(Cap(0.00f, 0.02f, 0.14f, -0.02f, 0.05f));      // рама к скобе
+        s.Add(Cap(-0.90f, 0.20f, -0.18f, 0.20f, 0.072f));    // ствол
+        s.Add(Box(-0.84f, 0.30f, 0.045f, 0.05f, 0f));        // мушка
+        s.Add(Cap(-0.30f, 0.28f, 0.36f, 0.28f, 0.085f));     // верхняя рамка
+        s.Add(Circle(0.08f, 0.16f, 0.225f));                 // барабан
+        s.Add(Sub(Circle(0.08f, 0.16f, 0.075f)));            // ось барабана
+        s.Add(Cap(0.28f, 0.02f, 0.60f, -0.58f, 0.135f));     // рукоять
+        s.Add(Box(0.40f, 0.36f, 0.055f, 0.075f, -0.35f));    // курок
+        s.Add(Cap(0.10f, -0.04f, 0.22f, -0.04f, 0.05f));     // рама к скобе
+        s.Add(Sub(Circle(0.16f, -0.24f, 0.135f)));           // скоба спускового крючка
+        s.Add(Cap(0.30f, -0.06f, 0.22f, -0.16f, 0.035f));    // спусковой крючок
         return s;
     }
 
@@ -144,6 +152,29 @@ public static class ItemIconFactory
         s.Add(Cap(-0.18f, 0.37f, 0.18f, 0.37f, 0.045f));     // ручка
         s.Add(Sub(Cap(0f, 0.07f, 0f, -0.23f, 0.07f)));       // крест: вертикаль
         s.Add(Sub(Cap(-0.20f, -0.08f, 0.20f, -0.08f, 0.07f))); // крест: горизонталь
+        return s;
+    }
+
+    // Диагональ от левого-верхнего к правому-нижнему: поршень вверху, игла внизу.
+    private static List<Shape> Syringe()
+    {
+        var s = new List<Shape>();
+        s.Add(Cap(-0.74f, 0.44f, -0.44f, 0.74f, 0.045f));    // фланец поршня
+        s.Add(Cap(-0.66f, 0.66f, -0.48f, 0.48f, 0.032f));    // шток
+        s.Add(Cap(-0.50f, 0.50f, 0.28f, -0.28f, 0.105f));    // корпус
+        s.Add(Cap(0.14f, -0.42f, 0.42f, -0.14f, 0.042f));    // фланец под иглу
+        s.Add(Cap(0.34f, -0.34f, 0.86f, -0.86f, 0.020f));    // игла
+        s.Add(Sub(Cap(-0.20f, 0.06f, -0.06f, 0.20f, 0.026f))); // деление 1
+        s.Add(Sub(Cap(-0.06f, -0.08f, 0.08f, 0.06f, 0.026f))); // деление 2
+        return s;
+    }
+
+    // Таблетка: круг с риской посередине.
+    private static List<Shape> Pills()
+    {
+        var s = new List<Shape>();
+        s.Add(Circle(0f, 0f, 0.72f));                        // таблетка
+        s.Add(Sub(Cap(-0.50f, 0f, 0.50f, 0f, 0.032f)));      // риска
         return s;
     }
 

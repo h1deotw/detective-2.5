@@ -1,3 +1,4 @@
+// Узел диалога: реплика NPC и список вариантов ответа игрока.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
