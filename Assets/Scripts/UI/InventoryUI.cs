@@ -31,15 +31,17 @@ public partial class InventoryUI : MonoBehaviour
     // чтобы сетка читалась без «светящихся» плашек (согласовано с рефом).
     [SerializeField] private Color _slotColor = new Color32(0x0C, 0x0C, 0x0C, 0xFF);
     [SerializeField] private Color _slotColorUsed = new Color32(0x0A, 0x0A, 0x0A, 0xFF);
-    [SerializeField] private Color _slotSelectedColor = new Color32(0x1C, 0x1C, 0x1C, 0xFF);
+    [SerializeField] private Color _slotSelectedColor = new Color32(0x26, 0x26, 0x26, 0xFF);
+    // Мягкая заливка ячейки под курсором: описание внизу следует за мышью.
+    [SerializeField] private Color _slotHoverColor = new Color32(0x1C, 0x1C, 0x1C, 0xFF);
     // Рамка выделения выбранного кликом слота.
     [SerializeField] private Color _slotFrameColor = new Color32(0xBD, 0xBD, 0xBD, 0xFF);
     [SerializeField] private float _frameThickness = 1f;
     [SerializeField] private Color _textColor = new Color(0.85f, 0.85f, 0.82f, 1f);
 
     [Header("Содержимое слотов")]
-    // Временно выключено: рисованные силуэты не вписаны в одну ячейку и налезают на соседние.
-    // Генерация в ItemIconFactory остаётся, включается галочкой.
+    // Мастер-переключатель: true — иконки/превью у всех предметов.
+    // Сейчас false: иконка рисуется только у первого занятого слота (тест функционала).
     [SerializeField] private bool _showItemIcons = false;
 
     [Header("3D-превью")]
@@ -54,14 +56,21 @@ public partial class InventoryUI : MonoBehaviour
     private RectTransform _gridRoot;
     private Image[] _cellImages;
     private TMP_Text _descriptionText;
+    // Название предмета над линией-разделителем; описание — под ней.
+    private TMP_Text _itemNameText;
     private TMP_Text _titleText;
     private Button _useButton;
     private TMP_Text _useButtonText;
+    // Контекстное меню предмета (ПКМ по ячейке), создаётся лениво на канвасе инвентаря.
+    private InventoryContextMenu _contextMenu;
 
     private PlayerController _playerController;
     private ButtonControl[] _useKeys;
     private bool _isOpen;
     private int _selectedIndex = -1;
+
+    // Ячейка под курсором: описание внизу показывает её предмет, пока курсор над сеткой.
+    private int _hoverIndex = -1;
 
     // Позиция курсора на момент закрытия: возвращаем её при следующем открытии, чтобы мышь не прыгала.
     private Vector2 _savedCursorPos = new Vector2(-1f, -1f);

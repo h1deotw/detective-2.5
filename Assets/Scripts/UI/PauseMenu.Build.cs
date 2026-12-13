@@ -67,9 +67,11 @@ public partial class PauseMenu
         module.AssignDefaultActions();
     }
 
+    // Панель оставлена только как контейнер раскладки: фон, рамку и подложку убрали,
+    // кнопки лежат прямо на общем затемнении кадра.
     private RectTransform BuildPanel(Transform parent)
     {
-        var panelObject = new GameObject("Panel", typeof(RectTransform), typeof(Image));
+        var panelObject = new GameObject("Panel", typeof(RectTransform));
         panelObject.transform.SetParent(parent, false);
 
         RectTransform rect = panelObject.GetComponent<RectTransform>();
@@ -79,15 +81,6 @@ public partial class PauseMenu
         rect.sizeDelta = new Vector2(PanelWidth, MainPanelHeight);
         rect.anchoredPosition = Vector2.zero;
         _panelRect = rect;
-
-        Image image = panelObject.GetComponent<Image>();
-        image.sprite = GetSolidSprite();
-        image.color = UiTheme.PanelOutline;
-
-        // Внутренняя подложка с отступом 2 px — получается тонкая рамка.
-        RectTransform fill = CreateBlock("Fill", panelObject.transform, UiTheme.PanelFill);
-        fill.offsetMin = new Vector2(2f, 2f);
-        fill.offsetMax = new Vector2(-2f, -2f);
 
         return rect;
     }

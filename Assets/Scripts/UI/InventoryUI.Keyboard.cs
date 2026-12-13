@@ -108,6 +108,19 @@ public partial class InventoryUI
         return index < _inventory.Capacity ? index : -1;
     }
 
+    // Курсор над сеткой — описание показывает предмет под курсором; ушёл с сетки — снова выделенный.
+    private void UpdateHover(Vector2 mousePos)
+    {
+        int cell = GetCellUnderMouse(mousePos);
+        int index = cell >= 0 ? GetOriginCell(cell) : -1;
+        if (index == _hoverIndex) return;
+
+        // Смена ячейки под курсором: перерисовываем сетку ради подсветки и обновляем описание.
+        // Перерисовка идёт только в момент перехода между ячейками, не каждый кадр.
+        _hoverIndex = index;
+        if (_isOpen) Refresh();
+    }
+
     private void Update()
     {
         // Пауза открыта — клавиши инвентаря и быстрых слотов не читаем.
@@ -136,10 +149,16 @@ public partial class InventoryUI
         // «Липкое» перетаскивание и клавиатурный режим управляются только клавишами.
         if (_stickyDrag) return;
 
+        // Открытое меню само читает мышь: инвентарь в это время не выделяет и не таскает.
+        if (_contextMenu != null && _contextMenu.IsOpen) return;
+
         Mouse mouse = Mouse.current;
         if (mouse == null) return;
 
         Vector2 mousePos = mouse.position.ReadValue();
+
+        // Наведение на ячейку обновляет описание внизу, даже без клика.
+        if (!_isDragging) UpdateHover(mousePos);
 
         // ПКМ: предмет из сетки — в быстрый слот, предмет из быстрого слота — обратно в сетку.
         if (mouse.rightButton.wasPressedThisFrame && !_isDragging) HandleRightClick(mousePos);
@@ -187,6 +206,13 @@ public partial class InventoryUI
     // Клавиатура: стрелки двигают рамку, Enter/Space берут и кладут, R вращает, Esc закрывает.
     private void HandleKeyboardInput(Keyboard keyboard)
     {
+        // Меню забирает клавиатуру: Esc закрывает его, а не инвентарь.
+        if (_contextMenu != null && _contextMenu.IsOpen)
+        {
+            if (keyboard.escapeKey.wasPressedThisFrame) _contextMenu.Close();
+            return;
+        }
+
         if (keyboard.escapeKey.wasPressedThisFrame)
         {
             if (_stickyDrag)
@@ -244,7 +270,7 @@ public partial class InventoryUI
         InventoryService.Instance.EquipSlotToQuickSlot(_selectedIndex);
     }
 
-    // ПКМ в инвентаре: из быстрого слота — снять в сетку, из сетки — положить в свободный быстрый слот.
+    // ПКМ в инвентаре: из быстрого слота — снять в сетку, по ячейке сетки — открыть меню действий.
     private void HandleRightClick(Vector2 mousePos)
     {
         if (InventoryService.Instance == null) return;
@@ -257,7 +283,50 @@ public partial class InventoryUI
         }
 
         int origin = GetOriginCell(GetCellUnderMouse(mousePos));
-        if (origin >= 0) InventoryService.Instance.EquipSlotToQuickSlot(origin);
+        if (origin < 0) return;
+
+        InventorySlot slot = InventoryService.Instance.Inventory.GetSlot(origin);
+        if (slot == null || slot.IsEmpty || slot.Item == null) return;
+
+        OpenContextMenu(origin, slot.Item);
+    }
+
+    // Открывает меню у ячейки: набор строк и их доступность решает ContextMenuLogic.
+    private void OpenContextMenu(int slotIndex, ItemData item)
+    {
+        if (_canvas == null) return;
+
+        if (_contextMenu == null) _contextMenu = InventoryContextMenu.EnsureCreated(_canvas);
+        if (_contextMenu == null) return;
+
+        RectTransform cell = _cellImages != null && slotIndex < _cellImages.Length
+            ? _cellImages[slotIndex].rectTransform
+            : null;
+
+        _selectedIndex = slotIndex;
+        _contextMenu.Show(cell, item, slotIndex, ApplyContextAction);
+    }
+
+    // Пункт меню: экипировать в быстрый слот, применить или выбросить — затем обновить панель.
+    private void ApplyContextAction(ContextAction action, int slotIndex)
+    {
+        if (InventoryService.Instance != null)
+        {
+            switch (action)
+            {
+                case ContextAction.Equip:
+                    InventoryService.Instance.EquipSlotToQuickSlot(slotIndex);
+                    break;
+                case ContextAction.Use:
+                    InventoryService.Instance.UseSlot(slotIndex);
+                    break;
+                case ContextAction.Drop:
+                    InventoryService.Instance.DropSlot(slotIndex);
+                    break;
+            }
+        }
+
+        Refresh();
     }
 
     // Быстрый слот панели инвентаря под курсором; -1, если клик мимо.

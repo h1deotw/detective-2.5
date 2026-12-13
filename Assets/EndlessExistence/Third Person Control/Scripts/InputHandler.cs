@@ -51,16 +51,23 @@ namespace EndlessExistence.Third_Person_Control.Scripts
 
         public static InputHandler Instance { get; private set; }
 
+        // Владелец экшенов: только выживший экземпляр имеет право включать/выключать общий ассет.
+        private bool _ownsActions;
+
         private void Awake()
         {
             if (Instance == null)
             {
                 Instance = this;
+                _ownsActions = true;
                 DontDestroyOnLoad(gameObject);
             }
             else
             {
+                // Дубль при загрузке сцены: Destroy сразу дёргает OnDisable, поэтому
+                // выходим до инициализации полей и не трогаем общий InputActionAsset.
                 Destroy(gameObject);
+                return;
             }
 
             moveAction = playerControls.FindActionMap(actionMapName).FindAction(move);
@@ -103,6 +110,8 @@ namespace EndlessExistence.Third_Person_Control.Scripts
 
         private void OnEnable()
         {
+            if (!_ownsActions || moveAction == null) return;
+
             moveAction.Enable();
             lookAction.Enable();
             sprintAction.Enable();
@@ -116,6 +125,9 @@ namespace EndlessExistence.Third_Person_Control.Scripts
 
         private void OnDisable()
         {
+            // Дубль и неинициализированный экземпляр не должны гасить общий ассет.
+            if (!_ownsActions || moveAction == null) return;
+
             moveAction.Disable();
             lookAction.Disable();
             sprintAction.Disable();

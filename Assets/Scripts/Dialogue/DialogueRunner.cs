@@ -49,6 +49,10 @@ public class DialogueRunner : MonoBehaviour
             return;
         }
 
+        // Пока занят экран смерти, пауза или другое модальное окно — диалог не начинаем.
+        if (UiInputLock.Blocked)
+            return;
+
         _currentDialogue = dialogue;
         _graph = new DialogueGraph(dialogue);
         DialogueStarted?.Invoke(dialogue);

@@ -63,7 +63,26 @@ public class InventoryService : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         Inventory = new Inventory(_capacity);
-        if (_createDemoItems) DemoItemFactory.CreateAll();
+        if (_createDemoItems)
+        {
+            DemoItemFactory.CreateAll();
+
+            // Тестовый предмет для контекстного меню: таблетки лежат в инвентаре при старте.
+            ItemData testItem = FindDemoItem("pills");
+            if (testItem != null) Inventory.Add(testItem, 1);
+        }
+    }
+
+    // Ищет демо-предмет по id — для точечной выдачи без изменения фабрики.
+    private static ItemData FindDemoItem(string id)
+    {
+        var all = DemoItemFactory.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] != null && all[i].Id == id) return all[i];
+        }
+
+        return null;
     }
 
     private void OnEnable()
@@ -304,6 +323,96 @@ public class InventoryService : MonoBehaviour
         return true;
     }
 
+    // Выбрасывает всё содержимое ячейки сетки в мир: снимает стак и создаёт подбираемый объект.
+    public bool DropSlot(int cellIndex)
+    {
+        if (Inventory == null) return false;
+
+        InventorySlot slot = Inventory.GetSlot(cellIndex);
+        if (slot == null || slot.IsEmpty || slot.Item == null) return false;
+
+        ItemData item = slot.Item;
+        int amount = slot.Count;
+        if (!Inventory.Remove(cellIndex, amount)) return false;
+
+        // Выброшенное оружие не должно остаться в руках копией.
+        if (_handItem == item)
+        {
+            WeaponController weapon = ResolveWeaponController();
+            if (weapon != null) weapon.UnequipWeapon();
+            SetHandItem(null);
+        }
+
+        SpawnWorldItem(item, amount);
+        if (_logActions) Debug.Log($"[Inventory] Выброшено: {item.DisplayName} x{amount}.");
+        return true;
+    }
+
+    // Выбрасывает стак из быстрого слота. Если этот предмет был в руках — руки освобождаются,
+    // иначе выброшенное оружие осталось бы висеть в руках копией.
+    public bool DropQuickSlot(int quickIndex)
+    {
+        if (Inventory == null) return false;
+
+        InventorySlot slot = Inventory.GetQuickSlot(quickIndex);
+        if (slot == null || slot.IsEmpty || slot.Item == null) return false;
+
+        ItemData item = slot.Item;
+        int amount = slot.Count;
+        if (!Inventory.RemoveFromQuickSlot(quickIndex, amount)) return false;
+
+        if (_handItem == item)
+        {
+            WeaponController weapon = ResolveWeaponController();
+            if (weapon != null) weapon.UnequipWeapon();
+            SetHandItem(null);
+        }
+
+        SpawnWorldItem(item, amount);
+        if (_logActions) Debug.Log($"[Inventory] Выброшено из быстрого слота: {item.DisplayName} x{amount}.");
+        return true;
+    }
+
+    // Создаёт подбираемый объект перед игроком: модель предмета, если она назначена, иначе
+    // простой маркер. Коллайдер и Rigidbody нужны, чтобы предмет падал на пол и лежал.
+    private void SpawnWorldItem(ItemData item, int amount)
+    {
+        if (item == null) return;
+
+        PlayerHealth health = ResolvePlayerHealth();
+        Transform player = health != null ? health.transform : transform;
+        Vector3 forward = player.forward;
+
+        GameObject root = new GameObject($"[Pickup] {item.DisplayName}");
+        root.transform.position = player.position + forward * 1.2f + Vector3.up * 1.2f;
+        root.transform.rotation = Quaternion.LookRotation(-forward, Vector3.up);
+
+        if (item.Model != null)
+        {
+            GameObject model = Instantiate(item.Model, root.transform);
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+        }
+        else
+        {
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.name = "Marker";
+            marker.transform.SetParent(root.transform, false);
+            marker.transform.localScale = Vector3.one * 0.18f;
+        }
+
+        BoxCollider box = root.AddComponent<BoxCollider>();
+        box.size = Vector3.one * 0.25f;
+
+        Rigidbody body = root.AddComponent<Rigidbody>();
+        body.mass = 0.25f;
+        body.linearDamping = 1.5f;
+        body.angularDamping = 2f;
+        body.linearVelocity = forward * 1.2f + Vector3.up * 1.5f;
+
+        root.AddComponent<WorldItemPickup>().Configure(item, amount);
+    }
+
     private WeaponController ResolveWeaponController()
     {
         if (_weaponController != null) return _weaponController;
@@ -322,6 +431,23 @@ public class InventoryService : MonoBehaviour
         if (_handItem == item) return;
         _handItem = item;
         HandChanged?.Invoke();
+    }
+
+    // Полный сброс прогресса (например, после смерти): пустая сетка, быстрые слоты и руки.
+    // Очищаем модель на месте, а не пересоздаём сервис: ссылку на Inventory держит InventoryUI.
+    public void ResetProgress()
+    {
+        if (Inventory == null) return;
+
+        Inventory.Clear();
+
+        if (_handItem != null)
+        {
+            _handItem = null;
+            HandChanged?.Invoke();
+        }
+
+        if (_logActions) Debug.Log("[Inventory] Прогресс сброшен.");
     }
 
     // Отладочная выдача предмета: ближайший по типу к выбранному, иначе первый в наборе.

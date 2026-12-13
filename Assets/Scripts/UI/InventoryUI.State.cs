@@ -22,8 +22,10 @@ public partial class InventoryUI
         if (_hudCanvas != null) _hudCanvas.enabled = !open;
         if (open)
         {
-            // При открытии ничего не выделено: описание и кнопка появятся только после клика по предмету.
+            // При открытии ничего не выделено: описание и кнопка появятся только после клика по предмету
+            // или наведения мышью на ячейку.
             _selectedIndex = -1;
+            _hoverIndex = -1;
             _keyboardMode = false;
             HideKeyboardFrame();
             Refresh();
@@ -34,6 +36,8 @@ public partial class InventoryUI
         else
         {
             CancelDrag();
+            // Меню живёт только вместе с открытым инвентарём.
+            if (_contextMenu != null) _contextMenu.Close();
             _keyboardMode = false;
             HideKeyboardFrame();
             SaveCursorPosition();

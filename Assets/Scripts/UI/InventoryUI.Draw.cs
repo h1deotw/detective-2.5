@@ -62,16 +62,24 @@ public partial class InventoryUI
         iconRect.offsetMax = new Vector2(-4f, -4f);
         iconRect.anchoredPosition = Vector2.zero;
 
-        // Иконки временно скрыты флагом: силуэты не вписаны в одну ячейку (см. INVENTORY_KNOWN_ISSUES.md).
-        if (!_showItemIcons)
+        // Иконки/превью: у всех при _showItemIcons, иначе только у первого занятого слота (тест).
+        bool showContent = _showItemIcons || index == FindFirstUsedCell();
+        if (!showContent)
         {
             icon.enabled = false;
             preview.enabled = false;
         }
 
+        // Ячейка под курсором подсвечивается мягко, выделенная кликом — ярче.
+        bool hovered = _hoverIndex >= 0
+            && _hoverIndex < _inventory.Capacity
+            && _inventory.GetSlot(_hoverIndex) == slot;
+
         // Тинт ставим после ApplyContent: у 3D-превью фон перекрашивается.
         // Незанятая ячейка блока прозрачная, чтобы линии сетки были видны сквозь предмет.
-        background.color = selected ? _slotSelectedColor : new Color(0f, 0f, 0f, 0f);
+        if (selected) background.color = _slotSelectedColor;
+        else if (hovered) background.color = _slotHoverColor;
+        else background.color = new Color(0f, 0f, 0f, 0f);
 
         // Метка экипировки: только у предметов, лежащих в быстром слоте.
         Transform equipped = block.Find("Equipped");
@@ -312,29 +320,48 @@ public partial class InventoryUI
         return -1;
     }
 
+    // Описание показывает предмет под курсором, а если курсора над сеткой нет — предмет выделенной ячейки.
     private void RefreshDescription()
     {
         if (_descriptionText == null) return;
 
-        InventorySlot slot = _selectedIndex >= 0 && _inventory != null ? _inventory.GetSlot(_selectedIndex) : null;
-        if (slot == null || slot.IsEmpty)
+        InventorySlot hovered = GetSlotOrNull(_hoverIndex);
+        InventorySlot selected = GetSlotOrNull(_selectedIndex);
+        InventorySlot shown = hovered != null && !hovered.IsEmpty ? hovered : selected;
+
+        if (shown == null || shown.IsEmpty)
         {
+            if (_itemNameText != null) _itemNameText.text = string.Empty;
             _descriptionText.text = "Выберите предмет, чтобы увидеть описание";
             _descriptionText.color = UiTheme.TextDim;
-            if (_useButton != null) _useButton.gameObject.SetActive(false);
-            return;
+        }
+        else
+        {
+            ItemData item = shown.Item;
+            string desc = string.IsNullOrEmpty(item.Description) ? "(без описания)" : item.Description;
+            // Название — над линией, описание — под ней.
+            if (_itemNameText != null)
+            {
+                _itemNameText.text = item.DisplayName;
+                _itemNameText.color = UiTheme.Text;
+            }
+            _descriptionText.text = desc;
+            _descriptionText.color = UiTheme.Text;
         }
 
-        ItemData item = slot.Item;
-        string desc = string.IsNullOrEmpty(item.Description) ? "(без описания)" : item.Description;
-        _descriptionText.text = $"<b>{item.DisplayName}</b>\n{desc}";
-        _descriptionText.color = UiTheme.Text;
-
+        // Кнопка «Использовать» всегда про выделенную ячейку, а не про наведение.
         if (_useButton != null)
         {
-            bool canUse = item != null && item.IsUsable;
+            bool canUse = selected != null && !selected.IsEmpty && selected.Item.IsUsable;
             _useButton.gameObject.SetActive(canUse);
         }
+    }
+
+    // Слот по индексу; null, если индекс вне сетки или инвентаря ещё нет.
+    private InventorySlot GetSlotOrNull(int index)
+    {
+        if (index < 0 || _inventory == null) return null;
+        return _inventory.GetSlot(index);
     }
 
     private static Color GetTypeColor(ItemType type)

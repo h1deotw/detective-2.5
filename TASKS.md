@@ -484,6 +484,7 @@
 | **Привести документы и журнал к 6-дневному плану** | `feature_visual` | **в работе** | `TASKS.md`, `STATE.md`, `Docs/REPORT_6D.md` |
 | **Оптимизация кода (шаги 1–8, только `Update`/поиски/аллокации)** | `feature_health` | готово | `PlayerInteractor.cs`, `StaminaUI.cs`, `PickupHintUI.cs`, `ReloadMinigameUI.cs`, `EnemyAI.cs`, `PlayerController.cs`, `ThirdPersonCamera.cs`, `DamageDealer.cs`, `WeaponController.cs`; бэкап `_backups\...\2026-12-09_2331_opt_step7_8_final` |
 | **Демо-предметы: шприц (+50) и таблетки (+25, стек 3) в `SampleScene` + процедурные иконки** | `feature_health` | готово | `Resources/Items/syringe.asset`, `Resources/Items/pills.asset`, `UI/ItemIconFactory.cs`, `Tests/Editor/ItemIconTests.cs`, `Scenes/SampleScene.unity`; тесты **108/108**; бэкап `_backups\...\2026-12-10_1527_pickups_syringe_pills` |
+| **Модель игрока `PSX_Male_36`: глубина корпуса и головы в профиль** | `feature_visual` | готово | `Assets/Anim/PlayerGeneric/{IdleGeneric,WalkMixamo,RunMixamo}.anim` (`m_LocalScale.z`: Hips **0.92**, Spine **1.03**, Spine1 **1.04**, Spine2 **1.01**, Head **1.05**), префаб `Assets/Prefab/Models/PSX_Male_36.prefab`; кадры `_previews/pose_Idle_d4.png`, `pose_Run_d4r.png`, `pose_Idle_d4f.png`; бэкап `_backups\...\2026-12-13_2229_player-torso-depth` |
 | **Релиз v0.8: коммит, пуш ветки, тег, GitHub Release** | `feature_visual` | готово | коммит `8ca33b90` (**1180** файлов, 275 288 вставок), тег `v0.8` → https://github.com/h1deotw/detective-2.5/releases/tag/v0.8 ; бэкап `_backups\...\2026-12-10_2338_release_v0_8` |
 
 ---
@@ -659,6 +660,17 @@
 - **Не сделано:** скриншот. Панель создаётся в рантайме (`[RuntimeInitializeOnLoadMethod(AfterSceneLoad)]` в `InventoryUI.cs:129`), в edit mode её в сцене нет → нужен Play Mode и ручной снимок.
 - **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-10_2246_inventory_quick_slots_cards` (**16020 = 16020**, OK); старый `2026-12-09_2238_opt_step3_5` удалён ротацией.
 - **Статус:** пауза, работа перенесена на следующий день. Unity закрыта штатно (lockfile удалён).
+## 2026-12-13 — контекстное меню ячейки инвентаря + выброс в мир
+
+- **Задача:** ПКМ по ячейке сетки → меню из доступных строк; выброс спавнит настоящий подбираемый предмет.
+- **Логика:** `Assets/Scripts/Inventory/ContextMenuLogic.cs` — `ContextMenuAction` (Equip/Use/Drop), `ContextMenuItem`, статическая `ContextMenuLogic.Fill(item, list)` с предикатами `CanEquip` (список id `revolver`/`syringe`/`pills`), `CanUse` (`Type == Heal && HealAmount > 0`), `CanDrop` (всегда); `ContextMenuState` (`Reset`/`Move(±1)` с clamp/`SetHover`) — без UI, покрыто EditMode-тестами `Assets/Tests/Editor/ContextMenuLogicTests.cs` (**10** тестов).
+- **Мир:** `Assets/Scripts/Interaction/WorldItemPickup.cs` — реализует `IInteractable`, регистрируется в `InteractableEvent.OnEnable`, `Interact` публикует `PickupEvent`; отдельный объект нужен потому, что `InventoryPickup.OnEnable` требует `EE_Object` из EndlessExistence (NRE).
+- **UI:** `Assets/Scripts/UI/InventoryContextMenu.cs` — единственный компонент на канвасе, `EnsureCreated(canvas)` лениво, строки создаются по требованию и прячутся. Раскладка по референсу: ширина **184**, строка **30**, зазор **4**, кегль **18** (`RobotoCondensed-Bold`), отступы L36/R16/T3/B3, фон `#0B0B0B` α 0.88, подсветка `#262626`, текст `#E6E6E6`/`#7A7A7A`, без рамок и скруглений. Белая полоса **2 px** вынесена за правый край панели и накрывает левую грань выделенной ячейки — читается как продолжение её рамки; высота полосы = высота панели, при флипе вправо зеркалится на левый край. Клик в зазор между строками игнорируется, закрывает только клик мимо панели.
+- **Выброс:** `InventoryService.DropSlot/DropQuickSlot/SpawnWorldItem` снимают стак целиком в мир; предмет в руке при этом снимается (`WeaponController.UnequipWeapon` + `SetHandItem(null)`).
+- **Прочее:** `InventoryUI.Keyboard.cs` — `HandleRightClick`/`OpenContextMenu`/`ApplyContextAction` + ранний `return`, пока меню открыто; описание внизу показывается и по наведению мыши (`_hoverIndex` → `RefreshDescription`), без изменения выделения; `InventoryUI.State.cs` — меню закрывается в `SetOpen`; `InventoryService` выдаёт **1× `pills`** при `_createDemoItems`; `Assets/Resources/Items/pills.asset` — модель `SM_Motel_PillBottle.fbx`.
+- **Проверка:** компиляция чистая (**0** ошибок / **0** предупреждений, в консоли только старые `Destroy may not be called from edit mode` от билдеров). EditMode-прогон **132** теста, `ContextMenuLogicTests` зелёные, единственный фейл — `ItemIconTests.EveryKnownItemHasIcon` (128 vs 256, задача иконок).
+- **Не сделано:** скриншот меню — запрос в `Docs/UNITY_QUEUE.md` (`Assets/Screenshots/ui_context_menu.png`). Бэкап/коммит — по команде пользователя.
+
 ## Параллельные задачи (с 12.12, демо к вторнику)
 
 > Распределение каналов — `Docs/PARALLEL_PLAN.md`. Запросы в редактор — `Docs/UNITY_QUEUE.md`.

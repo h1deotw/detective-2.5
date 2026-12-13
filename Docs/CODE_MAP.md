@@ -5,7 +5,7 @@
 > `powershell -ExecutionPolicy Bypass -File .\Tools\Update-CodeMap.ps1`
 > Роль берётся из первой строки `//` в файле. Нет комментария → `—`.
 
-**Игровых типов:** 106 · **без описания:** 0 · **пути от Assets/**
+**Игровых типов:** 113 · **без описания:** 0 · **пути от Assets/**
 
 ## Editor
 
@@ -76,6 +76,13 @@
 | `EnemySpawner` | `Scripts/Enemies/EnemySpawner.cs` | Спавнер врагов-заражённых. Вешается на объект в сцене; в инспекторе задаются точки |
 | `NoiseEvent` | `Scripts/Enemies/NoiseEvent.cs` | Шина «шума»: любые громкие события в мире (выстрел, шаги, удар) публикуются сюда, |
 
+## Scripts/Game
+
+| Тип | Файл | Роль |
+|---|---|---|
+| `RestartFlow` | `Scripts/Game/RestartFlow.cs` | Экран смерти и перезапуск сцены: при гибели игрока показывает «Вы погибли», по любой |
+| `RestartSequence` | `Scripts/Game/RestartSequence.cs` | Логика рестарта после смерти: экран смерти -> затемнение -> загрузка сцены -> проявление. |
+
 ## Scripts/Interaction
 
 | Тип | Файл | Роль |
@@ -88,11 +95,13 @@
 | `MinigameEvent` | `Scripts/Interaction/MinigameObject.cs` | Шина событий запуска мини-игры. Конкретные мини-игры подписываются сами, |
 | `PickupAnimator` | `Scripts/Interaction/PickupAnimator.cs` | Проигрывает разовую анимацию подбора (Lifting) поверх локомоции игрока. |
 | `PlayerInteractor` | `Scripts/Interaction/PlayerInteractor.cs` | Ищет ближайший интерактивный объект в радиусе игрока, рисует ЕДИНУЮ подсказку [E] |
+| `WorldItemPickup` | `Scripts/Interaction/WorldItemPickup.cs` | Подбираемый предмет, выброшенный из инвентаря: лежит в мире и возвращается в инвентарь по E. |
 
 ## Scripts/Inventory
 
 | Тип | Файл | Роль |
 |---|---|---|
+| `ContextAction (enum)` | `Scripts/Inventory/ContextMenuLogic.cs` | Логика контекстного меню предмета в инвентаре: какие строки показывать и какая выбрана. |
 | `DemoItemFactory` | `Scripts/Inventory/DemoItemFactory.cs` | Источник предметов для инвентаря. В первую очередь подхватывает ассеты ItemData из |
 | `InventoryService` | `Scripts/Inventory/InventoryService.cs` | Единственная точка входа в инвентарь: создаётся сама при загрузке сцены, чтобы не |
 | `InventorySlot` | `Scripts/Inventory/Inventory.cs` | Одно размещение предмета в сетке инвентаря: предмет, количество и левый верхний угол |
@@ -127,6 +136,7 @@
 | Тип | Файл | Роль |
 |---|---|---|
 | `DialogueUI` | `Scripts/UI/DialogueUI.cs` | Окно диалога: реплика NPC и кнопки-ответы внизу по центру экрана. |
+| `InventoryContextMenu` | `Scripts/UI/InventoryContextMenu.cs` | Контекстное меню предмета в инвентаре (ПКМ по ячейке): только доступные строки, |
 | `InventoryUI` | `Scripts/UI/InventoryUI.Build.cs` | InventoryUI, часть построения UI: полноэкранный оверлей, шапка, поляроид, быстрые слоты, сетка. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.cs` | Панель инвентаря. Создаётся целиком в рантайме, поэтому сцену и префабы править не нужно. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.Dim.cs` | InventoryUI, часть затемнение: под открытым инвентарём живёт РАЗМЫТАЯ сцена. |
@@ -207,10 +217,12 @@
 |---|---|---|
 | `AudioTests` | `Tests/Editor/AudioTests.cs` | EditMode-тесты звуковой подсистемы: полнота каталога, наличие клипов в Resources, расчёт громкости. |
 | `CombatTests` | `Tests/Editor/CombatTests.cs` | EditMode-тесты боевой логики (магазин/темп/перезарядка и миниигра кольца). |
+| `ContextMenuLogicTests` | `Tests/Editor/ContextMenuLogicTests.cs` | EditMode-тесты логики контекстного меню: набор строк для предмета и навигация по индексу. |
 | `DialogueTests` | `Tests/Editor/DialogueTests.cs` | EditMode-тесты логики диалога. Запускаются без запуска игры. |
 | `EnemyTests` | `Tests/Editor/EnemyTests.cs` | EditMode-тесты слуха врагов-заражённых и шины шума. asmdef нет намеренно: |
 | `InventoryTests` | `Tests/Editor/InventoryTests.cs` | EditMode-тесты модели инвентаря. Запускаются без запуска игры. |
 | `ItemIconTests` | `Tests/Editor/ItemIconTests.cs` | EditMode-тесты процедурных иконок: проверяют, что для каждого id предмета |
+| `RestartSequenceTests` | `Tests/Editor/RestartSequenceTests.cs` | EditMode-тесты логики рестарта: переходы фаз, тайминги затемнения и приём клавиши. |
 | `StaminaTests` | `Tests/Editor/StaminaTests.cs` | EditMode-тесты логики выносливости (расход на бег, пауза регенерации, истощение). |
 
 ## Сторонние ассеты (в карту не включены)

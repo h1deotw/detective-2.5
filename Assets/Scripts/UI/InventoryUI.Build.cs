@@ -13,12 +13,14 @@ public partial class InventoryUI
     // при другом разрешении), а размеры — в design px, чтобы пропорции совпадали с референсом.
     // Поляроид: доли и размер сняты с референса (бумага 220×274 px рефа = 364×454 design).
     private const float PolaroidX = 0.0527f;
-    private const float PolaroidY = 0.0965f;
+    // Поляроид поднят над подписью «ЭКИПИРОВАНО» (QuickColumnY 0.1124), как на референсе.
+    private const float PolaroidY = 0.0770f;
     private const float PolaroidWidth = 364f;
     private const float PolaroidHeight = 454f;
     // Тикет здоровья пришпилен к нижнему полю поляроида: верх записки заходит на рамку на ~16 px.
     private const float HealthX = 0.0717f;
-    private const float HealthY = 0.5261f;
+    // Записка сдвигается вместе с поляроидом, иначе они разъезжаются по вертикали.
+    private const float HealthY = 0.5067f;
     private const float HealthWidth = 313f;
     // Записка рисуется растром 638×141, поэтому высота считается от ширины по пропорции
     // картинки. Константа нужна только как фолбэк, если спрайт не найдётся.
@@ -47,16 +49,17 @@ public partial class InventoryUI
     private const float PhotoRight = 0.9360f;
     private const float PhotoTop = 0.0943f;
     private const float PhotoBottom = 0.8047f;
-    // Три строки «Экипировано» как на референсе: подпись с иконкой типа над рамкой,
-    // внутри рамки 250x62 — крупный предмет, счётчик в правом нижнем углу.
-    private const float QuickColumnX = 0.2510f;
+    // Три строки «Экипировано»: подпись (номер + имя) над рамкой, внутри рамки — предмет.
+    // Высота рамки равна ячейке сетки, чтобы предмет в быстром слоте и в инвентаре
+    // был одного размера; иконка внутри — с тем же отступом 4 px, что и в ячейке.
+    private const float QuickColumnX = 0.2573f;
     private const float QuickColumnY = 0.1124f;
     private const float QuickSlotWidth = 282f;
-    private const float QuickFrameHeight = 52f;
-    private const float QuickCaptionHeight = 16f;
+    private const float QuickFrameHeight = GridCellSize;            // 69 — как ячейка сетки
+    private const float QuickCaptionHeight = 24f;                   // хватает на кегль 18–22, как в референсе
     private const float QuickCaptionGap = 2f;
-    private const float QuickRowStep = 96f;
-    private const float QuickLabelHeight = 30f;
+    private const float QuickRowStep = 117f;                        // подпись 24 + зазор 2 + слот 69 + отступ 22
+    private const float QuickLabelHeight = 34f;                     // верх колонки под заголовок «ЭКИПИРОВАНО»
     private const float StageAspect = 1.9268f;
     // Сетка: панель 416x347 с обводкой 1 px, внутри 6x5 ячеек по 69 px без зазоров.
     // Данных только на 16 ячеек (Inventory.DefaultCapacity): остальные — пустые плашки.
@@ -76,12 +79,13 @@ public partial class InventoryUI
     private const float HeaderY = 0.0582f;
     private const float UseButtonY = 0.524f;
     // «B НАЗАД» цепляется правым краем: при фиксированной ширине 300 левый край
-    // уходил за экран и кружок «B» обрезался.
-    private const float BackRightX = 0.9875f;
+    // уходил за экран и кружок «B» обрезался. Отступ от угла экрана — как на референсе.
+    private const float BackRightX = 0.9733f;
     private const float BackY = 0.9551f;
 
     // Кружок-обводка для подсказки геймпада, создаётся один раз на всё UI.
     private static Sprite _ringSprite;
+    private static Sprite _discSprite;
     private static Sprite _polaroidShadowSprite;
     // Растровые PNG панели грузятся из Resources один раз и живут до перезагрузки домена.
     private static Sprite _polaroidSprite;
@@ -329,7 +333,7 @@ public partial class InventoryUI
 
         TMP_Text caption = CreateText("Caption", root);
         caption.text = "ЭКИПИРОВАНО";
-        caption.fontSize = 16f;
+        caption.fontSize = 22f;
         caption.characterSpacing = 3f;
         caption.color = UiTheme.TextDim;
         caption.alignment = TextAlignmentOptions.TopLeft;
@@ -337,7 +341,7 @@ public partial class InventoryUI
         captionRect.anchorMin = new Vector2(0f, 1f);
         captionRect.anchorMax = new Vector2(0f, 1f);
         captionRect.pivot = new Vector2(0f, 1f);
-        captionRect.sizeDelta = new Vector2(QuickSlotWidth, 24f);
+        captionRect.sizeDelta = new Vector2(QuickSlotWidth, 26f);
         captionRect.anchoredPosition = Vector2.zero;
 
         _quickCellImages = new Image[count];
@@ -354,26 +358,26 @@ public partial class InventoryUI
 
             TMP_Text number = CreateText("Number", root);
             number.text = (i + 1).ToString();
-            number.fontSize = 12f;
+            number.fontSize = 15f;
             number.color = new Color(0.541f, 0.541f, 0.541f, 1f);
             number.alignment = TextAlignmentOptions.Left;
             RectTransform numberRect = number.rectTransform;
             numberRect.anchorMin = new Vector2(0f, 1f);
             numberRect.anchorMax = new Vector2(0f, 1f);
             numberRect.pivot = new Vector2(0f, 1f);
-            numberRect.sizeDelta = new Vector2(14f, QuickCaptionHeight);
+            numberRect.sizeDelta = new Vector2(20f, QuickCaptionHeight);
             numberRect.anchoredPosition = new Vector2(0f, -rowTop);
 
             TMP_Text nameText = CreateText("Name", root);
-            nameText.fontSize = 13f;
+            nameText.fontSize = 18f;
             nameText.fontStyle = FontStyles.Bold;
             nameText.alignment = TextAlignmentOptions.Left;
             RectTransform nameRect = nameText.rectTransform;
             nameRect.anchorMin = new Vector2(0f, 1f);
             nameRect.anchorMax = new Vector2(0f, 1f);
             nameRect.pivot = new Vector2(0f, 1f);
-            nameRect.sizeDelta = new Vector2(QuickSlotWidth - 16f, QuickCaptionHeight);
-            nameRect.anchoredPosition = new Vector2(16f, -rowTop);
+            nameRect.sizeDelta = new Vector2(QuickSlotWidth - 20f, QuickCaptionHeight);
+            nameRect.anchoredPosition = new Vector2(20f, -rowTop);
             _quickNames[i] = nameText;
 
             var cellObject = new GameObject("Quick" + i, typeof(RectTransform), typeof(Image));
@@ -398,13 +402,14 @@ public partial class InventoryUI
             _quickCellImages[i] = inner.GetComponent<Image>();
 
             // Крупный предмет по центру рамки, пропорции сохраняются.
+            // Отступ 4 px — как у иконки в ячейке сетки: предметы совпадают по размеру.
             var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
             icon.transform.SetParent(inner, false);
             RectTransform iconRect = icon.GetComponent<RectTransform>();
             iconRect.anchorMin = Vector2.zero;
             iconRect.anchorMax = Vector2.one;
-            iconRect.offsetMin = new Vector2(5f, 5f);
-            iconRect.offsetMax = new Vector2(-5f, -5f);
+            iconRect.offsetMin = new Vector2(4f, 4f);
+            iconRect.offsetMax = new Vector2(-4f, -4f);
             Image iconImage = icon.GetComponent<Image>();
             iconImage.preserveAspect = true;
             iconImage.raycastTarget = false;
@@ -416,9 +421,9 @@ public partial class InventoryUI
             preview.GetComponent<RawImage>().raycastTarget = false;
             _quickPreviews[i] = preview.GetComponent<RawImage>();
 
-            // Счётчик количества — мелкий, в правом нижнем углу рамки.
+            // Счётчик количества — в правом нижнем углу рамки, кегль как у названия.
             TMP_Text countText = CreateText("Count", inner);
-            countText.fontSize = 13f;
+            countText.fontSize = 18f;
             countText.fontStyle = FontStyles.Bold;
             countText.color = new Color(0.816f, 0.816f, 0.816f, 1f);
             countText.alignment = TextAlignmentOptions.Right;
@@ -426,8 +431,8 @@ public partial class InventoryUI
             countRect.anchorMin = new Vector2(1f, 0f);
             countRect.anchorMax = new Vector2(1f, 0f);
             countRect.pivot = new Vector2(1f, 0f);
-            countRect.sizeDelta = new Vector2(40f, 16f);
-            countRect.anchoredPosition = new Vector2(-6f, 4f);
+            countRect.sizeDelta = new Vector2(44f, 26f);
+            countRect.anchoredPosition = new Vector2(-6f, 2f);
             _quickCounts[i] = countText;
         }
     }
@@ -580,13 +585,28 @@ public partial class InventoryUI
         RectTransform root = rootObject.GetComponent<RectTransform>();
         PlaceTopLeft(root, GridLeft, 0.6400f, new Vector2(width, 150f));
 
-        // Тонкая линия-разделитель между сеткой и описанием.
+        // Название предмета: отдельная строка над линией-разделителем.
+        _itemNameText = CreateText("Name", root);
+        _itemNameText.fontSize = 24f;
+        _itemNameText.alignment = TextAlignmentOptions.TopLeft;
+        _itemNameText.textWrappingMode = TextWrappingModes.NoWrap;
+        _itemNameText.text = string.Empty;
+        _itemNameText.color = UiTheme.Text;
+
+        RectTransform nameRect = _itemNameText.rectTransform;
+        nameRect.anchorMin = new Vector2(0f, 1f);
+        nameRect.anchorMax = new Vector2(1f, 1f);
+        nameRect.pivot = new Vector2(0.5f, 1f);
+        nameRect.sizeDelta = new Vector2(0f, 34f);
+        nameRect.anchoredPosition = Vector2.zero;
+
+        // Линия разделяет название и описание (не сетку и описание).
         RectTransform divider = CreateBlock("Divider", root, UiTheme.Line);
         divider.anchorMin = new Vector2(0f, 1f);
         divider.anchorMax = new Vector2(1f, 1f);
         divider.pivot = new Vector2(0.5f, 1f);
-        divider.offsetMin = new Vector2(0f, -1f);
-        divider.offsetMax = Vector2.zero;
+        divider.offsetMin = new Vector2(0f, -35f);
+        divider.offsetMax = new Vector2(0f, -34f);
 
         _descriptionText = CreateText("Text", root);
         _descriptionText.fontSize = 23f;
@@ -599,7 +619,7 @@ public partial class InventoryUI
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(1f, 1f);
         rect.offsetMin = new Vector2(0f, 0f);
-        rect.offsetMax = new Vector2(0f, -14f);
+        rect.offsetMax = new Vector2(0f, -40f);
     }
 
     private void BuildUseButton(RectTransform parent)
@@ -638,7 +658,7 @@ public partial class InventoryUI
         buttonObj.SetActive(false);
     }
 
-    // «B НАЗАД» в правом нижнем углу: без подложки, только текст, закрывает инвентарь.
+    // «ESC НАЗАД» в правом нижнем углу: без подложки, текст + иконка клавиши, закрывает инвентарь.
     private void BuildEscButton(RectTransform parent)
     {
         var buttonObj = new GameObject("EscButton", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -666,9 +686,9 @@ public partial class InventoryUI
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
         textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = new Vector2(-70f, 0f);
+        textRect.offsetMax = new Vector2(-54f, 0f);
 
-        // Кружок с буквой B — подсказка геймпада, как на референсе.
+        // Иконка клавиши ESC: круг рисуется кодом (без растягивания растра), буквы — текстом TMP.
         var badge = new GameObject("Badge", typeof(RectTransform), typeof(Image));
         badge.transform.SetParent(buttonObj.transform, false);
 
@@ -676,21 +696,67 @@ public partial class InventoryUI
         badgeRect.anchorMin = new Vector2(1f, 0.5f);
         badgeRect.anchorMax = new Vector2(1f, 0.5f);
         badgeRect.pivot = new Vector2(1f, 0.5f);
-        badgeRect.sizeDelta = new Vector2(48f, 48f);
+        badgeRect.sizeDelta = new Vector2(40f, 40f);
         badgeRect.anchoredPosition = Vector2.zero;
 
         Image badgeImage = badge.GetComponent<Image>();
-        badgeImage.sprite = GetRingSprite();
+        badgeImage.sprite = GetDiscSprite();
         badgeImage.color = UiTheme.TextDim;
         badgeImage.raycastTarget = false;
 
-        TMP_Text key = CreateText("Key", badge.transform);
-        key.text = "B";
-        key.fontSize = 23f;
-        key.fontStyle = FontStyles.Bold;
-        key.color = UiTheme.TextDim;
-        key.alignment = TextAlignmentOptions.Center;
-        Stretch(key.rectTransform, 0f);
+        TMP_Text keyLabel = CreateText("Key", badge.transform);
+        keyLabel.text = "ESC";
+        keyLabel.fontSize = 13f;
+        keyLabel.fontStyle = FontStyles.Bold;
+        keyLabel.characterSpacing = -1f;
+        keyLabel.color = new Color(0.06f, 0.06f, 0.06f, 1f);
+        keyLabel.alignment = TextAlignmentOptions.Center;
+        keyLabel.enableAutoSizing = false;
+        keyLabel.raycastTarget = false;
+
+        RectTransform keyRect = keyLabel.rectTransform;
+        keyRect.anchorMin = Vector2.zero;
+        keyRect.anchorMax = Vector2.one;
+        keyRect.offsetMin = Vector2.zero;
+        keyRect.offsetMax = Vector2.zero;
+    }
+
+    // Круглая подложка под подсказку клавиши: белый диск с антиалиасингом по кромке.
+    private static Sprite GetDiscSprite()
+    {
+        if (_discSprite != null) return _discSprite;
+
+        const int size = 128;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            name = "UI_Disc"
+        };
+
+        float center = (size - 1) * 0.5f;
+        float radius = size * 0.5f - 1f;
+
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - center;
+                float dy = y - center;
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                // Внутри альфа 1, на кромке гаснет за ~1.5 px — при уменьшении нет ступенек.
+                float alpha = Mathf.Clamp01((radius - distance) / 1.5f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+
+        _discSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        _discSprite.name = "UI_Disc";
+        return _discSprite;
     }
 
     // Кружок-обводка (толщина ~3 px) для подсказки геймпада: генерируется один раз.
