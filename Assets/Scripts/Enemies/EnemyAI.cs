@@ -39,6 +39,10 @@ public class EnemyAI : MonoBehaviour
     [Tooltip("Если задано, при смерти враг умрёт без спавна объектов (см. Health).")]
     [SerializeField] private bool _logState = false;
 
+    // Звук врага: рычание при переходе в погоню/атаку. Звук смерти пока не подключён.
+    [Header("Звук")]
+    [SerializeField, Range(0f, 1f)] private float _voiceVolume = 0.7f;
+
     public enum State { Patrol, Investigate, Chase, Attack }
 
     private Health _health;
@@ -246,6 +250,11 @@ public class EnemyAI : MonoBehaviour
         if (_state == next) return;
         _state = next;
         _stateTimer = 0f;
+
+        // Рычание — только в момент, когда враг реально нашёл игрока (погоня или удар).
+        if ((next == State.Chase || next == State.Attack) && AudioManager.Instance != null)
+            AudioManager.Instance.Play(SoundId.MonsterVoice, _voiceVolume, 0.1f);
+
         if (_logState) Debug.Log($"[Enemy] {name}: {next}");
     }
 

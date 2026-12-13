@@ -841,27 +841,6 @@ public class OutlineManager : MonoBehaviour
         get { return _skippedCount; }
     }
 
-    // Экранный оверлей только для редактора/отладки, в сборку не попадает.
-    private void OnGUI()
-    {
-#if UNITY_EDITOR
-        if (!Application.isPlaying)
-        {
-            return;
-        }
-
-        string text = "OutlineManager\n" +
-                      "  targets: " + TargetCount + "\n" +
-                      "  renderers: " + RendererCount + "\n" +
-                      "  skipped: " + _skippedCount + "\n" +
-                      "  batches (прокси): " + _batchCount + "\n" +
-                      "  drawCalls (оценка): " + _drawCalls;
-
-        GUI.Label(new Rect(10f, 10f, 420f, 120f), text);
-#endif
-    }
-
-
     // Снимок трёх стилей обводки (Normal/Blocked/Highlighted) для пресетов стиля.
     public OutlineStyle[] GetStyles()
     {

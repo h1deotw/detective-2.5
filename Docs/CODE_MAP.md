@@ -5,7 +5,7 @@
 > `powershell -ExecutionPolicy Bypass -File .\Tools\Update-CodeMap.ps1`
 > Роль берётся из первой строки `//` в файле. Нет комментария → `—`.
 
-**Игровых типов:** 94 · **без описания:** 0 · **пути от Assets/**
+**Игровых типов:** 106 · **без описания:** 0 · **пути от Assets/**
 
 ## Editor
 
@@ -32,6 +32,17 @@
 | `PlayerModelSwitcher` | `Scripts/PlayerModelSwitcher.cs` | Скрипт переключения модели игрока. |
 | `PlayerScaler` | `Scripts/PlayerScaler.cs` | Позволяет менять размер игрока в инспекторе, масштабируя весь объект от ног. |
 | `ThirdPersonCamera` | `Scripts/ThirdPersonCamera.cs` | Скрипт следящей камеры от третьего лица: камера всегда держит одну и ту же |
+
+## Scripts/Audio
+
+| Тип | Файл | Роль |
+|---|---|---|
+| `AudioBootstrap` | `Scripts/Audio/AudioBootstrap.cs` | Автозапуск звуковой системы: создаёт AudioManager при старте игры, поэтому |
+| `AudioCatalog` | `Scripts/Audio/AudioCatalog.cs` | Таблица «SoundId -> путь внутри Resources» для всех звуков проекта. |
+| `AudioManager` | `Scripts/Audio/AudioManager.cs` | Центральный звук игры: музыка с кроссфейдом, пул SFX-источников и три шины громкости (мастер/музыка/SFX). |
+| `AudioMix` | `Scripts/Audio/AudioMix.cs` | Расчёт итоговой громкости звука: клип -> шина (музыка/SFX) -> мастер. |
+| `SoundId (enum)` | `Scripts/Audio/SoundId.cs` | Идентификаторы всех звуков игры; путь к файлу для каждого значения лежит в AudioCatalog. |
+| `StreetAmbience` | `Scripts/Audio/StreetAmbience.cs` | Тихий эмбиент улицы на фоне игры: петля amb_street под дождём и музыку. |
 
 ## Scripts/Combat
 
@@ -116,20 +127,25 @@
 | Тип | Файл | Роль |
 |---|---|---|
 | `DialogueUI` | `Scripts/UI/DialogueUI.cs` | Окно диалога: реплика NPC и кнопки-ответы внизу по центру экрана. |
-| `InventoryUI` | `Scripts/UI/InventoryUI.Build.cs` | InventoryUI, часть построения UI: канвас, панель, заголовок, слоты «Экипировано», сетка, кнопки. |
+| `InventoryUI` | `Scripts/UI/InventoryUI.Build.cs` | InventoryUI, часть построения UI: полноэкранный оверлей, шапка, поляроид, быстрые слоты, сетка. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.cs` | Панель инвентаря. Создаётся целиком в рантайме, поэтому сцену и префабы править не нужно. |
+| `InventoryUI` | `Scripts/UI/InventoryUI.Dim.cs` | InventoryUI, часть затемнение: под открытым инвентарём живёт РАЗМЫТАЯ сцена. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.Drag.cs` | InventoryUI, часть drag&drop: захват предмета, призрак под курсором, подсветка сетки, отмена. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.Draw.cs` | InventoryUI, часть отрисовка: слоты, иконки, превью 3D, тексты, цвета типов. |
-| `InventoryUI` | `Scripts/UI/InventoryUI.Hud.cs` | InventoryUI, часть HUD: слева внизу слот «в руках» и две стрелки смены оружия, |
+| `InventoryUI` | `Scripts/UI/InventoryUI.Hud.cs` | InventoryUI, часть HUD: слева внизу слот «в руках» со стрелками смены оружия, |
 | `InventoryUI` | `Scripts/UI/InventoryUI.Keyboard.cs` | InventoryUI, часть клавиатура/мышь: Update, Tab, 1-9, Q, рамка выбора, поворот и бросок. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.State.cs` | InventoryUI, часть состояние: открытие/закрытие, курсор, подписки на Inventory, Refresh. |
-| `ItemIconFactory` | `Scripts/UI/ItemIconFactory.cs` | Схематичные иконки предметов рисуются процедурно: силуэт из простых фигур (SDF), |
+| `ItemIconFactory` | `Scripts/UI/ItemIconFactory.cs` | Иконки предметов рисуются процедурно: SDF-силуэт в низком разрешении (64 px), три тона |
+| `PauseMenu` | `Scripts/UI/PauseMenu.Build.cs` | Сборка меню-паузы кодом в рантайме: канвас, затемнение, панель, кнопки. |
+| `PauseMenu` | `Scripts/UI/PauseMenu.cs` | Меню-пауза (Д5.1): оверлей поверх кадра с пунктами «Продолжить / Настройки / Выход». |
+| `PauseMenu` | `Scripts/UI/PauseMenu.Settings.cs` | Блок настроек паузы: три ползунка громкости — общая, музыка, SFX. |
 | `PickupHintUI` | `Scripts/UI/PickupHintUI.cs` | Всплывающие подсказки о поднятых предметах в правом верхнем углу. |
 | `PlayerHealthUI` | `Scripts/UI/PlayerHealthUI.cs` | Индикатор здоровья на экране: полоса и текст, слушает события PlayerHealth. |
 | `QuestLogHint` | `Scripts/UI/QuestLogHint.cs` | Просмотр текущей задачи по C. Тексты задач — короткий список в коде (правка только |
 | `ReloadMinigameUI` | `Scripts/UI/ReloadMinigameUI.cs` | Миниигра перезарядки: кольцо с зелёной зоной и бегунком. Строится в рантайме |
 | `StaminaUI` | `Scripts/UI/StaminaUI.cs` | Полоска выносливости внизу по центру: при полной выносливости приглушена, |
-| `UiTheme` | `Scripts/UI/UiTheme.cs` | Единые настройки масштаба и акцентов для всего UI (нуар-ротоскоп). |
+| `UiInputLock` | `Scripts/UI/UiInputLock.cs` | Глобальный замок ввода при модальных экранах (пауза). Пока замок занят, |
+| `UiTheme` | `Scripts/UI/UiTheme.cs` | Единые настройки масштаба, шрифта и палитры для всего UI (нуар-ротоскоп). |
 
 ## Scripts/Visual
 
@@ -189,6 +205,7 @@
 
 | Тип | Файл | Роль |
 |---|---|---|
+| `AudioTests` | `Tests/Editor/AudioTests.cs` | EditMode-тесты звуковой подсистемы: полнота каталога, наличие клипов в Resources, расчёт громкости. |
 | `CombatTests` | `Tests/Editor/CombatTests.cs` | EditMode-тесты боевой логики (магазин/темп/перезарядка и миниигра кольца). |
 | `DialogueTests` | `Tests/Editor/DialogueTests.cs` | EditMode-тесты логики диалога. Запускаются без запуска игры. |
 | `EnemyTests` | `Tests/Editor/EnemyTests.cs` | EditMode-тесты слуха врагов-заражённых и шины шума. asmdef нет намеренно: |

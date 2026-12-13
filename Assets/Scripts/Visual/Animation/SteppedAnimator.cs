@@ -37,9 +37,18 @@ namespace Noir.Visual
         {
             if (_animator == null) return;
 
-            int fps = _useProvider && SteppedTimeProvider.Instance != null
-                ? SteppedTimeProvider.Instance.StepFps
-                : _stepFps;
+            SteppedTimeProvider provider = _useProvider ? SteppedTimeProvider.Instance : null;
+
+            // Степпинг выключен провайдером — играем анимацию обычным кадровым временем,
+            // код квантования ниже остаётся рабочим на случай, если степпинг включат обратно.
+            if (provider != null && !provider.SteppingEnabled)
+            {
+                _lastStepped = Time.time;
+                _animator.Update(Time.deltaTime);
+                return;
+            }
+
+            int fps = provider != null ? provider.StepFps : _stepFps;
 
             float t = Time.time;
             float steppedNow = Mathf.Floor(t * fps + 0.0001f) / fps;

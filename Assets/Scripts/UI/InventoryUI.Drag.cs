@@ -102,7 +102,9 @@ public partial class InventoryUI
         // Валидность считает модель: свободная область или обмен с одним предметом.
         bool valid = _inventory.CanMoveTo(_dragSourceIndex, tx, ty, _dragRotated);
         Vector2Int size = DragSize();
-        ShowHighlight(tx, ty, size.x, size.y, valid);
+        // Подсветка рисуется в экранных координатах 6x5.
+        Vector2Int display = ModelToDisplay(cell);
+        ShowHighlight(display.x, display.y, size.x, size.y, valid);
     }
 
     private void TryEndDrag(Vector2 mousePos)
@@ -144,6 +146,10 @@ public partial class InventoryUI
     private void ShowHighlight(int tx, int ty, int w, int h, bool valid)
     {
         EnsureHighlight();
+        // Блок у края панели не должен рисовать подсветку за пределами сетки.
+        w = Mathf.Min(w, DisplayColumns - tx);
+        h = Mathf.Min(h, DisplayRows - ty);
+        if (w <= 0 || h <= 0) { HideHighlight(); return; }
         int count = 0;
         Color c = valid ? new Color(0.3f, 0.8f, 0.4f, 0.4f) : new Color(0.9f, 0.2f, 0.2f, 0.4f);
         for (int yy = 0; yy < h; yy++)

@@ -46,6 +46,9 @@ public class CrouchController : MonoBehaviour
 
     private void Update()
     {
+        // На паузе не меняем состояние приседа: ввод не читаем.
+        if (UiInputLock.Blocked) return;
+
         bool wantCrouch = Keyboard.current != null && Keyboard.current.leftCtrlKey.isPressed;
 
         // Встать можно только если над головой свободно.

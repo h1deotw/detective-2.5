@@ -22,6 +22,9 @@ public class WeaponController : MonoBehaviour
     [Tooltip("Радиус слышимости выстрела (м). Враги-заражённые ориентируются на этот шум.")]
     [SerializeField, Min(0f)] private float _shotNoiseRadius = 25f;
 
+    [Tooltip("Громкость звука попадания по врагу.")]
+    [SerializeField, Range(0f, 1f)] private float _bloodHitVolume = 0.6f;
+
     // Оружие по слотам: 0 — револьвер, 1 — дробовик.
     private WeaponData[] _weapons;
     private WeaponLogic[] _logics;
@@ -88,6 +91,9 @@ public class WeaponController : MonoBehaviour
 
     private void Update()
     {
+        // Открытая пауза забирает ввод целиком.
+        if (UiInputLock.Blocked) return;
+
         // Инвентарь открыт — игрок в нём, стрельбу не трогаем.
         if (InventoryUI.Instance != null && InventoryUI.Instance.IsOpen) return;
         if (ReloadMinigameUI.Instance != null && ReloadMinigameUI.Instance.IsActive) return;
@@ -245,6 +251,8 @@ public class WeaponController : MonoBehaviour
         if (health != null)
         {
             health.Damage(weapon.Damage);
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.Play(SoundId.BloodHit, _bloodHitVolume, 0.1f);
             if (_logShots) Debug.Log($"[Weapon] {weapon.DisplayName}: попадание в {hit.collider.name} " +
                                     "(-" + weapon.Damage + ").");
         }

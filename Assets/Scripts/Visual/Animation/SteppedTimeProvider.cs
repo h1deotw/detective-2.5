@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Noir.Visual
 {
@@ -15,27 +14,31 @@ namespace Noir.Visual
         private static readonly int OverrideFpsId = Shader.PropertyToID("_NoirStepFpsOverride");
 
         [Header("Stepping")]
+        // Главный выключатель ступенчатого времени. Выключен — анимации идут обычным fps,
+        // но весь код степпинга остаётся на месте: включить обратно можно флагом в инспекторе.
+        [SerializeField] private bool _steppingEnabled = false;
+
         [Range(4, 24)]
         [SerializeField] private int _stepFps = 12;
 
-        [Header("Debug hotkeys")]
-        [Tooltip("7 = 24 fps, 8 = 15 fps, 9 = 8 fps, 0 = 12 fps, 5 = вернуть каждому эффекту свой fps")]
-        [SerializeField] private bool _useHotkeys = true;
-
-        [Header("Debug overlay")]
-        [Tooltip("Показывать текущий шаг в левом верхнем углу Game view.")]
-        [SerializeField] private bool _showOverlay = true;
-
         // 0 = override выключен, каждый эффект считает по своему fps.
         private int _overrideFps;
-        private GUIStyle _labelStyle;
+
+        // При выключенном степпинге в шейдеры уходит fps выше кадрового: квантование мельче
+        // кадра, эффект визуально непрерывный, шейдеры менять не нужно.
+        private const float ContinuousFps = 1000f;
 
         public int StepFps => _stepFps;
         public int OverrideFps => _overrideFps;
         public bool HasOverride => _overrideFps > 0;
+        public bool SteppingEnabled => _steppingEnabled;
 
-        public float StepTime => _stepFps <= 0 ? Time.time : Mathf.Floor(Time.time * _stepFps + 0.0001f) / _stepFps;
-        public int StepIndex => _stepFps <= 0 ? 0 : Mathf.FloorToInt(Time.time * _stepFps + 0.0001f);
+        public float StepTime => !_steppingEnabled || _stepFps <= 0
+            ? Time.time
+            : Mathf.Floor(Time.time * _stepFps + 0.0001f) / _stepFps;
+        public int StepIndex => !_steppingEnabled || _stepFps <= 0
+            ? Mathf.FloorToInt(Time.time * 1000f)
+            : Mathf.FloorToInt(Time.time * _stepFps + 0.0001f);
         public float DeltaStepped { get; private set; }
 
         private float _lastStepTime;
@@ -64,20 +67,6 @@ namespace Noir.Visual
 
         private void Update()
         {
-            if (_useHotkeys)
-            {
-                // Input System: UnityEngine.Input в проекте отключён, читаем только Keyboard.current.
-                Keyboard kb = Keyboard.current;
-                if (kb != null)
-                {
-                    if (kb.digit7Key.wasPressedThisFrame) SetGlobalFps(24);
-                    else if (kb.digit8Key.wasPressedThisFrame) SetGlobalFps(15);
-                    else if (kb.digit9Key.wasPressedThisFrame) SetGlobalFps(8);
-                    else if (kb.digit0Key.wasPressedThisFrame) SetGlobalFps(12);
-                    else if (kb.digit5Key.wasPressedThisFrame) ClearOverride();
-                }
-            }
-
             float st = StepTime;
             if (Mathf.Abs(st - _lastStepTime) > 0.00001f)
             {
@@ -129,35 +118,24 @@ namespace Noir.Visual
             return DeltaStepped > 0f ? DeltaStepped : 0f;
         }
 
-        private void PushGlobals()
+        // Переключатель степпинга на лету (инспектор/консоль). Код эффектов не удаляется.
+        public void SetSteppingEnabled(bool enabled)
         {
-            Shader.SetGlobalFloat(OverrideFpsId, _overrideFps);
-        }
-
-        private void OnGUI()
-        {
-            if (!_showOverlay)
+            if (_steppingEnabled == enabled)
             {
                 return;
             }
 
-            if (_labelStyle == null)
-            {
-                _labelStyle = new GUIStyle(GUI.skin.label);
-                _labelStyle.fontSize = 16;
-                _labelStyle.normal.textColor = Color.white;
-            }
+            _steppingEnabled = enabled;
+            _lastStepTime = StepTime;
+            PushGlobals();
+        }
 
-            string text = HasOverride
-                ? "STEP: " + _overrideFps + " fps (общий)   [7/8/9/0 = 24/15/8/12, 5 = сброс]"
-                : "STEP: по-эффектно (ветер 13 / зерно 12 / контур 15 / дыхание 6)   [7/8/9/0 = 24/15/8/12]";
-
-            var rect = new Rect(12f, 12f, 900f, 24f);
-            // Тёмная подложка, чтобы читалось на любом фоне.
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.DrawTexture(new Rect(rect.x - 6f, rect.y - 4f, rect.width, rect.height), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(rect, text, _labelStyle);
+        private void PushGlobals()
+        {
+            // Выключенный степпинг = максимально частый шаг, чтобы шейдеры шли плавно.
+            float fps = _steppingEnabled ? _overrideFps : ContinuousFps;
+            Shader.SetGlobalFloat(OverrideFpsId, fps);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

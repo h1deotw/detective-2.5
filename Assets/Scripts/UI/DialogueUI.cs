@@ -92,6 +92,8 @@ public class DialogueUI : MonoBehaviour
     private void Update()
     {
         if (!_visible) return;
+        // Пауза открыта — реплики и варианты ответа не листаем.
+        if (UiInputLock.Blocked) return;
         // Кадр открытия пропускаем: тот же E, что открыл диалог, не должен его закрыть.
         if (Time.frameCount == _openedFrame) return;
 

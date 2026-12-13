@@ -43,9 +43,10 @@ public class QuestLogHint : MonoBehaviour
 
     private void Update()
     {
-        // В открытом инвентаре и во время миниигры перезарядки клавиши не перехватываем.
+        // В открытом инвентаре, во время миниигры перезарядки и на паузе клавиши не перехватываем.
         if (InventoryUI.Instance != null && InventoryUI.Instance.IsOpen) return;
         if (ReloadMinigameUI.Instance != null && ReloadMinigameUI.Instance.IsActive) return;
+        if (UiInputLock.Blocked) return;
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;

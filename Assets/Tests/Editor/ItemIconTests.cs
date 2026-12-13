@@ -9,7 +9,7 @@ public class ItemIconTests
     {
         "revolver", "shotgun", "kitchen_knife", "meyers_knife", "medkit",
         "ammo_9mm", "ammo_12ga", "newspaper", "bible", "vhs_tape",
-        "syringe", "pills"
+        "syringe", "pills", "revolver_hud", "cartridge"
     };
 
     [TearDown]

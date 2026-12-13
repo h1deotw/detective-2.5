@@ -1,3 +1,4 @@
+﻿#if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
 
@@ -89,10 +90,10 @@ namespace MonoLimbo
             EditorGUILayout.LabelField(
                 "Achieve beautiful, lightning-fast volumetric lighting in your project. Built entirely with standard Shader Graph for maximum speed and optimization.\n\n" +
                 "<b>Includes:</b>\n" +
-                "• Point and Spot light volumetrics\n" +
-                "• 10 ready-to-use prefabs\n" +
-                "• 9 sample scenes\n" +
-                "• Procedural light and camera scripts",
+                "вЂў Point and Spot light volumetrics\n" +
+                "вЂў 10 ready-to-use prefabs\n" +
+                "вЂў 9 sample scenes\n" +
+                "вЂў Procedural light and camera scripts",
                 bodyStyle
             );
             GUILayout.EndVertical();
@@ -128,7 +129,7 @@ namespace MonoLimbo
             GUILayout.BeginVertical(paddedBox, GUILayout.Width(200));
             EditorGUILayout.LabelField("<b>More by MonoLimbo</b>", bodyStyle);
             GUILayout.Space(2);
-            if (GUILayout.Button("🌐 View Publisher Page", GUILayout.Height(24)))
+            if (GUILayout.Button("рџЊђ View Publisher Page", GUILayout.Height(24)))
             {
                 Application.OpenURL(publisherUrl);
             }
@@ -148,7 +149,7 @@ namespace MonoLimbo
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
             GUI.backgroundColor = new Color(1f, 0.65f, 0.2f);
-            if (GUILayout.Button("⭐ Leave a Review on the Asset Store", GUILayout.Height(30), GUILayout.Width(250)))
+            if (GUILayout.Button("в­ђ Leave a Review on the Asset Store", GUILayout.Height(30), GUILayout.Width(250)))
             {
                 Application.OpenURL(assetUrl);
             }
@@ -183,3 +184,4 @@ namespace MonoLimbo
         }
     }
 }
+#endif

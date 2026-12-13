@@ -95,6 +95,13 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
+        // Пауза: подсказка и E не работают, пока открыт модальный экран.
+        if (UiInputLock.Blocked)
+        {
+            SetFocus(null);
+            return;
+        }
+
         if (!ResolvePlayer())
         {
             SetFocus(null);

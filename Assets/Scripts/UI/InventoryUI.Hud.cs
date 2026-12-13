@@ -1,16 +1,20 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// InventoryUI, часть HUD: слева внизу слот «в руках» и две стрелки смены оружия,
-// справа внизу карточка револьвера с патронами. HUD живёт на отдельном канвасе,
+// InventoryUI, часть HUD: слева внизу слот «в руках» со стрелками смены оружия,
+// справа внизу револьвер с патронами. HUD живёт на отдельном канвасе, без подложек,
 // поэтому виден и при закрытом инвентаре; курсор не открывает и не блокирует.
 public partial class InventoryUI
 {
-    private const float HudSlotSize = 96f;
-    private const float HudArrowWidth = 34f;
-    private const float HudArrowHeight = 30f;
+    // Размеры в пространстве UiTheme.ReferenceResolution (2560x1440).
+    private const float HudSlotSize = 120f;
+    private const float HudArrowWidth = 44f;
+    private const float HudArrowHeight = 44f;
+    private const float HudEdgeMargin = 56f;
+    // Подпись HUD: тот же серый, что в референсе, без разрядки.
+    private static readonly Color HudLabelColor = new Color32(0xC8, 0xC8, 0xC8, 0xFF);
+    private static readonly Color HudAmmoColor = new Color32(0xA0, 0xA0, 0xA0, 0xFF);
 
     // Схематичные иконки HUD: заметно крупнее инвентарных, поэтому отдельные фигуры.
     private const string HudRevolverIconId = "revolver_hud";
@@ -29,11 +33,16 @@ public partial class InventoryUI
     // Патроны меняются каждый выстрел, а смены оружия без события нет — опрашиваем в Update.
     // Кэш последних значений не даёт пересобирать текст TMP на каждом кадре.
     private WeaponController _hudWeaponController;
-    private readonly List<int> _hudWeaponSlots = new List<int>(8);
     private bool _hudRevolverVisible;
     private int _hudAmmoCurrent = -1;
     private int _hudAmmoMax = -1;
     private bool _hudReloading;
+
+    // Какой из трёх быстрых слотов показан в HUD; стрелки его переключают.
+    private int _hudQuickIndex;
+
+    // Спрайт стрелки генерируется один раз на всё приложение.
+    private static Sprite _triangleSprite;
 
     private void BuildHud()
     {
@@ -48,14 +57,16 @@ public partial class InventoryUI
 
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = UiTheme.ReferenceResolution;
+        // HUD и инвентарь живут в одной системе координат (1920×1080).
+        scaler.referenceResolution = UiTheme.UiReferenceResolution;
         scaler.matchWidthOrHeight = 0.5f;
 
         BuildHudHand(canvasObject.transform);
         BuildHudRevolver(canvasObject.transform);
     }
 
-    // Слот в руках: иконка предмета плюс подпись с именем над ним, стрелки — справа от слота.
+    // Слот в руках: стрелки по бокам от иконки и подпись под ней. Подложек нет —
+    // на экране только значки, как в референсе HUD.
     private void BuildHudHand(Transform parent)
     {
         var handObject = new GameObject("HandSlot", typeof(RectTransform), typeof(Image));
@@ -65,17 +76,19 @@ public partial class InventoryUI
         handRect.anchorMin = Vector2.zero;
         handRect.anchorMax = Vector2.zero;
         handRect.pivot = Vector2.zero;
-        handRect.anchoredPosition = new Vector2(PanelPadding, PanelPadding);
+        // Иконка стоит над подписью, поэтому слот поднят от нижнего края.
+        handRect.anchoredPosition = new Vector2(HudEdgeMargin + HudArrowWidth + 10f, HudEdgeMargin + 26f);
         handRect.sizeDelta = new Vector2(HudSlotSize, HudSlotSize);
 
+        // Контейнер прозрачный: только ловит клики, если понадобится.
         _hudHandBackground = handObject.GetComponent<Image>();
         _hudHandBackground.sprite = GetSolidSprite();
-        _hudHandBackground.color = _slotColor;
+        _hudHandBackground.color = new Color(0f, 0f, 0f, 0f);
         _hudHandBackground.raycastTarget = false;
 
         var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         iconObject.transform.SetParent(handObject.transform, false);
-        Stretch(iconObject.GetComponent<RectTransform>(), 8f);
+        Stretch(iconObject.GetComponent<RectTransform>(), 4f);
 
         _hudHandIcon = iconObject.GetComponent<Image>();
         _hudHandIcon.raycastTarget = false;
@@ -83,20 +96,37 @@ public partial class InventoryUI
 
         _hudHandName = CreateText("HandName", parent);
         _hudHandName.text = "Пусто";
-        _hudHandName.fontSize = 14f;
+        _hudHandName.fontSize = 22f;
+        _hudHandName.characterSpacing = 0f;
+        _hudHandName.color = HudLabelColor;
         _hudHandName.alignment = TextAlignmentOptions.BottomLeft;
 
         RectTransform nameRect = _hudHandName.rectTransform;
         nameRect.anchorMin = Vector2.zero;
         nameRect.anchorMax = Vector2.zero;
         nameRect.pivot = Vector2.zero;
-        nameRect.anchoredPosition = new Vector2(PanelPadding, PanelPadding + HudSlotSize + 6f);
-        nameRect.sizeDelta = new Vector2(220f, 20f);
+        nameRect.anchoredPosition = new Vector2(HudEdgeMargin + HudArrowWidth + 10f, HudEdgeMargin - 20f);
+        nameRect.sizeDelta = new Vector2(420f, 32f);
 
-        // Стрелки стоят вплотную к слоту: верхняя — предыдущее оружие, нижняя — следующее.
-        float arrowX = PanelPadding + HudSlotSize + 8f;
-        BuildHudArrow(parent, "Prev", arrowX, PanelPadding + HudArrowHeight + 8f, -1);
-        BuildHudArrow(parent, "Next", arrowX, PanelPadding, 1);
+        // Маленький «+» над иконкой — метка предмета в руках, как в референсе.
+        TMP_Text plus = CreateText("Plus", parent);
+        plus.text = "+";
+        plus.fontSize = 26f;
+        plus.color = UiTheme.TextDim;
+        plus.alignment = TextAlignmentOptions.Center;
+        RectTransform plusRect = plus.rectTransform;
+        plusRect.anchorMin = Vector2.zero;
+        plusRect.anchorMax = Vector2.zero;
+        plusRect.pivot = new Vector2(0.5f, 0f);
+        plusRect.anchoredPosition = new Vector2(HudEdgeMargin + HudArrowWidth + 10f + HudSlotSize * 0.5f,
+            HudEdgeMargin + 26f + HudSlotSize + 8f);
+        plusRect.sizeDelta = new Vector2(40f, 30f);
+
+        // Стрелки по бокам слота: левая — предыдущий быстрый слот, правая — следующий.
+        float arrowY = HudEdgeMargin + 26f + (HudSlotSize - HudArrowHeight) * 0.5f;
+        BuildHudArrow(parent, "Prev", HudEdgeMargin, arrowY, -1);
+        float nextX = HudEdgeMargin + HudArrowWidth + 10f + HudSlotSize + 10f;
+        BuildHudArrow(parent, "Next", nextX, arrowY, 1);
     }
 
     private void BuildHudArrow(Transform parent, string name, float x, float y, int direction)
@@ -111,104 +141,126 @@ public partial class InventoryUI
         rect.anchoredPosition = new Vector2(x, y);
         rect.sizeDelta = new Vector2(HudArrowWidth, HudArrowHeight);
 
+        // Подложка прозрачная, но кликабельная: нажимать надо по самой стрелке.
         Image background = arrowObject.GetComponent<Image>();
         background.sprite = GetSolidSprite();
-        background.color = _slotColor;
+        background.color = new Color(0f, 0f, 0f, 0f);
+        background.raycastTarget = true;
 
         Button button = arrowObject.GetComponent<Button>();
         button.targetGraphic = background;
         int step = direction;
         button.onClick.AddListener(() => CycleHandWeapon(step));
 
-        // Стрелка — два штриха «галочкой»; для «вниз» контейнер просто переворачивается.
-        var glyph = new GameObject("Glyph", typeof(RectTransform));
-        glyph.transform.SetParent(arrowObject.transform, false);
-        Stretch(glyph.GetComponent<RectTransform>(), 0f);
-        glyph.transform.localRotation = Quaternion.Euler(0f, 0f, direction > 0 ? 180f : 0f);
+        // Залитый треугольник: направление задаётся поворотом спрайта.
+        var glyphObject = new GameObject("Glyph", typeof(RectTransform), typeof(Image));
+        glyphObject.transform.SetParent(arrowObject.transform, false);
 
-        CreateHudArrowStroke(glyph.transform, -1f);
-        CreateHudArrowStroke(glyph.transform, 1f);
+        Image glyph = glyphObject.GetComponent<Image>();
+        glyph.sprite = GetTriangleSprite();
+        glyph.color = UiTheme.Text;
+        glyph.raycastTarget = false;
+
+        RectTransform glyphRect = glyphObject.GetComponent<RectTransform>();
+        glyphRect.anchorMin = new Vector2(0.5f, 0.5f);
+        glyphRect.anchorMax = new Vector2(0.5f, 0.5f);
+        glyphRect.pivot = new Vector2(0.5f, 0.5f);
+        glyphRect.sizeDelta = new Vector2(26f, 30f);
+        glyphRect.anchoredPosition = Vector2.zero;
+        glyphRect.localRotation = Quaternion.Euler(0f, 0f, direction > 0 ? -90f : 90f);
     }
 
-    private void CreateHudArrowStroke(Transform parent, float side)
+    // Треугольник-стрелка (смотрит вверх) — генерируется один раз.
+    private static Sprite GetTriangleSprite()
     {
-        var strokeObject = new GameObject("Stroke", typeof(RectTransform), typeof(Image));
-        strokeObject.transform.SetParent(parent, false);
+        if (_triangleSprite != null) return _triangleSprite;
 
-        Image image = strokeObject.GetComponent<Image>();
-        image.sprite = GetSolidSprite();
-        image.color = _textColor;
-        image.raycastTarget = false;
+        const int size = 64;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            name = "UI_Triangle"
+        };
 
-        RectTransform rect = strokeObject.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(3f, 14f);
-        rect.anchoredPosition = new Vector2(side * 4f, -2f);
-        rect.localRotation = Quaternion.Euler(0f, 0f, side * 45f);
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            // Верхняя строка — вершина, нижняя — основание: спрайт смотрит вверх.
+            float halfWidth = ((size - 1 - y) / (float)(size - 1)) * (size * 0.5f);
+            float center = (size - 1) * 0.5f;
+            for (int x = 0; x < size; x++)
+            {
+                bool inside = Mathf.Abs(x - center) <= halfWidth;
+                pixels[y * size + x] = new Color32(255, 255, 255, inside ? (byte)255 : (byte)0);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+
+        _triangleSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        _triangleSprite.name = "UI_Triangle";
+        return _triangleSprite;
     }
 
-    // Карточка револьвера: крупная иконка оружия и патроны с иконкой патрона.
+    // Блок оружия справа: крупная иконка револьвера, ниже патроны и иконка патрона.
     private void BuildHudRevolver(Transform parent)
     {
-        var cardObject = new GameObject("RevolverCard", typeof(RectTransform), typeof(Image));
+        var cardObject = new GameObject("RevolverCard", typeof(RectTransform));
         cardObject.transform.SetParent(parent, false);
 
         _hudRevolverCard = cardObject.GetComponent<RectTransform>();
         _hudRevolverCard.anchorMin = new Vector2(1f, 0f);
         _hudRevolverCard.anchorMax = new Vector2(1f, 0f);
         _hudRevolverCard.pivot = new Vector2(1f, 0f);
-        _hudRevolverCard.anchoredPosition = new Vector2(-PanelPadding, PanelPadding);
-        _hudRevolverCard.sizeDelta = new Vector2(184f, 96f);
-
-        Image background = cardObject.GetComponent<Image>();
-        background.sprite = GetSolidSprite();
-        background.color = _panelColor;
-        background.raycastTarget = false;
+        _hudRevolverCard.anchoredPosition = new Vector2(-HudEdgeMargin, HudEdgeMargin);
+        _hudRevolverCard.sizeDelta = new Vector2(360f, 120f);
 
         var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         iconObject.transform.SetParent(cardObject.transform, false);
 
         RectTransform iconRect = iconObject.GetComponent<RectTransform>();
         iconRect.anchorMin = new Vector2(0f, 0f);
-        iconRect.anchorMax = new Vector2(0f, 1f);
-        iconRect.pivot = new Vector2(0f, 0.5f);
-        iconRect.sizeDelta = new Vector2(104f, 0f);
-        iconRect.anchoredPosition = new Vector2(8f, 0f);
+        iconRect.anchorMax = new Vector2(1f, 1f);
+        iconRect.offsetMin = new Vector2(0f, 46f);
+        iconRect.offsetMax = Vector2.zero;
 
         _hudRevolverIcon = iconObject.GetComponent<Image>();
         _hudRevolverIcon.raycastTarget = false;
         _hudRevolverIcon.preserveAspect = true;
+        _hudRevolverIcon.color = UiTheme.Text;
         _hudRevolverIcon.sprite = ItemIconFactory.Get(HudRevolverIconId);
 
+        // Патрон стоит вертикально над числом, справа от него — как на референсе.
         var cartridgeObject = new GameObject("Cartridge", typeof(RectTransform), typeof(Image));
         cartridgeObject.transform.SetParent(cardObject.transform, false);
 
         RectTransform cartridgeRect = cartridgeObject.GetComponent<RectTransform>();
-        cartridgeRect.anchorMin = new Vector2(1f, 0.5f);
-        cartridgeRect.anchorMax = new Vector2(1f, 0.5f);
-        cartridgeRect.pivot = new Vector2(1f, 0.5f);
-        cartridgeRect.sizeDelta = new Vector2(16f, 30f);
-        cartridgeRect.anchoredPosition = new Vector2(-10f, 22f);
+        cartridgeRect.anchorMin = new Vector2(1f, 0f);
+        cartridgeRect.anchorMax = new Vector2(1f, 0f);
+        cartridgeRect.pivot = new Vector2(1f, 0f);
+        cartridgeRect.sizeDelta = new Vector2(14f, 30f);
+        cartridgeRect.anchoredPosition = new Vector2(-8f, 4f);
 
         _hudCartridgeIcon = cartridgeObject.GetComponent<Image>();
         _hudCartridgeIcon.raycastTarget = false;
         _hudCartridgeIcon.preserveAspect = true;
-        _hudCartridgeIcon.color = _slotFrameColor;
+        _hudCartridgeIcon.color = UiTheme.TextDim;
         _hudCartridgeIcon.sprite = ItemIconFactory.Get(HudCartridgeIconId);
 
         _hudAmmoText = CreateText("Ammo", cardObject.transform);
-        _hudAmmoText.fontSize = 24f;
-        _hudAmmoText.fontStyle = FontStyles.Bold;
-        _hudAmmoText.alignment = TextAlignmentOptions.MidlineRight;
+        _hudAmmoText.fontSize = 26f;
+        _hudAmmoText.fontStyle = FontStyles.Normal;
+        _hudAmmoText.color = HudAmmoColor;
+        _hudAmmoText.alignment = TextAlignmentOptions.BottomRight;
 
         RectTransform ammoRect = _hudAmmoText.rectTransform;
-        ammoRect.anchorMin = new Vector2(1f, 0.5f);
-        ammoRect.anchorMax = new Vector2(1f, 0.5f);
-        ammoRect.pivot = new Vector2(1f, 0.5f);
-        ammoRect.sizeDelta = new Vector2(64f, 32f);
-        ammoRect.anchoredPosition = new Vector2(-8f, -16f);
+        ammoRect.anchorMin = new Vector2(1f, 0f);
+        ammoRect.anchorMax = new Vector2(1f, 0f);
+        ammoRect.pivot = new Vector2(1f, 0f);
+        ammoRect.sizeDelta = new Vector2(140f, 36f);
+        ammoRect.anchoredPosition = new Vector2(-28f, 0f);
 
         _hudRevolverCard.gameObject.SetActive(false);
     }
@@ -218,25 +270,37 @@ public partial class InventoryUI
     {
         if (_hudHandIcon == null) return;
 
-        ItemData hand = InventoryService.Instance != null ? InventoryService.Instance.HandItem : null;
+        ItemData hand = null;
+        Inventory inventory = InventoryService.Instance != null ? InventoryService.Instance.Inventory : null;
+        if (inventory != null)
+        {
+            InventorySlot slot = inventory.GetQuickSlot(_hudQuickIndex);
+            if (slot != null && !slot.IsEmpty) hand = slot.Item;
+        }
+
         Sprite sprite = hand != null ? ItemIconFactory.Get(hand.Id) : null;
         if (sprite == null && hand != null) sprite = hand.Icon;
 
         _hudHandIcon.sprite = sprite;
         _hudHandIcon.enabled = sprite != null;
-        _hudHandBackground.color = hand != null ? _slotColorUsed : _slotColor;
-        _hudHandName.text = hand != null ? hand.DisplayName : "Пусто";
+        _hudHandIcon.color = UiTheme.Text;
+        // Пустой слот не подписываем: на светлом полу текст «Пусто» только мешает.
+        _hudHandName.enabled = hand != null;
+        if (hand != null) _hudHandName.text = hand.DisplayName;
 
         UpdateHudRevolver();
     }
 
-    // Кадровый опрос карточки револьвера: патроны тратятся выстрелами, без события.
+    // Кадровый опрос блока револьвера: патроны тратятся выстрелами, без события.
     private void UpdateHudRevolver()
     {
         if (_hudRevolverCard == null) return;
 
         WeaponController weapon = ResolveHudWeapon();
-        bool visible = weapon != null && weapon.EquippedWeaponId == WeaponController.RevolverId;
+        // Револьвер — оружие по умолчанию: блок показываем и без надетого предмета в инвентаре,
+        // чтобы HUD не пустел в демо.
+        bool visible = weapon != null && weapon.ActiveWeapon != null &&
+                       weapon.ActiveWeapon.WeaponId == WeaponController.RevolverId;
 
         if (visible != _hudRevolverVisible)
         {
@@ -266,27 +330,14 @@ public partial class InventoryUI
         return _hudWeaponController;
     }
 
-    // Стрелки HUD: берут в руки оружие из сетки. Направление задаёт, с какого края списка начать,
-    // поэтому при одном кандидате обе стрелки делают одно и то же.
+    // Стрелки HUD переключают показанный быстрый слот (их 3, как «ЭКИПИРОВАНО» в инвентаре).
     private void CycleHandWeapon(int direction)
     {
-        if (InventoryService.Instance == null || direction == 0) return;
+        if (direction == 0) return;
 
-        Inventory inventory = InventoryService.Instance.Inventory;
-        if (inventory == null) return;
-
-        _hudWeaponSlots.Clear();
-        for (int i = 0; i < inventory.Capacity; i++)
-        {
-            InventorySlot slot = inventory.GetSlot(i);
-            if (slot == null || slot.IsEmpty || slot.Item == null) continue;
-            if (slot.Item.Type != ItemType.Weapon) continue;
-            _hudWeaponSlots.Add(i);
-        }
-
-        if (_hudWeaponSlots.Count == 0) return;
-
-        int pick = direction > 0 ? 0 : _hudWeaponSlots.Count - 1;
-        InventoryService.Instance.UseSlot(_hudWeaponSlots[pick]);
+        int count = Inventory.QuickSlotsCount;
+        int step = direction > 0 ? 1 : count - 1;
+        _hudQuickIndex = ((_hudQuickIndex + step) % count + count) % count;
+        RefreshHud();
     }
 }

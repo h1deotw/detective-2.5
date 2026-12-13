@@ -15,6 +15,11 @@ public partial class InventoryUI
 
         _isOpen = open;
         if (_canvas != null) _canvas.gameObject.SetActive(open);
+        // Затемнение живёт только вместе с открытым инвентарём: закрыли — камеру-клон гасим.
+        if (open) EnableDim(); else DisableDim();
+        // HUD не просвечивает сквозь инвентарь: канвас гасим, а не уничтожаем —
+        // опрос патронов продолжает работать.
+        if (_hudCanvas != null) _hudCanvas.enabled = !open;
         if (open)
         {
             // При открытии ничего не выделено: описание и кнопка появятся только после клика по предмету.

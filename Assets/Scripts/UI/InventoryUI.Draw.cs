@@ -16,10 +16,14 @@ public partial class InventoryUI
     // Рисует предмет одним блоком, растянутым на size.x на size.y ячеек, поверх сетки.
     private void DrawItemBlock(int index, InventorySlot slot)
     {
-        int columns = _inventory.Columns;
-        int col = index % columns;
-        int row = index / columns;
+        // Экранная раскладка шире модели (6 колонок против 4), поэтому позиция считается по DisplayColumns.
+        int col = index % DisplayColumns;
+        int row = index / DisplayColumns;
         Vector2Int size = slot.CellSize;
+        // Блок не должен выезжать за правый край панели: подрезаем по остатку строки.
+        Vector2Int displaySize = new Vector2Int(
+            Mathf.Min(size.x, DisplayColumns - col),
+            Mathf.Min(size.y, DisplayRows - row));
 
         GameObject content = GetContentObject(_contentCursor++);
         content.SetActive(true);
@@ -32,8 +36,8 @@ public partial class InventoryUI
         block.anchorMax = new Vector2(0f, 1f);
         block.pivot = new Vector2(0f, 1f);
 
-        float width = size.x * _cellSize + (size.x - 1) * _spacing;
-        float height = size.y * _cellSize + (size.y - 1) * _spacing;
+        float width = displaySize.x * _cellSize + (displaySize.x - 1) * _spacing;
+        float height = displaySize.y * _cellSize + (displaySize.y - 1) * _spacing;
         block.sizeDelta = new Vector2(width, height);
         block.anchoredPosition = new Vector2(col * (_cellSize + _spacing), -row * (_cellSize + _spacing));
 
@@ -48,8 +52,30 @@ public partial class InventoryUI
         TMP_Text count = block.Find("Count").GetComponent<TMP_Text>();
         ApplyContent(background, icon, preview, slot.Item);
 
-        // Тинт ставим после ApplyContent: он перекрашивает фон у 3D-превью.
-        background.color = selected ? _slotSelectedColor : _slotColorUsed;
+        // Иконка занимает блок почти целиком: спрайт обрезан по границам рисунка,
+        // preserveAspect держит пропорции предмета (1x2 и 2x2 не растягиваются).
+        RectTransform iconRect = icon.rectTransform;
+        iconRect.anchorMin = Vector2.zero;
+        iconRect.anchorMax = Vector2.one;
+        iconRect.pivot = new Vector2(0.5f, 0.5f);
+        iconRect.offsetMin = new Vector2(4f, 4f);
+        iconRect.offsetMax = new Vector2(-4f, -4f);
+        iconRect.anchoredPosition = Vector2.zero;
+
+        // Иконки временно скрыты флагом: силуэты не вписаны в одну ячейку (см. INVENTORY_KNOWN_ISSUES.md).
+        if (!_showItemIcons)
+        {
+            icon.enabled = false;
+            preview.enabled = false;
+        }
+
+        // Тинт ставим после ApplyContent: у 3D-превью фон перекрашивается.
+        // Незанятая ячейка блока прозрачная, чтобы линии сетки были видны сквозь предмет.
+        background.color = selected ? _slotSelectedColor : new Color(0f, 0f, 0f, 0f);
+
+        // Метка экипировки: только у предметов, лежащих в быстром слоте.
+        Transform equipped = block.Find("Equipped");
+        if (equipped != null) equipped.gameObject.SetActive(IsEquippedItem(slot.Item));
 
         // Явная рамка у выбранного кликом слота.
         Transform frame = block.Find("Selection");
@@ -67,6 +93,27 @@ public partial class InventoryUI
         }
 
         count.text = slot.Count > 1 ? slot.Count.ToString() : string.Empty;
+    }
+
+    // Модель 4x4, экранная сетка 6x5: линейный индекс общий, экранные col/row считаются по 6 колонкам.
+    private Vector2Int ModelToDisplay(int modelIndex)
+    {
+        return new Vector2Int(modelIndex % DisplayColumns, modelIndex / DisplayColumns);
+    }
+
+    // Экранная ячейка → модельные координаты (x,y) для TryMove/CanMoveTo.
+    private Vector2Int DisplayToModel(int displayIndex)
+    {
+        int cols = _inventory != null ? _inventory.Columns : DisplayColumns;
+        return new Vector2Int(displayIndex % cols, displayIndex / cols);
+    }
+
+    // Размер блока не должен выходить за край панели: подрезаем по остатку строки/столбца.
+    private Vector2Int FitDisplaySize(int displayCol, int displayRow, Vector2Int size)
+    {
+        return new Vector2Int(
+            Mathf.Min(size.x, DisplayColumns - displayCol),
+            Mathf.Min(size.y, DisplayRows - displayRow));
     }
 
     private GameObject GetContentObject(int index)
@@ -90,8 +137,11 @@ public partial class InventoryUI
 
         var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         icon.transform.SetParent(block.transform, false);
-        Stretch(icon.GetComponent<RectTransform>(), 14f);
+        // Квадрат по короткой стороне блока: предмет не растягивается под 1x2 и 2x2.
+        Stretch(icon.GetComponent<RectTransform>(), 0f);
         icon.GetComponent<Image>().raycastTarget = false;
+        // Пропорции предмета важнее заполнения: спрайт обрезан по своему рисунку.
+        icon.GetComponent<Image>().preserveAspect = true;
 
         var preview = new GameObject("Preview", typeof(RectTransform), typeof(RawImage));
         preview.transform.SetParent(block.transform, false);
@@ -99,16 +149,56 @@ public partial class InventoryUI
         preview.GetComponent<RawImage>().raycastTarget = false;
 
         TMP_Text count = CreateText("Count", block.transform);
-        count.fontSize = 20f;
-        count.fontStyle = FontStyles.Bold;
+        count.fontSize = 18f;
+        count.color = UiTheme.Text;
         count.alignment = TextAlignmentOptions.BottomRight;
-        Stretch(count.rectTransform, 6f);
+        RectTransform countRect = count.rectTransform;
+        countRect.anchorMin = Vector2.zero;
+        countRect.anchorMax = Vector2.one;
+        countRect.offsetMin = new Vector2(8f, 6f);
+        countRect.offsetMax = new Vector2(-8f, -6f);
+
+        // Метка «в быстром слоте» — белый треугольник в левом верхнем углу блока.
+        CreateEquippedMark(block.transform);
 
         // Рамка создаётся последней, чтобы рисоваться поверх иконки.
         CreateSelectionFrame(block.transform);
 
         block.SetActive(false);
         return block;
+    }
+
+    // Белый треугольник-метка: показывается только у предметов, взятых в быстрый слот.
+    private void CreateEquippedMark(Transform parent)
+    {
+        var markObject = new GameObject("Equipped", typeof(RectTransform), typeof(Image));
+        markObject.transform.SetParent(parent, false);
+
+        Image mark = markObject.GetComponent<Image>();
+        mark.sprite = GetTriangleSprite();
+        mark.color = new Color32(0xE0, 0xE0, 0xE0, 0xFF);
+        mark.raycastTarget = false;
+
+        RectTransform rect = mark.rectTransform;
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.sizeDelta = new Vector2(18f, 18f);
+        rect.anchoredPosition = Vector2.zero;
+    }
+
+    // Ищет предмет среди быстрых слотов: по этой проверке рисуется метка экипировки.
+    private bool IsEquippedItem(ItemData item)
+    {
+        if (item == null || _inventory == null) return false;
+
+        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
+        {
+            InventorySlot quick = _inventory.GetQuickSlot(i);
+            if (quick != null && !quick.IsEmpty && quick.Item == item) return true;
+        }
+
+        return false;
     }
 
     // Рамка выделения: четыре тонкие полосы по краям блока. Видимость и цвет задаёт DrawItemBlock.
@@ -229,7 +319,8 @@ public partial class InventoryUI
         InventorySlot slot = _selectedIndex >= 0 && _inventory != null ? _inventory.GetSlot(_selectedIndex) : null;
         if (slot == null || slot.IsEmpty)
         {
-            _descriptionText.text = string.Empty;
+            _descriptionText.text = "Выберите предмет, чтобы увидеть описание";
+            _descriptionText.color = UiTheme.TextDim;
             if (_useButton != null) _useButton.gameObject.SetActive(false);
             return;
         }
@@ -237,6 +328,7 @@ public partial class InventoryUI
         ItemData item = slot.Item;
         string desc = string.IsNullOrEmpty(item.Description) ? "(без описания)" : item.Description;
         _descriptionText.text = $"<b>{item.DisplayName}</b>\n{desc}";
+        _descriptionText.color = UiTheme.Text;
 
         if (_useButton != null)
         {

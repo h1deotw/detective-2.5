@@ -69,6 +69,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _stepDistance = 1.6f;
     float _stepAccumulator;
 
+    // Звук шагов: громкость ходьбы/бега и небольшой разброс высоты, чтобы шаги не «долбили» одинаково.
+    [Header("Звук шагов")]
+    [SerializeField, Range(0f, 1f)] private float _stepVolume = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float _runStepVolume = 0.5f;
+    [SerializeField, Range(0f, 0.5f)] private float _stepPitchVariation = 0.08f;
+
     // Режимы движения подключаются позднее через bootstrap.
     private CrouchController _crouch;
     private PlayerStamina _stamina;
@@ -259,6 +265,15 @@ public class PlayerController : MonoBehaviour
         _stepAccumulator = 0f;
         float radius = _walkNoiseRadius * (running ? _runNoiseMultiplier : 1f);
         NoiseEvent.Publish(transform.position, radius, gameObject);
+
+        // Звук шага: бег — свой клип громче, ходьба/присед — обычный шаг по твёрдому покрытию.
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.Play(
+                running ? SoundId.StepFast : SoundId.StepConcrete,
+                running ? _runStepVolume : _stepVolume,
+                _stepPitchVariation);
+        }
     }
 
     // Ограничивает X и Z позиции персонажа границами платформы.

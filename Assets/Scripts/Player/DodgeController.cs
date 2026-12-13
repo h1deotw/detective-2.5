@@ -38,9 +38,17 @@ public class DodgeController : MonoBehaviour
 
     private void Awake()
     {
-        _controller = GetComponent<PlayerController>();
-        _stamina = GetComponent<PlayerStamina>();
-        _logic = new DodgeLogic(_duration, _distance);
+        EnsureInitialized();
+    }
+
+    // Ленивая инициализация: компонент могут добавить после загрузки сцены (Bootstrap)
+    // или включать объект позже, поэтому Update не должен падать, если Awake ещё не отработал.
+    private void EnsureInitialized()
+    {
+        if (_controller == null) _controller = GetComponent<PlayerController>();
+        if (_stamina == null) _stamina = GetComponent<PlayerStamina>();
+        if (_logic == null) _logic = new DodgeLogic(_duration, _distance);
+        if (_cam == null && Camera.main != null) _cam = Camera.main.transform;
     }
 
     // Само-вешается на игрока при загрузке сцены — сцену и префабы не правим.
@@ -54,11 +62,18 @@ public class DodgeController : MonoBehaviour
 
     private void Start()
     {
-        _cam = Camera.main != null ? Camera.main.transform : null;
+        EnsureInitialized();
     }
 
     private void Update()
     {
+        // Страховка от NRE: без инициализированных ссылок и логики уворот не считаем.
+        if (_logic == null || _controller == null)
+        {
+            EnsureInitialized();
+            if (_logic == null || _controller == null) return;
+        }
+
         if (_logic.IsActive)
         {
             _controller.AddExternalDelta(_logic.Tick(Time.deltaTime));
@@ -70,6 +85,7 @@ public class DodgeController : MonoBehaviour
             return;
         }
 
+        if (UiInputLock.Blocked) return;
         if (Keyboard.current == null) return;
         if (!Keyboard.current.spaceKey.wasPressedThisFrame) return;
         if (Time.time < _cooldownUntil) return;

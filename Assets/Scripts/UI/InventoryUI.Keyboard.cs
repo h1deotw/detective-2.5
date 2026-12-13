@@ -36,6 +36,7 @@ public partial class InventoryUI
 
         // При «липком» перетаскивании рамка обводит размер предмета, иначе — одну ячейку.
         Vector2Int size = _stickyDrag ? DragSize() : Vector2Int.one;
+        size = FitDisplaySize(_frameX, _frameY, size);
         float step = _cellSize + _spacing;
         float width = size.x * step - _spacing;
         float height = size.y * step - _spacing;
@@ -93,8 +94,8 @@ public partial class InventoryUI
         float y = rect.yMax - local.y;
         if (x < 0f || y < 0f) return -1;
 
-        int cols = _inventory.Columns;
-        int rows = _inventory.Rows;
+        int cols = DisplayColumns;
+        int rows = DisplayRows;
         float stepX = _cellSize + _spacing;
         float stepY = _cellSize + _spacing;
         int cx = Mathf.FloorToInt(x / stepX);
@@ -102,11 +103,16 @@ public partial class InventoryUI
         // Зазор между ячейками не считается попаданием.
         if (x - cx * stepX > _cellSize || y - cy * stepY > _cellSize) return -1;
         if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) return -1;
-        return cy * cols + cx;
+        int index = cy * cols + cx;
+        // Ячейки за пределами вместимости инвентаря декоративные — они не кликаются.
+        return index < _inventory.Capacity ? index : -1;
     }
 
     private void Update()
     {
+        // Пауза открыта — клавиши инвентаря и быстрых слотов не читаем.
+        if (UiInputLock.Blocked) return;
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
@@ -121,6 +127,9 @@ public partial class InventoryUI
             RefreshHud();
             return;
         }
+
+        // Раз в кадр подтягиваем камеру-клон под главную: сцена под инвентарём живая.
+        UpdateDim();
 
         HandleKeyboardInput(keyboard);
 
@@ -222,6 +231,8 @@ public partial class InventoryUI
             if (key == null || !key.wasPressedThisFrame) continue;
 
             InventoryService.Instance.UseQuickSlot(i);
+            // HUD показывает тот же слот, что выбран цифрой.
+            _hudQuickIndex = i;
             return;
         }
     }
@@ -268,10 +279,8 @@ public partial class InventoryUI
     {
         if (_inventory == null) return;
 
-        int columns = _inventory.Columns;
-        int rows = _inventory.Rows;
-        int nx = Mathf.Clamp(_frameX + dx, 0, columns - 1);
-        int ny = Mathf.Clamp(_frameY + dy, 0, rows - 1);
+        int nx = Mathf.Clamp(_frameX + dx, 0, DisplayColumns - 1);
+        int ny = Mathf.Clamp(_frameY + dy, 0, DisplayRows - 1);
 
         // Первое нажатие включает клавиатурный режим даже в самом углу.
         bool same = nx == _frameX && ny == _frameY;
@@ -297,7 +306,8 @@ public partial class InventoryUI
         if (_inventory == null) return;
 
         int columns = _inventory.Columns;
-        InventorySlot slot = _inventory.GetSlot(_frameY * columns + _frameX);
+        int index = _frameY * DisplayColumns + _frameX;
+        InventorySlot slot = index < _inventory.Capacity ? _inventory.GetSlot(index) : null;
         int origin = slot != null && !slot.IsEmpty ? slot.Cell.y * columns + slot.Cell.x : -1;
         if (_selectedIndex != origin) SelectSlot(origin);
     }
@@ -313,7 +323,8 @@ public partial class InventoryUI
             return;
         }
 
-        int cell = _frameY * _inventory.Columns + _frameX;
+        int cell = _frameY * DisplayColumns + _frameX;
+        if (cell >= _inventory.Capacity) return;
         if (!TryStartDrag(cell)) return;
 
         _stickyDrag = true;
@@ -324,9 +335,10 @@ public partial class InventoryUI
     // Кладёт «липкий» предмет под рамку с учётом поворота.
     private void DropSticky()
     {
-        int columns = _inventory.Columns;
-        bool moved = _inventory.TryMove(_dragSourceIndex, _frameX, _frameY, _dragRotated);
-        int target = _frameY * columns + _frameX;
+        int target = _frameY * DisplayColumns + _frameX;
+        Vector2Int model = DisplayToModel(target);
+        bool moved = target < _inventory.Capacity
+            && _inventory.TryMove(_dragSourceIndex, model.x, model.y, _dragRotated);
 
         CancelDrag();
         if (moved) SelectSlot(GetOriginCell(target));
@@ -339,7 +351,7 @@ public partial class InventoryUI
         if (_dragGhost == null || _gridRoot == null || _canvas == null) return;
 
         Rect rect = _gridRoot.rect;
-        Vector2Int size = DragSize();
+        Vector2Int size = FitDisplaySize(_frameX, _frameY, DragSize());
         float step = _cellSize + _spacing;
         float width = size.x * step - _spacing;
         float height = size.y * step - _spacing;
@@ -358,7 +370,10 @@ public partial class InventoryUI
         if (_inventory == null) return;
 
         Vector2Int size = DragSize();
-        bool valid = _inventory.CanMoveTo(_dragSourceIndex, _frameX, _frameY, _dragRotated);
+        int target = _frameY * DisplayColumns + _frameX;
+        Vector2Int model = DisplayToModel(target);
+        bool valid = target < _inventory.Capacity
+            && _inventory.CanMoveTo(_dragSourceIndex, model.x, model.y, _dragRotated);
         ShowHighlight(_frameX, _frameY, size.x, size.y, valid);
     }
 
@@ -382,7 +397,7 @@ public partial class InventoryUI
         int cell;
         if (_keyboardMode)
         {
-            cell = _frameY * _inventory.Columns + _frameX;
+            cell = _frameY * DisplayColumns + _frameX;
         }
         else
         {
@@ -390,7 +405,7 @@ public partial class InventoryUI
             cell = mouse != null ? GetCellUnderMouse(mouse.position.ReadValue()) : -1;
         }
 
-        if (cell < 0) return;
+        if (cell < 0 || cell >= _inventory.Capacity) return;
 
         InventorySlot slot = _inventory.GetSlot(cell);
         if (slot == null || slot.IsEmpty) return;
@@ -400,8 +415,9 @@ public partial class InventoryUI
 
         if (_keyboardMode)
         {
-            _frameX = slot.Cell.x;
-            _frameY = slot.Cell.y;
+            Vector2Int display = ModelToDisplay(slot.Cell.y * _inventory.Columns + slot.Cell.x);
+            _frameX = display.x;
+            _frameY = display.y;
             ShowKeyboardFrame();
         }
 

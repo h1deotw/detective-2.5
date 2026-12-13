@@ -83,6 +83,9 @@ public class InventoryService : MonoBehaviour
 
     private void Update()
     {
+        // Пауза: лечение и отладочные клавиши не срабатывают.
+        if (UiInputLock.Blocked) return;
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 

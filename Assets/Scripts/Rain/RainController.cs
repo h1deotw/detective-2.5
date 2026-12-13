@@ -43,6 +43,12 @@ public class RainController : MonoBehaviour
     [Header("Общий тумблер стиля")]
     [SerializeField] private StyleSwitcher _style;
 
+    [Header("Звук дождя")]
+    [Tooltip("Громкость петли дождя в режиме мороси. 0 — звук не включается.")]
+    [SerializeField, Range(0f, 1f)] private float _drizzleSoundVolume = 0.35f;
+    [Tooltip("Громкость петли дождя в режиме ливня.")]
+    [SerializeField, Range(0f, 1f)] private float _heavySoundVolume = 0.7f;
+
     public RainMode Mode
     {
         get { return _mode; }
@@ -92,6 +98,47 @@ public class RainController : MonoBehaviour
         if (_style != null)
         {
             _style.Rain = IsRaining;
+        }
+
+        ApplyRainSound();
+    }
+
+    // Звук дождя повторяет режим: морось тише, ливень громче, в выключенном — затухает.
+    // AudioManager может отсутствовать (например, в тестовой сцене), тогда просто тишина.
+    private void ApplyRainSound()
+    {
+        if (AudioManager.Instance == null)
+        {
+            return;
+        }
+
+        switch (_mode)
+        {
+            case RainMode.Drizzle:
+                if (_drizzleSoundVolume > 0f)
+                {
+                    AudioManager.Instance.PlayLoop(SoundId.RainLoop, _drizzleSoundVolume);
+                }
+                else
+                {
+                    AudioManager.Instance.StopLoop(SoundId.RainLoop);
+                }
+
+                break;
+            case RainMode.Heavy:
+                if (_heavySoundVolume > 0f)
+                {
+                    AudioManager.Instance.PlayLoop(SoundId.RainLoop, _heavySoundVolume);
+                }
+                else
+                {
+                    AudioManager.Instance.StopLoop(SoundId.RainLoop);
+                }
+
+                break;
+            default:
+                AudioManager.Instance.StopLoop(SoundId.RainLoop);
+                break;
         }
     }
 

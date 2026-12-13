@@ -22,18 +22,25 @@ public partial class InventoryUI : MonoBehaviour
     [SerializeField] private bool _blockPlayerWhileOpen = true;
 
     [Header("Раскладка")]
-    [SerializeField] private float _cellSize = 96f;
-    [SerializeField] private int _spacing = 8;
+    [SerializeField] private float _cellSize = 69f;
+    [SerializeField] private float _spacing = 0f;
 
     [Header("Цвета (нуар-ротоскоп)")]
     [SerializeField] private Color _panelColor = new Color(0.06f, 0.07f, 0.08f, 0.94f);
-    [SerializeField] private Color _slotColor = new Color(0.13f, 0.14f, 0.15f, 1f);
-    [SerializeField] private Color _slotColorUsed = new Color(0.19f, 0.20f, 0.21f, 1f);
-    [SerializeField] private Color _slotSelectedColor = new Color(0.32f, 0.28f, 0.16f, 1f);
+    // Палитра сетки: заливка чуть светлее затемнения, линии — заметно светлее,
+    // чтобы сетка читалась без «светящихся» плашек (согласовано с рефом).
+    [SerializeField] private Color _slotColor = new Color32(0x0C, 0x0C, 0x0C, 0xFF);
+    [SerializeField] private Color _slotColorUsed = new Color32(0x0A, 0x0A, 0x0A, 0xFF);
+    [SerializeField] private Color _slotSelectedColor = new Color32(0x1C, 0x1C, 0x1C, 0xFF);
     // Рамка выделения выбранного кликом слота.
-    [SerializeField] private Color _slotFrameColor = new Color(0.82f, 0.69f, 0.40f, 0.9f);
-    [SerializeField] private float _frameThickness = 4f;
+    [SerializeField] private Color _slotFrameColor = new Color32(0xBD, 0xBD, 0xBD, 0xFF);
+    [SerializeField] private float _frameThickness = 1f;
     [SerializeField] private Color _textColor = new Color(0.85f, 0.85f, 0.82f, 1f);
+
+    [Header("Содержимое слотов")]
+    // Временно выключено: рисованные силуэты не вписаны в одну ячейку и налезают на соседние.
+    // Генерация в ItemIconFactory остаётся, включается галочкой.
+    [SerializeField] private bool _showItemIcons = false;
 
     [Header("3D-превью")]
     [SerializeField] private bool _use3DPreview = true;
@@ -92,7 +99,7 @@ public partial class InventoryUI : MonoBehaviour
     private bool _stickyDrag;
     private bool _dragRotated;
 
-    // «Экипировано»: три компактных карточки 3:2 (240x160) в столбик под заголовком.
+    // «Экипировано»: три компактные строки в столбик под заголовком.
     private GameObject _quickRoot;
     private Image[] _quickCellImages;
     private Image[] _quickIcons;
@@ -101,15 +108,7 @@ public partial class InventoryUI : MonoBehaviour
     private TMP_Text[] _quickNames;
     private RectTransform[] _quickRects;
 
-    // Карточка слота 3:2 — иконка слева, имя и счётчик справа, бейдж хоткея в углу.
-    private const float EquippedSlotWidth = 240f;
-    private const float EquippedSlotHeight = 160f;
-    private const float EquippedGap = 24f;
-    private const float EquippedTopOffset = 86f;
-    private const float PanelPadding = 24f;
-    // Сетка начинается под стеком карточек: 86 (верх) + 3*160 + 2*24 (стек) + 24 (зазор).
-    private const float GridTop = EquippedTopOffset + EquippedSlotHeight * 3f + EquippedGap * 2f + EquippedGap;
-
+    // Высота сетки: пишется при сборке, чтобы навигация знала нижнюю границу.
     private float _gridHeight;
 
     // Превью и «студийная» камера: рендерим модель предмета в RenderTexture один раз на предмет

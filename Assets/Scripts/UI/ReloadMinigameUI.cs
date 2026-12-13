@@ -105,7 +105,8 @@ public class ReloadMinigameUI : MonoBehaviour
 
         bool tap = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             || (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame);
-        if (tap) Resolve();
+        // На паузе тап не засчитываем: миниигра не должна провалиться кликом по меню.
+        if (tap && !UiInputLock.Blocked) Resolve();
     }
 
     private void Resolve()

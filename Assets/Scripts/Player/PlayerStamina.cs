@@ -15,10 +15,19 @@ public class PlayerStamina : MonoBehaviour
     [Tooltip("Порог, до которого запас должен восстановиться после истощения.")]
     [SerializeField, Min(0f)] private float _exhaustionRecovery = 20f;
 
+    // Звук: разовый сигнал истощения и тяжёлое дыхание после бега.
+    [Header("Звук")]
+    [SerializeField, Range(0f, 1f)] private float _exhaustedVolume = 0.7f;
+    [SerializeField, Range(0f, 1f)] private float _breathVolume = 0.45f;
+    [Tooltip("Доля запаса, ниже которой после бега слышно тяжёлое дыхание.")]
+    [SerializeField, Range(0f, 1f)] private float _breathBelow = 0.45f;
+
     private PlayerStaminaLogic _logic;
     private bool _sprintRequested;
     private float _lastNotified = -1f;
     private bool _lastExhausted;
+    private bool _wasExhausted;
+    private bool _wasSprinting;
 
     // Текущее и максимальное значение; UI подписывается на событие.
     public event Action<float, float> Changed;
@@ -71,6 +80,24 @@ public class PlayerStamina : MonoBehaviour
         _logic.Tick(Time.deltaTime, _sprintRequested);
         if (!_logic.CanRun) _sprintRequested = false;
         NotifyIfChanged();
+        HandleAudio();
+    }
+
+    // Звук выносливости: сигнал при истощении и однократное тяжёлое дыхание, когда бег закончился.
+    private void HandleAudio()
+    {
+        AudioManager audio = AudioManager.Instance;
+        if (audio != null && _logic.IsExhausted && !_wasExhausted)
+            audio.Play(SoundId.StaminaExhausted, _exhaustedVolume);
+        _wasExhausted = _logic.IsExhausted;
+
+        bool sprintingNow = _sprintRequested && _logic.CanRun;
+        // Дыхание играет только при выходе из бега с потраченным запасом; при полном истощении
+        // уже звучит отдельный сигнал, дублировать его дыханием не нужно.
+        if (audio != null && _wasSprinting && !sprintingNow &&
+            !_logic.IsExhausted && _logic.Normalized < _breathBelow)
+            audio.Play(SoundId.Breath, _breathVolume, 0.05f);
+        _wasSprinting = sprintingNow;
     }
 
     private void NotifyIfChanged()
