@@ -66,6 +66,9 @@ public partial class PauseMenu : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
 
+        // Другой модальный экран (экран смерти) уже занял замок ввода: паузу не открываем.
+        if (!_isOpen && UiInputLock.Blocked) return;
+
         // Инвентарь главнее: когда он открыт, Esc закрывает его, а не паузу.
         if (!_isOpen && InventoryUI.Instance != null && InventoryUI.Instance.IsOpen) return;
 

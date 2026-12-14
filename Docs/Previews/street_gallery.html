@@ -1,23 +1,40 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Улица — нуар-рендеры</title>
+<title>Улица — 2.5D нуар</title>
 <style>
-  body { margin:0; background:#111; color:#ddd; font:14px/1.4 "Segoe UI",sans-serif; }
+  body { margin:0; background:#0d0d0f; color:#ddd; font:14px/1.4 "Segoe UI",sans-serif; }
   header { padding:12px 16px; border-bottom:1px solid #333; }
   h1 { margin:0; font-size:16px; font-weight:600; }
-  .grid { display:grid; grid-template-columns:repeat(1,1fr); gap:8px; padding:8px; max-width:1400px; }
-  figure { margin:0; background:#1a1a1a; border:1px solid #2a2a2a; }
+  h2 { margin:18px 0 8px; font-size:14px; font-weight:600; color:#9aa; }
+  .wrap { padding:8px; max-width:1700px; }
+  figure { margin:0 0 10px; background:#1a1a1a; border:1px solid #2a2a2a; position:relative; }
   img { display:block; width:100%; height:auto; }
   figcaption { padding:6px 8px; color:#9aa; font-size:12px; }
+  .new { position:absolute; top:10px; left:10px; background:#e03a3a; color:#fff;
+         font:700 12px/1 "Segoe UI",sans-serif; letter-spacing:.06em; padding:5px 9px;
+         border-radius:3px; box-shadow:0 2px 6px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
-<header><h1>Нуар-улица — 2 кадра</h1></header>
-<div class="grid">
-  <figure><img src="street_game.png"><figcaption>1. Игровой кадр (отрывок улицы, как видит игрок)</figcaption></figure>
-  <figure><img src="street_full.png"><figcaption>2. Вся сцена (вытянутая улица целиком — дома и столбы в ряд)</figcaption></figure>
+<header><h1>Нуар-улица — 2 кадра + 10 близких кадров вдоль дороги (2.5D)</h1></header>
+<div class="wrap">
+  <figure><span class="new">НОВОЕ</span><img src="street_game.png?v=8"><figcaption>1. Игровой кадр 2.5D — камера с уровня пояса, смотрит чуть вверх, дорога поперёк кадра, дома и фонари на заднем плане. 21:9</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_full.png?v=8"><figcaption>2. Вся улица целиком — тот же ракурс (низко, чуть вверх), 3 стоп-знака, один ряд деревянных столбов с проводами и кобра-светильниками у домов, Japanese House на переднем плане, парковка у бордюра, 4 задних дома (разведены с передними, без пересечений). Панорама 3:1</figcaption></figure>
+  <h2>Близкие кадры вдоль всей улицы (новое)</h2>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_store_l.png?v=4"><figcaption>3. Store_L (x≈−100)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_cottage_l.png?v=4"><figcaption>4. Cottage_L (x≈−88)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_house_far.png?v=4"><figcaption>5. House_Far (x≈−74)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_pizza.png?v=4"><figcaption>6. Pizza и Back_Pizza за ней (x≈−50)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_diner.png?v=4"><figcaption>7. Diner (x≈−34)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_church.png?v=4"><figcaption>8. Church и проулки рядом (x≈−18)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_general.png?v=4"><figcaption>9. GeneralStore и до окраины вправо (x≈6)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_japanese.png?v=4"><figcaption>10. Japanese House на переднем плане (x 21.7–30.3), столб с кобра-светильником и STOP (x≈26)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_house_right.png?v=4"><figcaption>11. House_Right, Golf GTI и STOP (x≈40)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_store_r.png?v=4"><figcaption>12. Cottage_R2 и Store_R (x≈64)</figcaption></figure>
 </div>
 </body>
 </html>
+
+

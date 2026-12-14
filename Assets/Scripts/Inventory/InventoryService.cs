@@ -28,6 +28,13 @@ public class InventoryService : MonoBehaviour
 
     [SerializeField] private bool _logActions = true;
 
+    // Размер самой длинной стороны модели выброшенного предмета в мире (м) по типу:
+    // у моделей из префабов разный встроенный масштаб, приводим их к одному виду.
+    [SerializeField, Min(0.01f)] private float _worldWeaponSize = 0.45f;
+    [SerializeField, Min(0.01f)] private float _worldAmmoSize = 0.2f;
+    [SerializeField, Min(0.01f)] private float _worldHealSize = 0.1f;
+    [SerializeField, Min(0.01f)] private float _worldMiscSize = 0.16f;
+
     // Z — быстрое лечение: первая аптечка из инвентаря без открытия панели.
     [SerializeField] private Key _healKey = Key.Z;
     [SerializeField, Min(0f)] private float _healCooldown = 0.35f;
@@ -67,10 +74,20 @@ public class InventoryService : MonoBehaviour
         {
             DemoItemFactory.CreateAll();
 
-            // Тестовый предмет для контекстного меню: таблетки лежат в инвентаре при старте.
-            ItemData testItem = FindDemoItem("pills");
-            if (testItem != null) Inventory.Add(testItem, 1);
+            // Стартовый набор для проверки инвентаря: патроны 2x1, револьвер 2x1,
+            // таблетки и шприц 1x1 лежат в сетке сразу при старте.
+            AddStartingItem("ammo_9mm", 4);
+            AddStartingItem("revolver", 1);
+            AddStartingItem("pills", 1);
+            AddStartingItem("syringe", 1);
         }
+    }
+
+    // Кладёт стартовый предмет по id, если он найден среди загруженных ItemData.
+    private void AddStartingItem(string id, int amount)
+    {
+        ItemData item = FindDemoItem(id);
+        if (item != null) Inventory.Add(item, amount);
     }
 
     // Ищет демо-предмет по id — для точечной выдачи без изменения фабрики.
@@ -385,13 +402,15 @@ public class InventoryService : MonoBehaviour
 
         GameObject root = new GameObject($"[Pickup] {item.DisplayName}");
         root.transform.position = player.position + forward * 1.2f + Vector3.up * 1.2f;
-        root.transform.rotation = Quaternion.LookRotation(-forward, Vector3.up);
+        // Пока корень без поворота, мировые границы модели совпадают с локальными —
+        // так проще посчитать коллайдер, а нужный поворот ставим уже после нормализации.
+        root.transform.rotation = Quaternion.identity;
 
+        Bounds localBounds;
         if (item.Model != null)
         {
             GameObject model = Instantiate(item.Model, root.transform);
-            model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.identity;
+            localBounds = NormalizeWorldModel(model, GetWorldModelSize(item));
         }
         else
         {
@@ -399,10 +418,14 @@ public class InventoryService : MonoBehaviour
             marker.name = "Marker";
             marker.transform.SetParent(root.transform, false);
             marker.transform.localScale = Vector3.one * 0.18f;
+            localBounds = new Bounds(Vector3.zero, Vector3.one * 0.18f);
         }
 
+        root.transform.rotation = Quaternion.LookRotation(-forward, Vector3.up);
+
         BoxCollider box = root.AddComponent<BoxCollider>();
-        box.size = Vector3.one * 0.25f;
+        box.center = localBounds.center;
+        box.size = localBounds.size;
 
         Rigidbody body = root.AddComponent<Rigidbody>();
         body.mass = 0.25f;
@@ -411,6 +434,60 @@ public class InventoryService : MonoBehaviour
         body.linearVelocity = forward * 1.2f + Vector3.up * 1.5f;
 
         root.AddComponent<WorldItemPickup>().Configure(item, amount);
+    }
+
+    // Приводит модель к опрятному виду на полу: сбрасывает встроенные в префаб смещение,
+    // поворот и масштаб, масштабирует до целевого размера, центрирует по XZ и ставит
+    // нижней гранью на точку корня. Возвращает границы модели в локальных координатах корня.
+    private static Bounds NormalizeWorldModel(GameObject model, float targetMaxSize)
+    {
+        Transform t = model.transform;
+        t.localPosition = Vector3.zero;
+        t.localRotation = Quaternion.identity;
+        t.localScale = Vector3.one;
+
+        Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.one * 0.2f);
+
+        Bounds bounds = CalculateRendererBounds(renderers);
+        float maxSize = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+        if (maxSize > 0.0001f && targetMaxSize > 0.0001f)
+        {
+            t.localScale = Vector3.one * (targetMaxSize / maxSize);
+        }
+
+        // После масштаба пересчитываем границы: совмещаем центр по XZ с корнем,
+        // а низ — с уровнем пола, чтобы предмет не висел в воздухе и не проваливался.
+        bounds = CalculateRendererBounds(renderers);
+        Vector3 rootPosition = t.parent != null ? t.parent.position : Vector3.zero;
+        t.position += new Vector3(
+            rootPosition.x - bounds.center.x,
+            rootPosition.y - bounds.min.y,
+            rootPosition.z - bounds.center.z);
+
+        bounds = CalculateRendererBounds(renderers);
+        return new Bounds(bounds.center - rootPosition, bounds.size);
+    }
+
+    // Общие границы всех рендереров модели — общая точка опоры для масштаба и центровки.
+    private static Bounds CalculateRendererBounds(Renderer[] renderers)
+    {
+        Bounds bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+        return bounds;
+    }
+
+    // Целевой размер модели в мире зависит от типа предмета: оружие должно быть заметно
+    // крупнее таблеток и шприца, иначе мелкие предметы теряются на полу.
+    private float GetWorldModelSize(ItemData item)
+    {
+        switch (item.Type)
+        {
+            case ItemType.Weapon: return _worldWeaponSize;
+            case ItemType.Ammo: return _worldAmmoSize;
+            case ItemType.Heal: return _worldHealSize;
+            default: return _worldMiscSize;
+        }
     }
 
     private WeaponController ResolveWeaponController()

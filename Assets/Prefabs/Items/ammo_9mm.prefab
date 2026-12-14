@@ -188,7 +188,7 @@ MonoBehaviour:
   onInteractWithItem:
     m_PersistentCalls:
       m_Calls: []
-  _item: {fileID: 11400000, guid: 2b5f86774c8043840a86fce9d374493e, type: 2}
+  _item: {fileID: 11400000, guid: 6c362fbcc3f424346a3b3d4abf121275, type: 2}
   _fallbackType: 2
   _amount: 1
 --- !u!4 &2524688945346231261 stripped

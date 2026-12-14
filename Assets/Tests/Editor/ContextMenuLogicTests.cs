@@ -80,7 +80,7 @@ public class ContextMenuLogicTests
     [Test]
     public void WeaponsOutsideEquipListAreDropOnly()
     {
-        string[] ids = { "shotgun", "kitchen_knife", "meyers_knife" };
+        string[] ids = { "axe", "pipe", "bat" };
         for (int i = 0; i < ids.Length; i++)
         {
             CollectionAssert.AreEqual(
@@ -93,7 +93,7 @@ public class ContextMenuLogicTests
     [Test]
     public void AmmoAndCluesAreDropOnly()
     {
-        string[] ids = { "ammo_9mm", "ammo_12ga", "newspaper", "bible", "vhs_tape" };
+        string[] ids = { "ammo_9mm", "ammo_shell", "letter", "note", "photo" };
         for (int i = 0; i < ids.Length; i++)
         {
             ItemType type = ids[i].StartsWith("ammo_") ? ItemType.Ammo : ItemType.Misc;

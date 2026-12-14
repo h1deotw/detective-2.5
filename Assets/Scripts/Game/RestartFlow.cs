@@ -107,6 +107,9 @@ public class RestartFlow : MonoBehaviour
     {
         if (_sequence.CurrentPhase != RestartSequence.Phase.Idle) return;
 
+        // Замок берём сразу при гибели, а не после падения: иначе на экране смерти
+        // геймплейные клавиши (Tab, Esc и т.п.) срабатывают вместе с перезапуском.
+        AcquireInputLock();
         StartCoroutine(DeathRoutine());
     }
 
@@ -164,7 +167,6 @@ public class RestartFlow : MonoBehaviour
         if (_reloadInProgress || _sequence.CurrentPhase != RestartSequence.Phase.DeathScreen) yield break;
 
         Time.timeScale = 0f;
-        AcquireInputLock();
         ApplyOverlay();
     }
 
@@ -265,7 +267,8 @@ public class RestartFlow : MonoBehaviour
         if (InventoryService.Instance != null) InventoryService.Instance.ResetProgress();
 
         Time.timeScale = 1f;
-        ReleaseInputLock();
+        // Замок держим до загрузки новой сцены (снимет HandleSceneLoaded):
+        // иначе в кадре перезагрузки клавиши снова доходят до геймплея.
         _sequence.MarkReloadIssued();
         ApplyOverlay();
 
@@ -277,6 +280,7 @@ public class RestartFlow : MonoBehaviour
         {
             Debug.LogError($"[RestartFlow] Сцена «{active.name}» не добавлена в Build Settings — перезапуск невозможен.");
             _reloadInProgress = false;
+            ReleaseInputLock();
             _sequence.BeginReveal();
             yield break;
         }

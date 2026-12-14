@@ -2,15 +2,13 @@ using DC.HealthSystem;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Оружие игрока: хитскан из центра камеры по ЛКМ, перезарядка по R (с миниигрой для
-// дробовика), переключение оружия цифрами 1/2 при закрытом инвентаре. Само-вешается на
-// игрока через RuntimeInitializeOnLoadMethod — сцену и префабы не правим.
-// Боезапас берётся из инвентаря по ItemData.Id (WeaponData.AmmoItemId).
+// Оружие игрока: хитскан из центра камеры по ЛКМ, перезарядка по R; оружие достаётся
+// через быстрые слоты инвентаря. Само-вешается на игрока через RuntimeInitializeOnLoadMethod — сцену и префабы
+// не правим. Боезапас берётся из инвентаря по ItemData.Id (WeaponData.AmmoItemId).
 [RequireComponent(typeof(PlayerController))]
 public class WeaponController : MonoBehaviour
 {
     public const string RevolverId = "revolver";
-    public const string ShotgunId = "shotgun";
 
     [Header("Отладка")]
     [Tooltip("Использовать встроенные параметры оружия, если ассеты WeaponData не заданы.")]
@@ -25,7 +23,7 @@ public class WeaponController : MonoBehaviour
     [Tooltip("Громкость звука попадания по врагу.")]
     [SerializeField, Range(0f, 1f)] private float _bloodHitVolume = 0.6f;
 
-    // Оружие по слотам: 0 — револьвер, 1 — дробовик.
+    // Оружие по слотам: 0 — револьвер.
     private WeaponData[] _weapons;
     private WeaponLogic[] _logics;
     private int _activeIndex;
@@ -76,10 +74,7 @@ public class WeaponController : MonoBehaviour
         {
             WeaponData.CreateRuntime(RevolverId, "Револьвер", damage: 34f, fireRate: 3.5f,
                 magazineSize: 6, reloadTime: 1.5f, ammoItemId: "ammo_9mm", range: 70f,
-                useReloadMinigame: false),
-            WeaponData.CreateRuntime(ShotgunId, "Дробовик", damage: 90f, fireRate: 1.1f,
-                magazineSize: 2, reloadTime: 1.9f, ammoItemId: "ammo_12ga", range: 18f,
-                useReloadMinigame: true)
+                useReloadMinigame: false)
         };
 
         _logics = new WeaponLogic[_weapons.Length];
@@ -103,9 +98,6 @@ public class WeaponController : MonoBehaviour
         // Перезарядка по R. Цифры 1-6 заняты быстрыми слотами инвентаря.
         if (keyboard != null && keyboard.rKey.wasPressedThisFrame) TryReload();
 
-        // Q — достать/убрать оружие.
-        if (keyboard != null && keyboard.qKey.wasPressedThisFrame) ToggleWeapon();
-
         TickReload();
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !string.IsNullOrEmpty(_equippedWeaponId)) TryFire();
@@ -118,8 +110,19 @@ public class WeaponController : MonoBehaviour
 
         if (logic.Tick(Time.deltaTime))
         {
-            // Перезарядка завершена по таймеру — списываем патроны.
+            // Перезарядка завершена по таймеру — доливаем патроны из инвентаря.
             ConsumeAmmoForReload();
+        }
+    }
+
+    // Сколько патронов для активного оружия лежит в инвентаре (для HUD и проверки перезарядки).
+    public int ReserveAmmo
+    {
+        get
+        {
+            WeaponData weapon = ActiveWeapon;
+            if (weapon == null || string.IsNullOrEmpty(weapon.AmmoItemId)) return 0;
+            return CountAmmo(weapon.AmmoItemId);
         }
     }
 
@@ -127,63 +130,11 @@ public class WeaponController : MonoBehaviour
     {
         _equippedWeaponId = weaponId;
         if (weaponId == RevolverId) SwitchWeapon(0);
-        else if (weaponId == ShotgunId) SwitchWeapon(1);
     }
 
     public void UnequipWeapon()
     {
         _equippedWeaponId = null;
-    }
-
-    // Q: оружие в руках — убираем, иначе достаём первое оружие из инвентаря.
-    private void ToggleWeapon()
-    {
-        if (!string.IsNullOrEmpty(_equippedWeaponId))
-        {
-            string name = ActiveWeapon != null ? ActiveWeapon.DisplayName : "оружие";
-            UnequipWeapon();
-            PushHint($"Убрано: {name}");
-            return;
-        }
-
-        ItemData weapon = FindFirstWeapon();
-        if (weapon == null)
-        {
-            PushHint("В инвентаре нет оружия");
-            return;
-        }
-
-        EquipWeapon(weapon.Id);
-        PushHint($"Достали: {weapon.DisplayName}");
-    }
-
-    // Первое оружие в сетке или быстрых слотах. Нужно только по нажатию Q.
-    private static ItemData FindFirstWeapon()
-    {
-        Inventory inv = GetInventory();
-        if (inv == null) return null;
-
-        for (int i = 0; i < inv.Capacity; i++)
-        {
-            InventorySlot slot = inv.GetSlot(i);
-            if (slot != null && !slot.IsEmpty && slot.Item != null && slot.Item.Type == ItemType.Weapon)
-                return slot.Item;
-        }
-
-        for (int i = 0; i < Inventory.QuickSlotsCount; i++)
-        {
-            InventorySlot slot = inv.GetQuickSlot(i);
-            if (slot != null && !slot.IsEmpty && slot.Item != null && slot.Item.Type == ItemType.Weapon)
-                return slot.Item;
-        }
-
-        return null;
-    }
-
-    private static void PushHint(string label)
-    {
-        if (PickupHintUI.Instance == null) PickupHintUI.EnsureExists();
-        if (PickupHintUI.Instance != null) PickupHintUI.Instance.Push(label);
     }
 
     private void SwitchWeapon(int index)
@@ -202,12 +153,7 @@ public class WeaponController : MonoBehaviour
 
         if (logic.IsReloading) return;
 
-        if (!logic.Fire(Time.time))
-        {
-            // Магазин пуст — автоматически начинаем перезарядку.
-            if (logic.InMagazine <= 0) TryReload();
-            return;
-        }
+        if (!logic.Fire(Time.time)) return;
 
         FireRaycast(weapon);
     }
@@ -272,6 +218,9 @@ public class WeaponController : MonoBehaviour
         WeaponData weapon = ActiveWeapon;
         WeaponLogic logic = ActiveLogic;
         if (weapon == null || logic == null) return;
+
+        // Без патронов в инвентаре перезарядку не начинаем: автозаполнения «из воздуха» нет.
+        if (!string.IsNullOrEmpty(weapon.AmmoItemId) && CountAmmo(weapon.AmmoItemId) <= 0) return;
         if (!logic.TryStartReload()) return;
 
         // Миниигра только у оружия с флагом. Промах не отменяет перезарядку — только штраф по времени.
@@ -291,32 +240,39 @@ public class WeaponController : MonoBehaviour
         {
             logic.CompleteReloadImmediately();
             ConsumeAmmoForReload();
+            // FillFromAmmo внутри ConsumeAmmoForReload доливает ровно то, что нашлось в инвентаре.
         }
         // Промах: перезарядка идёт своим таймером, TickReload завершит её и спишет патроны.
     }
 
-    // Списывает из инвентаря столько патронов, сколько влезло в магазин.
+    // Досыпает в магазин столько патронов из инвентаря, сколько реально нашлось и влезло.
     private void ConsumeAmmoForReload()
     {
         WeaponLogic logic = ActiveLogic;
         WeaponData weapon = ActiveWeapon;
         if (logic == null || weapon == null) return;
-        if (string.IsNullOrEmpty(weapon.AmmoItemId)) return;
 
-        int available = CountAmmo(weapon.AmmoItemId);
-        int toLoad = Mathf.Min(available, weapon.MagazineSize);
-        if (toLoad <= 0)
+        // Оружие без предмета-патрона считает магазин бесконечным.
+        if (string.IsNullOrEmpty(weapon.AmmoItemId))
         {
-            if (_logShots) Debug.LogWarning($"[Weapon] {weapon.DisplayName}: нет патронов ({weapon.AmmoItemId}).");
+            logic.FillFromAmmo(logic.MagazineSize);
             return;
         }
 
-        for (int i = 0; i < toLoad; i++)
+        int need = logic.MagazineSize - logic.InMagazine;
+        int removed = 0;
+        for (int i = 0; i < need; i++)
         {
             if (!RemoveOneAmmo(weapon.AmmoItemId)) break;
+            removed++;
         }
 
-        if (_logShots) Debug.Log($"[Weapon] {weapon.DisplayName}: перезарядка, +{toLoad} ({weapon.AmmoItemId}).");
+        int loaded = logic.FillFromAmmo(removed);
+        if (loaded > 0)
+        {
+            if (_logShots) Debug.Log($"[Weapon] {weapon.DisplayName}: перезарядка, +{loaded} ({weapon.AmmoItemId}).");
+        }
+        else if (_logShots) Debug.LogWarning($"[Weapon] {weapon.DisplayName}: нет патронов ({weapon.AmmoItemId}).");
     }
 
     private static Inventory GetInventory()

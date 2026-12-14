@@ -7,9 +7,7 @@ public class ItemIconTests
 {
     private static readonly string[] KnownIds =
     {
-        "revolver", "shotgun", "kitchen_knife", "meyers_knife", "medkit",
-        "ammo_9mm", "ammo_12ga", "newspaper", "bible", "vhs_tape",
-        "syringe", "pills", "revolver_hud", "cartridge"
+        "revolver", "ammo_9mm", "syringe", "pills", "revolver_hud", "cartridge"
     };
 
     [TearDown]
@@ -62,18 +60,18 @@ public class ItemIconTests
     public void DifferentItemsProduceDifferentIcons()
     {
         Sprite revolver = ItemIconFactory.GetProcedural("revolver");
-        Sprite shotgun = ItemIconFactory.GetProcedural("shotgun");
-        Assert.AreNotSame(revolver, shotgun);
+        Sprite pills = ItemIconFactory.GetProcedural("pills");
+        Assert.AreNotSame(revolver, pills);
 
         Color32[] a = revolver.texture.GetPixels32();
-        Color32[] b = shotgun.texture.GetPixels32();
+        Color32[] b = pills.texture.GetPixels32();
         int different = 0;
         for (int i = 0; i < a.Length; i++)
         {
             if (a[i].a != b[i].a) different++;
         }
 
-        Assert.Greater(different, 200, "Иконки револьвера и дробовика почти совпали");
+        Assert.Greater(different, 200, "Иконки револьвера и таблеток почти совпали");
     }
 
     private static float Coverage(Sprite sprite)

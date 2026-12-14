@@ -3,12 +3,12 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// Создаёт 10 ассетов ItemData с моделями, иконками и описаниями по брифу задачи 4 (хвост).
+// Создаёт ассеты ItemData с моделями, иконками и описаниями по брифу задачи 4 (хвост).
 // Запуск: Assets > Items > Build Item Assets. Повторный запуск перезаписывает существующие.
 public static class ItemAssetBuilder
 {
     private const string ItemsFolder = "Assets/Resources/Items";
-    private const string Icon64 = "Assets/Models/Props/Misc/psx-pack/psx-motel-pickup-icons-icons/psx-motel-pickup-icons/64";
+    private const string IconFolder = "Assets/Resources/UI/Icons";
 
     private struct Def
     {
@@ -29,46 +29,22 @@ public static class ItemAssetBuilder
     {
         var defs = new List<Def>
         {
-            new Def { Id = "medkit", Name = "Аптечка", Type = ItemType.Heal, Size = new Vector2Int(2, 2),
-                MaxStack = 1, Heal = 35f, Icon = "pill_bottle",
-                Model = "Assets/Models/Props/Misc/psx-motel-3d-pickups-full-pack/detailed/fbx/SM_Motel_PillBottle.fbx",
-                Description = "Медицинский набор. Бинт, йод и робкая надежда дожить до утра." },
-            new Def { Id = "ammo_12ga", Name = "Патроны 12ga", Type = ItemType.Ammo, Size = new Vector2Int(1, 1),
-                MaxStack = 4, Ammo = 4, Icon = "cash_box",
-                Model = "Assets/Models/Weapons/12-buckshot-box-psx/source/12 buckshot Ammo box.fbx",
-                Description = "Коробка картечи. Хороша, когда спрашивать уже не хочется." },
-            new Def { Id = "ammo_9mm", Name = "Патроны 9mm", Type = ItemType.Ammo, Size = new Vector2Int(1, 1),
-                MaxStack = 4, Ammo = 4, Icon = "battery",
+            new Def { Id = "ammo_9mm", Name = "Патроны 9mm", Type = ItemType.Ammo, Size = new Vector2Int(2, 1),
+                MaxStack = 4, Ammo = 4, Icon = "ammo_9mm",
                 Model = "Assets/Models/Weapons/9mm-ammobox-psx/source/9mm AmmoBox.fbx",
                 Description = "Девять миллиметров. Достаточно, чтобы закончить неудобный разговор." },
-            new Def { Id = "revolver", Name = "Револьвер", Type = ItemType.Weapon, Size = new Vector2Int(2, 2),
-                MaxStack = 1, Icon = "key_board",
-                Model = "Assets/Models/Weapons/psx-revolver/source/Low Poly Revolver Practice.fbx",
+            new Def { Id = "revolver", Name = "Револьвер", Type = ItemType.Weapon, Size = new Vector2Int(2, 1),
+                MaxStack = 1, Icon = "revolver",
+                Model = "Assets/Prefabs/Items/Models/revolver.prefab",
                 Description = "Шесть патронов и много вопросов без ответов." },
-            new Def { Id = "shotgun", Name = "Дробовик", Type = ItemType.Weapon, Size = new Vector2Int(3, 2),
-                MaxStack = 1, Icon = "cash_box",
-                Model = "Assets/Models/Weapons/psx-shotgun/source/Shotgun.fbx",
-                Description = "Аргумент, который не переспрашивает дважды." },
-            new Def { Id = "kitchen_knife", Name = "Кухонный нож", Type = ItemType.Weapon, Size = new Vector2Int(1, 2),
-                MaxStack = 1, Icon = "disposable_razor",
-                Model = "Assets/Models/Weapons/psx-kitchen-knife/source/Kitchen Knife/Kitchen Knife.fbx",
-                Description = "Слишком чистый для кухни, где всё пошло не так." },
-            new Def { Id = "meyers_knife", Name = "Нож Майерса", Type = ItemType.Weapon, Size = new Vector2Int(1, 2),
-                MaxStack = 1, Icon = "disposable_razor",
-                Model = "Assets/Models/Weapons/ps1-michael-myers-knife/source/ps1-meyers-knife-a.fbx",
-                Description = "Тусклый, тяжёлый, знал больше, чем должен был." },
-            new Def { Id = "newspaper", Name = "Газета", Type = ItemType.Misc, Size = new Vector2Int(2, 2),
-                MaxStack = 1, Icon = "newspaper",
-                Model = "Assets/Models/Props/Clutter/psx-style-newspaper/source/Newspaper.fbx",
-                Description = "Чужие заголовки. Кто-то читал их слишком внимательно." },
-            new Def { Id = "vhs_tape", Name = "VHS-кассета", Type = ItemType.Misc, Size = new Vector2Int(1, 1),
-                MaxStack = 1, Icon = "vhs_tape",
-                Model = "Assets/Models/Props/Electronics/psx-vhs-tape/source/Vhs_Tape_FREE.fbx",
-                Description = "Плёнка помнит всё, что предпочли бы стереть." },
-            new Def { Id = "bible", Name = "Библия", Type = ItemType.Misc, Size = new Vector2Int(2, 2),
-                MaxStack = 1, Icon = "folded_note",
-                Model = "Assets/Models/Props/Clutter/psx-holy-bible/source/HOLY BIBLE FREE.fbx",
-                Description = "Тяжёлая книга о прощении. В Харлоу-Бей её носят не только для чтения." }
+            new Def { Id = "pills", Name = "Таблетки", Type = ItemType.Heal, Size = new Vector2Int(1, 1),
+                MaxStack = 3, Heal = 25f, Icon = "pills",
+                Model = "Assets/Models/Props/Misc/psx-motel-3d-pickups-full-pack/detailed/fbx/SM_Motel_PillBottle.fbx",
+                Description = "Блистер обезболивающих. Снимают боль на время." },
+            new Def { Id = "syringe", Name = "Шприц", Type = ItemType.Heal, Size = new Vector2Int(1, 1),
+                MaxStack = 1, Heal = 50f, Icon = "syringe",
+                Model = "Assets/Models/Props/Misc/PSX-Syringe/Syringe/Syringe.fbx",
+                Description = "Медицинский шприц. Обезболивающее для тяжёлых случаев." },
         };
 
         EnsureFolder(ItemsFolder);
@@ -106,17 +82,17 @@ public static class ItemAssetBuilder
 
     private static Sprite LoadIcon(string name)
     {
-        string path = $"{Icon64}/{name}.png";
+        string path = $"{IconFolder}/{name}.png";
         var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         if (tex == null) return null;
         return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
     }
 
-    // Иконки motel-пака импортированы как обычные текстуры — переводим их в Sprite (Single),
+    // Иконки предметов могут прийти как обычные текстуры — переводим их в Sprite (Single),
     // иначе в поле Icon спрайт не подставляется. Меши/текстуры моделей это не затрагивает.
     private static void EnsureSprite(string name)
     {
-        string path = $"{Icon64}/{name}.png";
+        string path = $"{IconFolder}/{name}.png";
         var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null) return;
 

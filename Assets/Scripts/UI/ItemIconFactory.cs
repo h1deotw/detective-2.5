@@ -497,13 +497,6 @@ public static class ItemIconFactory
                 return RevolverHud();
             case "cartridge":
                 return Cartridge();
-            case "shotgun":
-            case "weapon_shotgun":
-                return Shotgun();
-            case "kitchen_knife":
-            case "meyers_knife":
-                return Knife();
-            case "medkit":
             case "health_pack":
                 return Medkit();
             case "syringe":
@@ -513,15 +506,6 @@ public static class ItemIconFactory
             case "ammo_9mm":
             case "pistol_ammo":
                 return PistolAmmo();
-            case "ammo_12ga":
-            case "shotgun_ammo":
-                return ShotgunAmmo();
-            case "newspaper":
-                return Newspaper();
-            case "bible":
-                return Bible();
-            case "vhs_tape":
-                return VhsTape();
             case "gear":
                 return Gear();
             default:
@@ -635,44 +619,6 @@ public static class ItemIconFactory
         return s;
     }
 
-    // Дробовик: два ствола, деревянное цевьё и приклад, стальная коробка.
-    private static List<Shape> Shotgun()
-    {
-        var s = new List<Shape>();
-        s.Add(Cap(-0.92f, 0.28f, 0.22f, 0.22f, 0.062f, Mat.Steel));
-        s.Add(Cap(-0.92f, 0.12f, 0.22f, 0.08f, 0.058f, Mat.Steel));
-        s.Add(Cap(-0.62f, 0.06f, -0.10f, 0.03f, 0.10f, Mat.Wood));       // цевьё
-        s.Add(Box(0.32f, 0.10f, 0.18f, 0.19f, 0f, Mat.DarkSteel));       // коробка
-        s.Add(Cap(0.48f, 0.06f, 0.88f, -0.20f, 0.15f, Mat.Wood));        // приклад
-        s.Add(Box(0.94f, -0.26f, 0.05f, 0.16f, -32f, Mat.DarkSteel));    // затыльник
-        s.Add(Circle(0.30f, -0.20f, 0.13f, Mat.DarkSteel));              // скоба
-        s.Add(Sub(Circle(0.30f, -0.20f, 0.085f)));
-        s.Add(Cap(0.30f, -0.10f, 0.30f, -0.22f, 0.022f, Mat.Steel));     // спуск
-        s.Add(Box(-0.35f, 0.20f, 0.57f, 0.018f, -1f, Mat.DarkSteel, 1));  // планка
-        s.Add(Box(0.66f, -0.08f, 0.16f, 0.012f, -32f, Mat.DarkSteel, 1)); // текстура приклада
-        s.Add(Box(-0.36f, 0.045f, 0.22f, 0.012f, -3f, Mat.DarkSteel, 1)); // насечка цевья
-        return s;
-    }
-
-    // Нож: клинок-треугольник с остриём, латунная гарда, деревянная рукоять с заклёпками.
-    private static List<Shape> Knife()
-    {
-        var s = new List<Shape>();
-        Vector2 heelSpine = new Vector2(-0.18f, 0.06f);
-        Vector2 heelEdge = new Vector2(-0.24f, -0.26f);
-        Vector2 tip = new Vector2(0.88f, 0.42f);
-        s.Add(Tri(heelSpine, heelEdge, tip, Mat.Steel));                 // клинок
-        s.Add(Box(-0.21f, -0.10f, 0.055f, 0.24f, 35f, Mat.Brass));       // гарда
-        s.Add(Cap(-0.28f, -0.18f, -0.68f, -0.46f, 0.100f, Mat.Wood));    // рукоять
-        s.Add(Circle(-0.73f, -0.50f, 0.095f, Mat.DarkSteel));            // навершие
-        s.Add(Cap(-0.24f, -0.25f, 0.86f, 0.40f, 0.014f, Mat.White, 1));  // светлая кромка
-        s.Add(Cap(-0.18f, 0.06f, 0.86f, 0.42f, 0.016f, Mat.DarkSteel, 1));// обух
-        s.Add(Circle(-0.37f, -0.25f, 0.028f, Mat.Brass, 1));             // заклёпки
-        s.Add(Circle(-0.49f, -0.33f, 0.028f, Mat.Brass, 1));
-        s.Add(Circle(-0.61f, -0.41f, 0.028f, Mat.Brass, 1));
-        return s;
-    }
-
     // Аптечка: белый корпус, красный крест, металлическая крышка и замок.
     private static List<Shape> Medkit()
     {
@@ -741,42 +687,6 @@ public static class ItemIconFactory
             s.Add(Tri(new Vector2(x - 0.072f, 0.34f), new Vector2(x + 0.072f, 0.34f),
                       new Vector2(x, 0.66f), Mat.Steel));                // остриё
         }
-        return s;
-    }
-
-    // Патроны 12 калибра: три красные пластиковые гильзы с латунным донцем и капсюлем.
-    private static List<Shape> ShotgunAmmo()
-    {
-        var s = new List<Shape>();
-        for (int i = -1; i <= 1; i++)
-        {
-            float x = i * 0.38f;
-            float tilt = i * 4f;
-            s.Add(Box(x, 0.04f, 0.135f, 0.48f, tilt, Mat.Red));          // корпус гильзы
-            s.Add(Box(x, -0.36f, 0.145f, 0.14f, tilt, Mat.Brass));       // латунное донце
-            s.Add(Box(x, -0.45f, 0.100f, 0.030f, tilt, Mat.DarkSteel));  // капсюль
-            s.Add(Box(x, 0.45f, 0.118f, 0.055f, tilt, Mat.Red));         // завальцовка
-            s.Add(Box(x, 0.45f, 0.118f, 0.014f, tilt, Mat.Glyph, 1));    // линия завальцовки
-        }
-        return s;
-    }
-
-    // Газета: два сложенных листа, тёмная шапка заголовка, фото и колонки текста.
-    private static List<Shape> Newspaper()
-    {
-        var s = new List<Shape>();
-        s.Add(Box(0f, 0.02f, 0.70f, 0.52f, 6f, Mat.Paper));            // нижний лист
-        s.Add(Box(-0.02f, 0.02f, 0.68f, 0.50f, 0f, Mat.White));        // верхний лист
-        s.Add(Box(-0.02f, 0.38f, 0.46f, 0.075f, 0f, Mat.DarkSteel, 1));// шапка
-        s.Add(Box(-0.32f, 0.16f, 0.16f, 0.11f, 0f, Mat.Glyph, 1));     // фото
-        s.Add(Box(0.08f, 0.22f, 0.28f, 0.016f, 0f, Mat.Glyph, 1));     // колонки
-        s.Add(Box(0.08f, 0.15f, 0.28f, 0.016f, 0f, Mat.Glyph, 1));
-        s.Add(Box(0.08f, 0.08f, 0.20f, 0.016f, 0f, Mat.Glyph, 1));
-        s.Add(Box(-0.32f, -0.14f, 0.16f, 0.13f, 0f, Mat.Glyph, 1));
-        s.Add(Box(0.08f, -0.14f, 0.30f, 0.016f, 0f, Mat.Glyph, 1));
-        s.Add(Box(0.08f, -0.21f, 0.30f, 0.016f, 0f, Mat.Glyph, 1));
-        s.Add(Box(0.08f, -0.28f, 0.22f, 0.016f, 0f, Mat.Glyph, 1));
-        s.Add(Box(-0.32f, -0.36f, 0.30f, 0.016f, 0f, Mat.Glyph, 1));
         return s;
     }
 

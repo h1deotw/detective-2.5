@@ -23,5 +23,5 @@ MonoBehaviour:
   _maxStack: 1
   _healAmount: 0
   _ammoAmount: 0
-  _size: {x: 2, y: 2}
-  _model: {fileID: 919132149155446097, guid: 12e7ba79132230a46899afadd3de8a06, type: 3}
+  _size: {x: 2, y: 1}
+  _model: {fileID: 3316739640009234902, guid: 749e480368cc94b4b8fca8fcbfb827eb, type: 3}

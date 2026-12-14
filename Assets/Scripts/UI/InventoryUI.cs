@@ -41,8 +41,7 @@ public partial class InventoryUI : MonoBehaviour
 
     [Header("Содержимое слотов")]
     // Мастер-переключатель: true — иконки/превью у всех предметов.
-    // Сейчас false: иконка рисуется только у первого занятого слота (тест функционала).
-    [SerializeField] private bool _showItemIcons = false;
+    [SerializeField] private bool _showItemIcons = true;
 
     [Header("3D-превью")]
     [SerializeField] private bool _use3DPreview = true;

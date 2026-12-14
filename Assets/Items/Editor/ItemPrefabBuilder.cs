@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// Создаёт 10 префабов pickup-предметов в Assets/Prefabs/Items.
+// Создаёт префабы pickup-предметов в Assets/Prefabs/Items.
 // За основу берётся ObjectPrefab из EndlessExistence (EE_Object + ObjectContainer +
 // InteractionSensor), в него подставляется FBX-модель предмета и добавляется InventoryPickup
 // со ссылкой на ItemData. Запуск: Assets > Items > Build Item Prefabs.
@@ -14,16 +14,8 @@ public static class ItemPrefabBuilder
 
     private static readonly (string Id, string Model)[] Items =
     {
-        ("medkit", "Assets/Models/Props/Misc/psx-motel-3d-pickups-full-pack/detailed/fbx/SM_Motel_PillBottle.fbx"),
-        ("ammo_12ga", "Assets/Models/Weapons/12-buckshot-box-psx/source/12 buckshot Ammo box.fbx"),
         ("ammo_9mm", "Assets/Models/Weapons/9mm-ammobox-psx/source/9mm AmmoBox.fbx"),
-        ("revolver", "Assets/Models/Weapons/psx-revolver/source/Low Poly Revolver Practice.fbx"),
-        ("shotgun", "Assets/Models/Weapons/psx-shotgun/source/Shotgun.fbx"),
-        ("kitchen_knife", "Assets/Models/Weapons/psx-kitchen-knife/source/Kitchen Knife/Kitchen Knife.fbx"),
-        ("meyers_knife", "Assets/Models/Weapons/ps1-michael-myers-knife/source/ps1-meyers-knife-a.fbx"),
-        ("newspaper", "Assets/Models/Props/Clutter/psx-style-newspaper/source/Newspaper.fbx"),
-        ("vhs_tape", "Assets/Models/Props/Electronics/psx-vhs-tape/source/Vhs_Tape_FREE.fbx"),
-        ("bible", "Assets/Models/Props/Clutter/psx-holy-bible/source/HOLY BIBLE FREE.fbx")
+        ("revolver", "Assets/Prefabs/Items/Models/revolver.prefab")
     };
 
     [MenuItem("Assets/Items/Build Item Prefabs")]

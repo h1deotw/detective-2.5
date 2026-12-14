@@ -7,14 +7,30 @@ using UnityEngine.UI;
 // поэтому виден и при закрытом инвентаре; курсор не открывает и не блокирует.
 public partial class InventoryUI
 {
-    // Размеры в пространстве UiTheme.ReferenceResolution (2560x1440).
+    // Размеры в пространстве UiTheme.UiReferenceResolution (1920x1080).
     private const float HudSlotSize = 120f;
     private const float HudArrowWidth = 44f;
     private const float HudArrowHeight = 44f;
     private const float HudEdgeMargin = 56f;
     // Подпись HUD: тот же серый, что в референсе, без разрядки.
     private static readonly Color HudLabelColor = new Color32(0xC8, 0xC8, 0xC8, 0xFF);
-    private static readonly Color HudAmmoColor = new Color32(0xA0, 0xA0, 0xA0, 0xFF);
+    // Счётчик патронов и иконки блока оружия — серый референса (яркость ~173).
+    private static readonly Color HudAmmoColor = new Color32(0xAD, 0xAD, 0xAD, 0xFF);
+
+    // Блок оружия справа внизу — компактный виджет как в HUD-референсе 1312x133
+    // (пересчёт в 1920x1080: ×1.46): весь блок ~188x66, револьвер 120x61,
+    // патрон 7x18, текст 5/5 ~30pt.
+    private const float HudRevolverWidth = 120f;
+    private const float HudRevolverHeight = 61f;
+    private const float HudRevolverLeft = 68f;
+    private const float HudRevolverBottom = 5f;
+    private const float HudCartridgeWidth = 10f;
+    private const float HudCartridgeHeight = 23f;
+    private const float HudCartridgeLeft = 45f;
+    private const float HudCartridgeBottom = 2f;
+    private const float HudAmmoTextRight = 38f;
+    private const float HudAmmoTextBottom = 0f;
+    private const float HudAmmoFontSize = 30f;
 
     // Схематичные иконки HUD: заметно крупнее инвентарных, поэтому отдельные фигуры.
     private const string HudRevolverIconId = "revolver_hud";
@@ -204,7 +220,8 @@ public partial class InventoryUI
         return _triangleSprite;
     }
 
-    // Блок оружия справа: крупная иконка револьвера, ниже патроны и иконка патрона.
+    // Блок оружия справа внизу как на референсе: крупный револьвер, слева от него
+    // патрон и счётчик «5/5» на одном уровне с нижней частью ствола.
     private void BuildHudRevolver(Transform parent)
     {
         var cardObject = new GameObject("RevolverCard", typeof(RectTransform));
@@ -215,53 +232,55 @@ public partial class InventoryUI
         _hudRevolverCard.anchorMax = new Vector2(1f, 0f);
         _hudRevolverCard.pivot = new Vector2(1f, 0f);
         _hudRevolverCard.anchoredPosition = new Vector2(-HudEdgeMargin, HudEdgeMargin);
-        _hudRevolverCard.sizeDelta = new Vector2(360f, 120f);
+        _hudRevolverCard.sizeDelta = new Vector2(HudRevolverLeft + HudRevolverWidth,
+            HudRevolverHeight + HudRevolverBottom);
 
         var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         iconObject.transform.SetParent(cardObject.transform, false);
 
         RectTransform iconRect = iconObject.GetComponent<RectTransform>();
         iconRect.anchorMin = new Vector2(0f, 0f);
-        iconRect.anchorMax = new Vector2(1f, 1f);
-        iconRect.offsetMin = new Vector2(0f, 46f);
-        iconRect.offsetMax = Vector2.zero;
+        iconRect.anchorMax = new Vector2(0f, 0f);
+        iconRect.pivot = new Vector2(0f, 0f);
+        iconRect.anchoredPosition = new Vector2(HudRevolverLeft, HudRevolverBottom);
+        iconRect.sizeDelta = new Vector2(HudRevolverWidth, HudRevolverHeight);
 
         _hudRevolverIcon = iconObject.GetComponent<Image>();
         _hudRevolverIcon.raycastTarget = false;
         _hudRevolverIcon.preserveAspect = true;
-        _hudRevolverIcon.color = UiTheme.Text;
+        _hudRevolverIcon.color = HudAmmoColor;
         // Иконка рисуется в фоне; готовая подставится через RefreshHud по событию IconReady.
         if (ItemIconFactory.TryGet(HudRevolverIconId, out Sprite revolverIcon)) _hudRevolverIcon.sprite = revolverIcon;
 
-        // Патрон стоит вертикально над числом, справа от него — как на референсе.
+        // Патрон стоит вертикально над числом, слева под стволом — как на референсе.
         var cartridgeObject = new GameObject("Cartridge", typeof(RectTransform), typeof(Image));
         cartridgeObject.transform.SetParent(cardObject.transform, false);
 
         RectTransform cartridgeRect = cartridgeObject.GetComponent<RectTransform>();
-        cartridgeRect.anchorMin = new Vector2(1f, 0f);
-        cartridgeRect.anchorMax = new Vector2(1f, 0f);
-        cartridgeRect.pivot = new Vector2(1f, 0f);
-        cartridgeRect.sizeDelta = new Vector2(14f, 30f);
-        cartridgeRect.anchoredPosition = new Vector2(-8f, 4f);
+        cartridgeRect.anchorMin = new Vector2(0f, 0f);
+        cartridgeRect.anchorMax = new Vector2(0f, 0f);
+        cartridgeRect.pivot = new Vector2(0f, 0f);
+        cartridgeRect.sizeDelta = new Vector2(HudCartridgeWidth, HudCartridgeHeight);
+        cartridgeRect.anchoredPosition = new Vector2(HudCartridgeLeft, HudCartridgeBottom);
 
         _hudCartridgeIcon = cartridgeObject.GetComponent<Image>();
         _hudCartridgeIcon.raycastTarget = false;
         _hudCartridgeIcon.preserveAspect = true;
-        _hudCartridgeIcon.color = UiTheme.TextDim;
+        _hudCartridgeIcon.color = HudAmmoColor;
         if (ItemIconFactory.TryGet(HudCartridgeIconId, out Sprite cartridgeIcon)) _hudCartridgeIcon.sprite = cartridgeIcon;
 
         _hudAmmoText = CreateText("Ammo", cardObject.transform);
-        _hudAmmoText.fontSize = 26f;
+        _hudAmmoText.fontSize = HudAmmoFontSize;
         _hudAmmoText.fontStyle = FontStyles.Normal;
         _hudAmmoText.color = HudAmmoColor;
         _hudAmmoText.alignment = TextAlignmentOptions.BottomRight;
 
         RectTransform ammoRect = _hudAmmoText.rectTransform;
-        ammoRect.anchorMin = new Vector2(1f, 0f);
-        ammoRect.anchorMax = new Vector2(1f, 0f);
+        ammoRect.anchorMin = new Vector2(0f, 0f);
+        ammoRect.anchorMax = new Vector2(0f, 0f);
         ammoRect.pivot = new Vector2(1f, 0f);
-        ammoRect.sizeDelta = new Vector2(140f, 36f);
-        ammoRect.anchoredPosition = new Vector2(-28f, 0f);
+        ammoRect.sizeDelta = new Vector2(120f, 60f);
+        ammoRect.anchoredPosition = new Vector2(HudAmmoTextRight, HudAmmoTextBottom);
 
         _hudRevolverCard.gameObject.SetActive(false);
     }
@@ -326,6 +345,9 @@ public partial class InventoryUI
         int current = logic != null ? logic.InMagazine : 0;
         int max = logic != null ? logic.MagazineSize : 0;
         bool reloading = logic != null && logic.IsReloading;
+
+        // Пустой магазин и ноль патронов в инвентаре — показываем «0/0», а не «0/6».
+        if (current <= 0 && weapon.ReserveAmmo <= 0) max = 0;
 
         if (current == _hudAmmoCurrent && max == _hudAmmoMax && reloading == _hudReloading) return;
 

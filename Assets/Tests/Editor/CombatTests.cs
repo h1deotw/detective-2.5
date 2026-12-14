@@ -51,7 +51,27 @@ public class CombatTests
 
         Assert.IsTrue(logic.Tick(0.6f), "перезарядка должна завершиться");
         Assert.IsFalse(logic.IsReloading);
+        Assert.AreEqual(4, logic.InMagazine, "Tick не заполняет магазин сам — только завершает таймер");
+
+        // Патроны доливает контроллер из инвентаря через FillFromAmmo.
+        int loaded = logic.FillFromAmmo(available: 2);
+        Assert.AreEqual(2, loaded);
         Assert.AreEqual(6, logic.InMagazine);
+    }
+
+    [Test]
+    public void Reload_WithZeroAvailable_LeavesMagazineEmpty()
+    {
+        var logic = new WeaponLogic(magazineSize: 6, fireInterval: 0f, reloadTime: 1f);
+        for (int i = 0; i < 6; i++) Assert.IsTrue(logic.Fire(0f));
+        Assert.AreEqual(0, logic.InMagazine);
+
+        Assert.IsTrue(logic.TryStartReload());
+        Assert.IsTrue(logic.Tick(1f));
+
+        int loaded = logic.FillFromAmmo(available: 0);
+        Assert.AreEqual(0, loaded, "из нуля патронов в магазин ничего не попадает");
+        Assert.AreEqual(0, logic.InMagazine, "магазин остаётся пустым без патронов в инвентаре");
     }
 
     [Test]
@@ -78,15 +98,18 @@ public class CombatTests
     }
 
     [Test]
-    public void CompleteReloadImmediately_FillsMagazine()
+    public void CompleteReloadImmediately_EndsReload_ThenFillFromAmmoLoads()
     {
         var logic = new WeaponLogic(magazineSize: 5, fireInterval: 0f, reloadTime: 2f);
         logic.Fire(0f);
         logic.TryStartReload();
 
         logic.CompleteReloadImmediately();
-
         Assert.IsFalse(logic.IsReloading);
+        Assert.AreEqual(4, logic.InMagazine, "досрочное завершение не заполняет магазин само");
+
+        int loaded = logic.FillFromAmmo(available: 1);
+        Assert.AreEqual(1, loaded);
         Assert.AreEqual(5, logic.InMagazine);
     }
 

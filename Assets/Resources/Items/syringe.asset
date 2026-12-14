@@ -24,4 +24,4 @@ MonoBehaviour:
   _healAmount: 50
   _ammoAmount: 0
   _size: {x: 1, y: 1}
-  _model: {fileID: 0}
+  _model: {fileID: 919132149155446097, guid: 3bd8819b47748484793fb5489666bdde, type: 3}

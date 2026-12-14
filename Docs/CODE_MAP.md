@@ -5,7 +5,7 @@
 > `powershell -ExecutionPolicy Bypass -File .\Tools\Update-CodeMap.ps1`
 > Роль берётся из первой строки `//` в файле. Нет комментария → `—`.
 
-**Игровых типов:** 114 · **без описания:** 0 · **пути от Assets/**
+**Игровых типов:** 117 · **без описания:** 0 · **пути от Assets/**
 
 ## Editor
 
@@ -13,6 +13,8 @@
 |---|---|---|
 | `BuildPlayerAutoRig` | `Editor/BuildPlayerAutoRig.cs` | Завершениецель AutoRig-игрока: |
 | `InteractionSceneSetup` | `Editor/InteractionSceneSetup.cs` | Автоматическая настройка сцены для системы взаимодействия (Этап 2): |
+| `ItemMaterialSetup` | `Editor/ItemMaterialSetup.cs` | Приводит материалы импортированных FBX к URP Lit с правильными текстурами. |
+| `ItemModelPreviewRenderer` | `Editor/ItemModelPreviewRenderer.cs` | Рендерит 3D-модели всех ItemData в PNG-превью (изолированно, без правки открытой сцены). |
 | `ObjPlayerSetup` | `Editor/ObjPlayerSetup.cs` | Сборка игрока из Character.obj: |
 | `PrepareAutoRig` | `Editor/PrepareAutoRig.cs` | Подготовка Character.obj к AutoRig: |
 | `TempProportionBake` | `Editor/TempProportionBake.cs` | Временная утилита: перенос пропорций (из IdleGeneric.anim) на сырые mixamo-клипы подбора и смерти. |
@@ -21,8 +23,8 @@
 
 | Тип | Файл | Роль |
 |---|---|---|
-| `ItemAssetBuilder` | `Items/Editor/ItemAssetBuilder.cs` | Создаёт 10 ассетов ItemData с моделями, иконками и описаниями по брифу задачи 4 (хвост). |
-| `ItemPrefabBuilder` | `Items/Editor/ItemPrefabBuilder.cs` | Создаёт 10 префабов pickup-предметов в Assets/Prefabs/Items. |
+| `ItemAssetBuilder` | `Items/Editor/ItemAssetBuilder.cs` | Создаёт ассеты ItemData с моделями, иконками и описаниями по брифу задачи 4 (хвост). |
+| `ItemPrefabBuilder` | `Items/Editor/ItemPrefabBuilder.cs` | Создаёт префабы pickup-предметов в Assets/Prefabs/Items. |
 | `PickupClipBuilder` | `Items/Editor/PickupClipBuilder.cs` | Готовит клип подбора для аниматора игрока: Mixamo-клип (кости mixamorig:*) переносится |
 
 ## Scripts
@@ -51,7 +53,7 @@
 |---|---|---|
 | `DamageDealer` | `Scripts/Combat/DamageDealer.cs` | Переиспользуемые буферы: FixedUpdate не должен аллоцировать каждый тик. |
 | `ReloadMinigameLogic` | `Scripts/Combat/ReloadMinigameLogic.cs` | Чистая логика миниигры перезарядки (как в Silver Pine): бегунок ходит по кольцу 0..1, |
-| `WeaponController` | `Scripts/Combat/WeaponController.cs` | Оружие игрока: хитскан из центра камеры по ЛКМ, перезарядка по R (с миниигрой для |
+| `WeaponController` | `Scripts/Combat/WeaponController.cs` | Оружие игрока: хитскан из центра камеры по ЛКМ, перезарядка по R; оружие достаётся |
 | `WeaponData` | `Scripts/Combat/WeaponData.cs` | Настройки оружия как данные. Создаётся через Create > Combat > Weapon Data. |
 | `WeaponLogic` | `Scripts/Combat/WeaponLogic.cs` | Чистая логика оружия без MonoBehaviour: очередь выстрелов по fire rate, магазин, |
 
@@ -175,6 +177,7 @@
 
 | Тип | Файл | Роль |
 |---|---|---|
+| `DinerSceneBuilder` | `Scripts/Visual/Editor/DinerSceneBuilder.cs` | Сборка локации "забегаловка" в SampleScene из DinerDiorama.fbx и diner_manifest.json: |
 | `HumanoidContactSheet` | `Scripts/Visual/Editor/HumanoidContactSheet.cs` | Просмотр гуманоидов: каждой модели NPC-пака и игрока рендерит 4 ракурса |
 | `ImersaMaterialFactory` | `Scripts/Visual/Editor/ImersaMaterialFactory.cs` | Материалы Imersa: FBX отдаёт пустые URP/Lit с именами M_BK_*, |
 | `ModelAuditBaker` | `Scripts/Visual/Editor/ModelAuditBaker.cs` | Аудит моделей: пакетно рендерит все FBX из папки в сетку-скриншот и пишет отчёт. |

@@ -3,7 +3,12 @@ guid: d3346ff45e516014e97ae3fe7ee970be
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kitchen_Knife
+    second: {fileID: 2100000, guid: 8bf3c0c3d7cd0414d8cb3bc47f452cde, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

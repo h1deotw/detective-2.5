@@ -87,8 +87,21 @@ public class PlayerInteractor : MonoBehaviour
         if (blocked) SetFocus(null);
     }
 
+    // Ссылка на цель может устареть: объект уничтожили (например, подобрали предмет),
+    // а интерфейс не даёт сравнить её с null как UnityEngine.Object — проверяем явно.
+    private static bool IsAlive(IInteractable target)
+    {
+        if (target == null) return false;
+        if (target is Object unityObject) return unityObject != null;
+        return true;
+    }
+
     private void Update()
     {
+        // Сброс мёртвой цели до любых обращений к ней: иначе на следующем кадре
+        // до перерасчёта ближайшего объекта получим MissingReferenceException.
+        if (_focused != null && !IsAlive(_focused)) SetFocus(null);
+
         if (_inputBlocked)
         {
             SetFocus(null);
@@ -128,6 +141,12 @@ public class PlayerInteractor : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (_focused != null && !IsAlive(_focused))
+        {
+            SetFocus(null);
+            return;
+        }
+
         if (_prompt == null || !_prompt.gameObject.activeSelf || _focused == null) return;
 
         if (_camera == null) _camera = Camera.main;

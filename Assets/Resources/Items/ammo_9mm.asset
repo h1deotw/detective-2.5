@@ -21,8 +21,8 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 2936c48a6cc989e4994835ca34578b8c, type: 3}
   _type: 1
   _stackable: 1
-  _maxStack: 6
+  _maxStack: 4
   _healAmount: 0
   _ammoAmount: 4
-  _size: {x: 1, y: 1}
+  _size: {x: 2, y: 1}
   _model: {fileID: 919132149155446097, guid: e0132ab5b298af246a0db779e0aa7bc3, type: 3}

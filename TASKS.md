@@ -682,6 +682,26 @@
 - **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_0351_pickup_uninterruptible` (**16387 = 16387**, OK).
 - **Статус:** готово (ждёт просмотра пользователем).
 
+## 2026-12-14 — иконки 4 предметов 2×1, фикс подбора и нормализация выброшенных моделей
+
+- **Задача:** 4 иконки из `_previews/refs_uploads/ref_item_icons_4.webp`, блоки 2×1 для `revolver`/`ammo_9mm`, корректный выброс/подбор, нормальный вид модели на полу.
+- **Ошибка консоли при подборе:** `Assets/Scripts/Interaction/PlayerInteractor.cs` — `IsAlive(IInteractable)` проверяет живость Unity-объекта (интерфейс не сравнивается с `null`), мёртвая цель сбрасывается в `Update`/`LateUpdate` через `SetFocus(null)`.
+- **Модель выброшенного предмета:** `Assets/Scripts/Inventory/InventoryService.cs` — `SpawnWorldItem` сбрасывает local-трансформы модели, `NormalizeWorldModel` масштабирует до `_worldWeaponSize` **0.45**, `_worldAmmoSize` **0.2**, `_worldHealSize` **0.1**, `_worldMiscSize` **0.16**, центрует по XZ, ставит на пол; `BoxCollider` — по фактическим `Renderer.bounds`.
+- **Проверка:** Play Mode — выброс всех 4 предметов, подбор через `Interact`, возврат в инвентарь; консоль **0** ошибок/предупреждений. Размеры: `revolver` **0.45×0.08×0.24**, `ammo_9mm` **0.21×0.14×0.11**, `pills` **0.06×0.10×0.06**, `syringe` **0.04×0.01×0.09**. Скриншот: `_previews/dropped_items_04.png`.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_2013_drop_pickup_fix_world_normalize` (**16511 = 16511**, OK).
+- **Статус:** готово.
+
+## 2026-12-14 — нуар-улица: кобра-светильники, японский дом, парковка (Blender-превью)
+
+- **Задача:** довести ночную улицу в Blender до красивого кадра (Unity не источник истины): реалистичные американские кобра-светильники, японский дом на переднем плане, парковка у бордюра, разведённые задние дома.
+- **Сцена:** `%TEMP%\opencode\street_build.py` (бэкап сцены — `%TEMP%\opencode\street_scene.blend`), 2 общих кадра + 10 близких (`CLOSE_SHOTS`), 2560×1080 / 3000×1000, галерея `Docs/Previews/street_gallery.html` (`?v=8` / `?v=4`).
+- **Кобры:** вместо шаров-ламп — кронштейн-дуга к дороге, тёмный корпус-козырёк и янтарная полоска снизу (`AmberLamp`, `(1.0, 0.62, 0.28)`, энергия 950, cutoff 14 м) на каждом втором столбе (4 из 8: x = −44, −16, 30, 60); один ряд деревянных столбов высотой **7.2 м**, провода дугами.
+- **Дом и парковка:** `PSX Japanese House.fbx` на переднем плане (`x 21.7–30.3`, высота 7.8), Cottage убран; `Car_Ford`, `Car_Golf`, `Car_Pony` припаркованы в проулках; заборы отключены; 3 стоп-знака в кадре.
+- **Задний план:** `Back_Toko`, `Back_Pizza`, `Back_Lowpoly`, `Back_PSXHouse` разведены по X/Y без пересечения с передними домами.
+- **Файлы:** `Docs/Previews/street_game.png`, `street_full.png`, `street_close_*.png`, `_previews/renders/`, `C:\Users\h1deo\Downloads\detective_screens\`.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_2229_cobra_street_lamps_and_japanese_house` (**16515 = 16515**, OK).
+- **Статус:** готово.
+
 ## Параллельные задачи (с 12.12, демо к вторнику)
 
 > Распределение каналов — `Docs/PARALLEL_PLAN.md`. Запросы в редактор — `Docs/UNITY_QUEUE.md`.
@@ -692,3 +712,9 @@
 | Unity-канал (UI/визуал) | UI инвентаря + HUD, сцена, скриншоты, прогон тестов, билд | `Scripts/UI/InventoryUI*`, `Assets/Screenshots/**` | в работе |
 | Код-2 | Д3.3 интерактивные объекты + Д4.5 загадка из 3 улик | `Scripts/Interaction/Case*`, `CodeDoor.cs`, `Phone*.cs`, `MedkitCabinet.cs`, `Tests/Editor/CaseTests.cs` | ждёт запуска |
 | Код-3 | Д5.1 меню/пауза + Д5.2 рестарт + настройки громкости | `Scripts/UI/Pause*`, `Scripts/UI/Restart*`, `Tests/Editor/MenuTests.cs` | ждёт запуска |
+
+## 2026-12-14 — шаг 4: свет и материалы диорамы (итерация 5, ждёт отмашки)
+
+- **Сделано:** направления всех 46 ламп по `rot` манифеста (`BlenderLightDirection`/`OrientLight`), `AreaIntensityFactor` 0.065, тёплый `AmbientFillColor=(0.36,0.30,0.24)` Flat, фон `BackdropColor` только на камере, пост-грейд `postExposure=-0.20` / `contrast=0.12` / Bloom `1/0.30` / Neutral, оверрайды `FloorMat`/`CutFaceMat`/`WallMat`, 5 теней.
+- **Замеры FULL new|ref:** wide 16,11,8|19,16,12; booths 34,22,14|38,25,15; counter 33,23,16|40,29,19; exit 35,24,16|35,25,17; walk 24,16,11|20,14,9.
+- **Статус:** в работе; превью `?v=30`, бэкап/коммит/тег `v1.1` — после принятия.

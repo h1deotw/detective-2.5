@@ -37,6 +37,8 @@ public class ThirdPersonCamera : MonoBehaviour
     float baseHeight = 1f;  // рост модели при старте (для пересчёта при смене модели)
     // Кэш ссылки: GetComponent в LateUpdate каждый кадр не нужен.
     PlayerModelSwitcher _modelSwitcher;
+    // Первый LateUpdate ставит камеру сразу в целевую точку без плавного догона.
+    bool _snapped;
 
     void Start()
     {
@@ -91,8 +93,16 @@ public class ThirdPersonCamera : MonoBehaviour
             desiredPos = target.position + dir * dist + Vector3.up * hgt;
         }
 
-        // Плавно двигаемся к нужной точке (Lerp по времени)
-        transform.position = Vector3.Lerp(transform.position, desiredPos, followSmooth * Time.deltaTime);
+        // На первом кадре — жёсткий снап, дальше плавно (Lerp с ограничением t)
+        if (!_snapped)
+        {
+            transform.position = desiredPos;
+            _snapped = true;
+        }
+        else
+        {
+            transform.position = Vector3.Lerp(transform.position, desiredPos, Mathf.Clamp01(followSmooth * Time.deltaTime));
+        }
         // Поворот камеры никогда не меняется — она сохраняет угол из Scene View
     }
 }

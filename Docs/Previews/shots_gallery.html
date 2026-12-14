@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Новые близкие скрины — 5 зданий + Charger / Bin / Pole</title>
+<style>
+  :root{
+    --bg:#0f1116; --card:#171a22; --line:#262b36; --txt:#e6e9f0; --mut:#8d95a8;
+    --new:#3ddc84; --newbg:rgba(61,220,132,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:15px/1.45 "Segoe UI",Roboto,Arial,sans-serif;padding:28px 24px 64px}
+  h1{font-size:24px;margin:0 0 6px;font-weight:650;letter-spacing:.2px}
+  .sub{color:var(--mut);font-size:13.5px;margin:0 0 26px}
+  .sub b{color:#c9d1e0}
+  h2{font-size:16px;margin:34px 0 14px;color:#cfd6e6;font-weight:600;
+     border-left:3px solid #45506b;padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+        position:relative;display:flex;flex-direction:column}
+  .card img{display:block;width:100%;height:auto;background:#20242e}
+  .cap{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}
+  .cap .n{font-weight:600;font-size:14px}
+  .cap .id{color:var(--mut);font-size:12.5px}
+  .badge{position:absolute;top:10px;left:10px;z-index:2;
+         background:var(--newbg);color:var(--new);border:1px solid rgba(61,220,132,.45);
+         font:700 11px/1 "Segoe UI",sans-serif;letter-spacing:1.1px;
+         padding:6px 9px;border-radius:999px;backdrop-filter:blur(3px)}
+  .warn{color:#f2b44c;font-size:12px;padding:0 14px 12px}
+  .note{background:#141821;border:1px solid var(--line);border-radius:10px;
+        padding:14px 16px;margin:0 0 20px;font-size:13.5px;color:#c2c9d8}
+  .note code{background:#0d1017;border:1px solid #232936;border-radius:5px;
+             padding:2px 6px;font-size:12.5px;color:#9fd4a0}
+</style>
+</head>
+<body>
+
+<h1>Новые близкие скрины</h1>
+<p class="sub">Перерендер с исправленным кадрированием. Каждая плитка помечена бейджем <b>НОВОЕ</b>.</p>
+
+<div class="note">
+  <b>Вендинговый аппарат</b><br>
+  <code>Assets\Models\Props\Furniture\psx-vending-machine\source\cocacola vending machine.fbx</code><br>
+  Название: <b>cocacola vending machine</b>
+</div>
+
+<h2>Здания — 5 шт., 3 ракурса каждое</h2>
+<div class="grid">
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_b16.png?8" alt="16 lowpoly build">
+    <div class="cap"><span class="n">16. lowpoly build</span><span class="id">габарит 42 × 42 × 6.9</span></div></div>
+
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_b11.png?8" alt="11 Trailer Park">
+    <div class="cap"><span class="n">11. Trailer Park</span><span class="id">габарит 72.5 × 22.8 × 4.8</span></div></div>
+
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_b9.png?8" alt="9 Gas Station">
+    <div class="cap"><span class="n">9. Gas Station</span><span class="id">габарит 21.7 × 16.7 × 7.6</span></div></div>
+
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_b12.png?8" alt="12 Bus Stop">
+    <div class="cap"><span class="n">12. Bus Stop</span><span class="id">габарит 5.0 × 2.0 × 3.3</span></div>
+    <div class="warn">Белые панели — в FBX нет материалов на стекле/стойках</div></div>
+
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_b10.png?8" alt="10 Laundry">
+    <div class="cap"><span class="n">10. Laundry</span><span class="id">габарит 12.3 × 16.7 × 5.1</span></div>
+    <div class="warn">Стены без атласа — в FBX текстура не назначена</div></div>
+</div>
+
+<h2>Исправленные ассеты</h2>
+<div class="grid">
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_c8.png?8" alt="Dodge Charger">
+    <div class="cap"><span class="n">8. Dodge Charger</span><span class="id">текстура + непрозрачность</span></div></div>
+
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_p8.png?8" alt="Garbage Bin">
+    <div class="cap"><span class="n">8. Garbage Bin</span><span class="id">атлас с граффити возвращён</span></div></div>
+
+  <div class="card"><span class="badge">НОВОЕ</span>
+    <img src="shot_pole.png?8" alt="Electric Pole">
+    <div class="cap"><span class="n">Electric Pole</span><span class="id">дерево + траверса, высота 12.3</span></div></div>
+</div>
+
+</body>
+</html>

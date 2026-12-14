@@ -560,6 +560,24 @@ public class InventoryTests
     }
 
     [Test]
+    public void TryMove_RefusesPartialOverlapSwap_AndKeepsBothItems()
+    {
+        var inventory = new Inventory(16); // 4x4
+        ItemData revolver = CreateSized("revolver", 2, 1);
+        ItemData ammo = CreateSized("ammo", 2, 1);
+        inventory.Add(revolver, 1); // (0,0)-(1,0)
+        inventory.Add(ammo, 1);     // (2,0)-(3,0)
+
+        Assert.IsFalse(inventory.TryMove(0, 1, 0), "Цель (1,0)-(2,0) перекрывает старую область — обмен запрещён.");
+        Assert.IsFalse(inventory.CanMoveTo(0, 1, 0), "Проверка без изменений должна отказать так же.");
+        Assert.AreEqual(2, inventory.UsedSlotsCount, "Оба предмета на месте.");
+        Assert.AreSame(revolver, inventory.GetSlot(0).Item);
+        Assert.AreSame(revolver, inventory.GetSlot(1).Item, "Вторая ячейка револьвера не затёрта.");
+        Assert.AreSame(ammo, inventory.GetSlot(2).Item);
+        Assert.AreSame(ammo, inventory.GetSlot(3).Item, "Вторая ячейка патронов не затёрта.");
+    }
+
+    [Test]
     public void CanMoveTo_AllowsSwapOfSingleCellItemWithWideItem()
     {
         var inventory = new Inventory(16); // 4x4

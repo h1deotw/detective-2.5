@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Источник предметов для инвентаря. В первую очередь подхватывает ассеты ItemData из
-// Assets/Resources/Items (там лежат 10 боевых предметов с моделями, иконками и описаниями).
+// Assets/Resources/Items (там лежат боевые предметы с моделями, иконками и описаниями).
 // Если ассетов нет (например, проверка на пустом проекте) — создаёт простые демо-предметы,
 // чтобы инвентарь и подбор можно было проверить без сцены.
 public static class DemoItemFactory
@@ -27,9 +27,9 @@ public static class DemoItemFactory
             return _items;
         }
 
-        // Аптечка не стакается: в одном слоте максимум одна, иначе не видно, сколько
+        // Лечебные предметы не стакаются: в одном слоте максимум один, иначе не видно, сколько
         // осталось при 100% здоровья. Патроны по-прежнему стакаются.
-        _items.Add(Create("medkit", "Аптечка", ItemType.Heal, false, 1, 35f));
+        _items.Add(Create("pills", "Таблетки", ItemType.Heal, false, 3, 25f));
         _items.Add(Create("ammo_box", "Коробка патронов", ItemType.Ammo, true, 6, 0f, 12));
         _items.Add(Create("revolver", "Револьвер", ItemType.Weapon, false, 1));
 

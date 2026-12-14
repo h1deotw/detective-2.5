@@ -491,10 +491,13 @@ public sealed class Inventory
         return x >= 0 && y >= 0 && x + w <= _columns && y + h <= _rows;
     }
 
-    // Обмен двух блоков возможен, если ни одна ячейка их областей не занята третьим предметом.
+    // Обмен двух блоков возможен, если ни одна ячейка их областей не занята третьим предметом
+    // и целевая область не пересекается со старой: иначе MarkArea затёр бы часть блока.
     private bool CanSwapAreas(int tx, int ty, int tw, int th, int sx, int sy, int sw, int sh,
         InventorySlot source, InventorySlot other)
     {
+        if (tx < sx + sw && sx < tx + tw && ty < sy + sh && sy < ty + th) return false;
+
         for (int y = 0; y < th; y++)
         {
             for (int x = 0; x < tw; x++)

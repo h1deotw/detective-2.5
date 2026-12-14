@@ -34,7 +34,8 @@ public sealed class WeaponLogic
     public float ReloadProgress => _reloadTime <= 0f ? (_reloading ? 1f : 0f)
         : Mathf.Clamp01(_reloadTimer / _reloadTime);
 
-    // Продвигает таймеры. Возвращает true в кадр окончания перезарядки.
+    // Продвигает таймеры. Возвращает true в кадр окончания перезарядки: магазин
+    // сам не заполняется, вызывающий код доливает патроны через FillFromAmmo.
     public bool Tick(float deltaTime)
     {
         if (!_reloading || deltaTime <= 0f) return false;
@@ -44,7 +45,6 @@ public sealed class WeaponLogic
 
         _reloading = false;
         _reloadTimer = 0f;
-        _inMagazine = _magazineSize;
         return true;
     }
 
@@ -78,13 +78,13 @@ public sealed class WeaponLogic
         return true;
     }
 
-    // Досрочно завершает перезарядку (например, «идеальный» ввод в миниигре) с множителем времени.
+    // Досрочно завершает перезарядку (например, «идеальный» ввод в миниигре).
+    // Патроны доливает вызывающий код через FillFromAmmo, а не «из воздуха».
     public void CompleteReloadImmediately()
     {
         if (!_reloading) return;
         _reloading = false;
         _reloadTimer = 0f;
-        _inMagazine = _magazineSize;
     }
 
     // Заполняет магазин из найденного боезапаса. Принимает, сколько патронов доступно.
