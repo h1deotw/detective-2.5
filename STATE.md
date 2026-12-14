@@ -58,7 +58,7 @@
 ## Известные проблемы
 
 - **Компиляция чистая** (переделка UI): `InventoryUI` собран из partial-файлов, `BuildHud`/`RefreshHud`/`RefreshQuickSlots` на месте, остатков старого HUD (`_quickBarKey`, `SetQuickBarVisible`, `BuildQuickBar`) нет. Тесты после добивки иконок — не прогонялись.
-- **Релиз `v0.9` выпущен:** коммит `7fbf89b1` (ветка `feature_visual`), тег `v0.9`, Release https://github.com/h1deotw/detective-2.5/releases/tag/v0.9, бэкап `C:\Unity\_backups\Detective 2.5 d game\2026-12-13_1307_release_v0_9`. Следующий тег — `v1.0`.
+- **Релиз `v1.0` выпущен:** коммит `95e1c956` (ветка `feature_visual`), тег `v1.0`, Release https://github.com/h1deotw/detective-2.5/releases/tag/v1.0, бэкап `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_0351_pickup_uninterruptible`. Предыдущий релиз — `v0.9` (`7fbf89b1`). Следующий тег — `v1.1`.
 - **Слоты 1–3 = карточки 240×160** (стек 528, зазор 24, бейдж 28×28), компиляция чистая, но **скриншот не снят**: панель строится в рантайме, в edit mode её нет. Unity закрыта — перед проверкой открыть редактор вручную.
 - **Инструментарий в коммите:** `Tools/Update-CodeMap.ps1`, `Tools/Split-InventoryUI.ps1`, `Docs/CODE_MAP.md`, 6 partial-файлов `Scripts/UI/InventoryUI*.cs`.
 - `_ScreentoneOn: 1` в **22 материалах** — «грязь» на крупных плоскостях.
