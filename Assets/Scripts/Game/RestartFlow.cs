@@ -13,6 +13,18 @@ public class RestartFlow : MonoBehaviour
     // Выше паузы (200): смерть перекрывает любые панели.
     private const int CanvasSortingOrder = 250;
 
+    // Клип падения лежит в Resources, чтобы не править сцену и префаб.
+    private const string DeathClipResource = "Anim/PlayerMixamo/DeathBackwardsBaked";
+
+    // Насколько раньше конца клипа падения показываем надпись и затемнение.
+    private const float DeathScreenLeadTime = 1.5f;
+
+    // Клип падения подставляется в слот Idle: из этого состояния при Speed = 0
+    // нет переходов, поэтому падение не срезается локомоцией.
+    private const string IdleStateName = "Idle";
+    private const string IdleClipName = "IdleGeneric";
+    private const string SpeedParameter = "Speed";
+
     private readonly RestartSequence _sequence = new RestartSequence();
 
     private PlayerHealth _playerHealth;
@@ -95,15 +107,133 @@ public class RestartFlow : MonoBehaviour
     {
         if (_sequence.CurrentPhase != RestartSequence.Phase.Idle) return;
 
-        _sequence.BeginDeath();
+        StartCoroutine(DeathRoutine());
+    }
 
-        // Останавливаем бой: враги не должны добивать игрока под экраном смерти,
-        // а игрок не должен двигаться, пока висит надпись.
+    // Гибель: сначала падение (движение блокируем сразу), надпись и затемнение —
+    // в последние секунды клипа, заморозка мира — после того как падение досмотрено.
+    private IEnumerator DeathRoutine()
+    {
+        PlayerController controller = _playerHealth != null
+            ? _playerHealth.GetComponent<PlayerController>()
+            : null;
+        if (controller != null) controller.BeginExternalMove();
+
+        // Подбор мог держать подменённый контроллер: при выключении компонент
+        // вернёт базовый и срежет падение, поэтому гасим его заранее.
+        PickupAnimator pickup = _playerHealth != null ? _playerHealth.GetComponent<PickupAnimator>() : null;
+        if (pickup != null) pickup.enabled = false;
+
+        AnimationClip deathClip = Resources.Load<AnimationClip>(DeathClipResource);
+        Animator animator = ResolvePlayerAnimator();
+        float playLength = 0f;
+        if (animator != null && deathClip != null)
+        {
+            // Сначала даём локомотивации погасить Speed: переход Walk/Run → Idle
+            // иначе сбросит клип падения на обычный Idle.
+            yield return WaitForLocomotionStop(animator);
+            playLength = PlayDeathClip(animator, deathClip);
+        }
+
+        if (playLength <= 0f)
+        {
+            // Клипа падения нет — работаем как раньше: экран сразу, мир стоит.
+            _sequence.BeginDeath();
+            ShowDeathScreen();
+            ApplyOverlay();
+        }
+        else
+        {
+            // Ждём по прогрессу самого клипа, а не по таймеру: при просадке кадров
+            // Animator отстаёт от реального времени, и таймер показал бы надпись
+            // раньше, чем герой упадёт.
+            float showProgress = Mathf.Clamp01(1f - DeathScreenLeadTime / playLength);
+            yield return WaitForFallProgress(animator, showProgress, playLength);
+
+            _sequence.BeginDeath();
+            ShowDeathScreen();
+            ApplyOverlay();
+
+            // Досматриваем падение и только потом останавливаем время и бой.
+            yield return WaitForFallProgress(animator, 1f, playLength);
+        }
+
+        // Досмотрели падение — останавливаем время и бой. Если игрок успел нажать
+        // клавишу и ушёл в затемнение/перезагрузку, ничего не трогаем: иначе
+        // корутина выживет (объект DontDestroyOnLoad) и заморозит новую сцену.
+        if (_reloadInProgress || _sequence.CurrentPhase != RestartSequence.Phase.DeathScreen) yield break;
+
         Time.timeScale = 0f;
         AcquireInputLock();
-
-        ShowDeathScreen();
         ApplyOverlay();
+    }
+
+    // Ждёт, пока клип падения доиграет до доли progress (0..1). Страховка по
+    // реальному времени не даёт зависнуть, если Animator пропал или клип зациклился.
+    private static IEnumerator WaitForFallProgress(Animator animator, float progress, float clipLength)
+    {
+        float deadline = Time.realtimeSinceStartup + clipLength * 2f + 1f;
+
+        while (animator != null)
+        {
+            if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= progress) yield break;
+            if (Time.realtimeSinceStartup > deadline) yield break;
+            yield return null;
+        }
+    }
+
+    // Ждёт, пока контроллер погасит скорость (Speed → 0) после блокировки ввода.
+    // Без этого Animator ещё находится в Walk/Run и переход в Idle срезает падение.
+    private static IEnumerator WaitForLocomotionStop(Animator animator)
+    {
+        float deadline = Time.realtimeSinceStartup + 2f;
+
+        while (animator != null && animator.GetFloat(SpeedParameter) > 0.01f)
+        {
+            if (Time.realtimeSinceStartup > deadline) yield break;
+            yield return null;
+        }
+    }
+
+    // Подменяет клип Idle на клип падения и запускает Idle с нуля.
+    // Возвращает длительность падения; при неудаче — 0 (тогда экран смерти показывается сразу).
+    private float PlayDeathClip(Animator animator, AnimationClip deathClip)
+    {
+        RuntimeAnimatorController controller = animator.runtimeAnimatorController;
+        if (controller == null) return 0f;
+
+        AnimationClip idleClip = FindClipByName(controller, IdleClipName);
+        if (idleClip == null) return 0f;
+
+        var overrides = new AnimatorOverrideController(controller);
+        overrides[idleClip] = deathClip;
+        animator.runtimeAnimatorController = overrides;
+        // Страховка: с ненулевой скоростью локомоция снова уведёт из Idle.
+        animator.SetFloat(SpeedParameter, 0f);
+        animator.Play(IdleStateName, 0, 0f);
+
+        return deathClip.length;
+    }
+
+    // Ищет клип по имени среди клипов контроллера.
+    private static AnimationClip FindClipByName(RuntimeAnimatorController controller, string clipName)
+    {
+        foreach (AnimationClip clip in controller.animationClips)
+        {
+            if (clip != null && clip.name == clipName) return clip;
+        }
+        return null;
+    }
+
+    // Аниматор берём через свитчер модели, если он есть, иначе — по иерархии.
+    private Animator ResolvePlayerAnimator()
+    {
+        if (_playerHealth == null) return null;
+
+        var switcher = _playerHealth.GetComponent<PlayerModelSwitcher>();
+        if (switcher != null && switcher.ModelAnimator != null) return switcher.ModelAnimator;
+
+        return _playerHealth.GetComponentInChildren<Animator>();
     }
 
     // Новая сцена загружена: переподписываемся и проявляем картинку.

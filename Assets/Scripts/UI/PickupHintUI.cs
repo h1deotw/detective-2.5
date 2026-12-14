@@ -44,6 +44,8 @@ public class PickupHintUI : MonoBehaviour
         public Image Icon;
         public CanvasGroup Group;
         public float ExpiresAt;
+        // id предмета: по нему ловим событие готовности фоновой иконки.
+        public string ItemId;
     }
 
     private static Sprite _solidSprite;
@@ -83,11 +85,13 @@ public class PickupHintUI : MonoBehaviour
     private void OnEnable()
     {
         PickupEvent.ItemPickedUp += HandleItemPickedUp;
+        ItemIconFactory.IconReady += HandleIconReady;
     }
 
     private void OnDisable()
     {
         PickupEvent.ItemPickedUp -= HandleItemPickedUp;
+        ItemIconFactory.IconReady -= HandleIconReady;
     }
 
     private void OnDestroy()
@@ -100,24 +104,43 @@ public class PickupHintUI : MonoBehaviour
         if (item == null) return;
 
         string label = amount > 1 ? $"+ {item.DisplayName} x{amount}" : $"+ {item.DisplayName}";
-        Push(label, ResolveIcon(item), _holdTime);
+        // id передаём только когда иконку даст фабрика: запись с готовым ассетом подменять не нужно.
+        Push(label, ResolveIcon(item), _holdTime, item.Icon != null ? null : item.Id);
     }
 
-    // Иконка предмета: сначала ручная в ассете, затем нарисованная фабрикой.
+    // Иконка предмета: сначала готовая в ассете, затем нарисованная фабрикой.
     private static Sprite ResolveIcon(ItemData item)
     {
         if (item == null) return null;
-        Sprite icon = ItemIconFactory.Get(item.Id);
-        return icon != null ? icon : item.Icon;
+        if (item.Icon != null) return item.Icon;
+        ItemIconFactory.TryGet(item.Id, out Sprite icon);
+        return icon;
+    }
+
+    // Фабрика досчитала иконку в фоне: подменяем картинку у живых записей с тем же id.
+    private void HandleIconReady(string iconId)
+    {
+        for (int i = 0; i < _entries.Count; i++)
+        {
+            Entry entry = _entries[i];
+            if (entry.ItemId != iconId) continue;
+            if (!ItemIconFactory.TryGet(iconId, out Sprite icon) || icon == null) continue;
+
+            entry.Icon.sprite = icon;
+            entry.Icon.enabled = true;
+        }
     }
 
     // Добавляет запись в стек и ставит таймер жизни.
-    public void Push(string label) => Push(label, null, _holdTime);
+    public void Push(string label) => Push(label, null, _holdTime, null);
 
-    public void Push(string label, float holdSeconds) => Push(label, null, holdSeconds);
+    public void Push(string label, float holdSeconds) => Push(label, null, holdSeconds, null);
 
     // icon необязателен: подсказки без предмета (задачи, оружие) показываются без картинки.
-    public void Push(string label, Sprite icon, float holdSeconds)
+    public void Push(string label, Sprite icon, float holdSeconds) => Push(label, icon, holdSeconds, null);
+
+    // itemId нужен, чтобы дождаться фоновой иконки и подменить её без пересборки строки.
+    private void Push(string label, Sprite icon, float holdSeconds, string itemId)
     {
         if (string.IsNullOrEmpty(label)) return;
 
@@ -131,6 +154,7 @@ public class PickupHintUI : MonoBehaviour
 
         Entry entry = GetEntry();
         entry.Text.text = label;
+        entry.ItemId = itemId;
         entry.Icon.sprite = icon;
         entry.Icon.enabled = icon != null;
         entry.Group.alpha = 1f;

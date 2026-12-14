@@ -23,11 +23,11 @@ public class ItemIconTests
     {
         foreach (string id in KnownIds)
         {
-            Sprite sprite = ItemIconFactory.Get(id);
+            Sprite sprite = ItemIconFactory.GetProcedural(id);
             Assert.IsNotNull(sprite, "Нет иконки для " + id);
             Assert.IsNotNull(sprite.texture, "Нет текстуры для " + id);
-            Assert.AreEqual(128, sprite.texture.width);
-            Assert.AreEqual(128, sprite.texture.height);
+            Assert.AreEqual(256, sprite.texture.width);
+            Assert.AreEqual(256, sprite.texture.height);
         }
     }
 
@@ -36,7 +36,7 @@ public class ItemIconTests
     {
         foreach (string id in KnownIds)
         {
-            float coverage = Coverage(ItemIconFactory.Get(id));
+            float coverage = Coverage(ItemIconFactory.GetProcedural(id));
             Assert.Greater(coverage, 0.03f, id + ": силуэт пустой");
             Assert.Less(coverage, 0.80f, id + ": силуэт залит целиком");
         }
@@ -45,24 +45,24 @@ public class ItemIconTests
     [Test]
     public void UnknownIdReturnsNull()
     {
-        Assert.IsNull(ItemIconFactory.Get("unknown_item"));
-        Assert.IsNull(ItemIconFactory.Get(null));
-        Assert.IsNull(ItemIconFactory.Get(string.Empty));
+        Assert.IsNull(ItemIconFactory.GetProcedural("unknown_item"));
+        Assert.IsNull(ItemIconFactory.GetProcedural(null));
+        Assert.IsNull(ItemIconFactory.GetProcedural(string.Empty));
     }
 
     [Test]
     public void SameIdReturnsCachedSprite()
     {
-        Sprite first = ItemIconFactory.Get("revolver");
-        Sprite second = ItemIconFactory.Get("revolver");
+        Sprite first = ItemIconFactory.GetProcedural("revolver");
+        Sprite second = ItemIconFactory.GetProcedural("revolver");
         Assert.AreSame(first, second);
     }
 
     [Test]
     public void DifferentItemsProduceDifferentIcons()
     {
-        Sprite revolver = ItemIconFactory.Get("revolver");
-        Sprite shotgun = ItemIconFactory.Get("shotgun");
+        Sprite revolver = ItemIconFactory.GetProcedural("revolver");
+        Sprite shotgun = ItemIconFactory.GetProcedural("shotgun");
         Assert.AreNotSame(revolver, shotgun);
 
         Color32[] a = revolver.texture.GetPixels32();

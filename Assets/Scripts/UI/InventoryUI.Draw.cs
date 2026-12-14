@@ -260,18 +260,19 @@ public partial class InventoryUI
 
         preview.enabled = false;
 
-        Sprite customIcon = ItemIconFactory.Get(item.Id);
-        if (customIcon != null)
+        // Готовая иконка из ассета главнее: она не требует фонового расчёта и не подменяется позже.
+        if (item.Icon != null)
         {
-            icon.sprite = customIcon;
+            icon.sprite = item.Icon;
             icon.color = Color.white;
             icon.enabled = true;
             return;
         }
 
-        if (item.Icon != null)
+        // Иначе — процедурная иконка; пока фабрика рисует её в фоне, показываем плашку/превью.
+        if (ItemIconFactory.TryGet(item.Id, out Sprite customIcon))
         {
-            icon.sprite = item.Icon;
+            icon.sprite = customIcon;
             icon.color = Color.white;
             icon.enabled = true;
             return;

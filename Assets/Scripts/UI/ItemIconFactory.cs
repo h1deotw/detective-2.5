@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // Иконки предметов рисуются процедурно: SDF-силуэт в низком разрешении (64 px), три тона
@@ -17,6 +20,13 @@ public static class ItemIconFactory
     private static readonly Color32 OutlineColor = new Color32(0x30, 0x2E, 0x2A, 0xFF);
 
     private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
+    // Пиксели считаются в фоне: тяжёлый двойной цикл 256x256 не должен вешать кадр.
+    private static readonly ConcurrentQueue<PendingIcon> Completed = new ConcurrentQueue<PendingIcon>();
+    // Иконки, которые сейчас считаются в фоне. Трогается только с главного потока.
+    private static readonly HashSet<string> Pending = new HashSet<string>();
+    // Растёт при ClearCache: результаты фоновых задач прошлой «эпохи» отбрасываются.
+    private static int _generation;
+    private static MonoBehaviour _driver;
 
     private enum ShapeKind { Circle, Capsule, Box, Triangle }
 
@@ -83,8 +93,43 @@ public static class ItemIconFactory
         public bool Subtract;
     }
 
-    // Возвращает иконку для известного id либо null — тогда UI берёт спрайт из ассета.
+    // Готовый результат фонового расчёта: пиксели и границы обрезки. Unity-объектов здесь нет,
+    // поэтому структура безопасно ходит между потоками.
+    private sealed class PendingIcon
+    {
+        public string Id;
+        public Color32[] Pixels;
+        public Rect Bounds;
+        public int Generation;
+    }
+
+    // Событие срабатывает на главном потоке, когда иконка досчитана. UI перерисовывает
+    // только те элементы, чей id совпал, — без полной перестройки интерфейса.
+    public static event Action<string> IconReady;
+
+    // Готовый PNG из Resources грузится мгновенно — процедурный расчёт остаётся фолбэком.
+    private static Sprite LoadAsset(string itemId)
+    {
+        Sprite sprite = Resources.Load<Sprite>("UI/Icons/" + itemId);
+        if (sprite != null) Cache[itemId] = sprite;
+        return sprite;
+    }
+
+    // Синхронный расчёт: нужен тестам и редактору, где нет игрового цикла для Pump.
     public static Sprite Get(string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId)) return null;
+        if (Cache.TryGetValue(itemId, out Sprite cached) && cached != null) return cached;
+
+        Sprite asset = LoadAsset(itemId);
+        if (asset != null) return asset;
+
+        return GetProcedural(itemId);
+    }
+
+    // Расчёт без поиска в Resources: нужен тестам, чтобы проверять саму фабрику,
+    // даже когда рядом лежат запечённые PNG.
+    public static Sprite GetProcedural(string itemId)
     {
         if (string.IsNullOrEmpty(itemId)) return null;
         if (Cache.TryGetValue(itemId, out Sprite cached) && cached != null) return cached;
@@ -92,9 +137,57 @@ public static class ItemIconFactory
         List<Shape> shapes = BuildShape(itemId);
         if (shapes == null) return null;
 
-        Sprite sprite = Render(itemId, shapes);
+        Color32[] pixels = Rasterize(shapes, out Rect bounds);
+        Sprite sprite = CreateSprite(itemId, pixels, bounds);
         Cache[itemId] = sprite;
         return sprite;
+    }
+
+    // Запрашивает иконку без блокировки кадра. true — спрайт уже готов,
+    // false — либо его нет для этого id, либо он считается в фоне (придёт в IconReady).
+    public static bool TryGet(string itemId, out Sprite sprite)
+    {
+        sprite = null;
+        if (string.IsNullOrEmpty(itemId)) return false;
+        if (Cache.TryGetValue(itemId, out Sprite cached) && cached != null)
+        {
+            sprite = cached;
+            return true;
+        }
+
+        Sprite asset = LoadAsset(itemId);
+        if (asset != null)
+        {
+            sprite = asset;
+            return true;
+        }
+
+        // Вне Play Mode игрового цикла нет — считаем сразу, иначе иконка не появится никогда.
+        if (!Application.isPlaying)
+        {
+            sprite = Get(itemId);
+            return sprite != null;
+        }
+
+        if (Pending.Contains(itemId)) return false;
+
+        List<Shape> shapes = BuildShape(itemId);
+        if (shapes == null) return false;
+
+        int generation = _generation;
+        Pending.Add(itemId);
+        Task.Run(() =>
+        {
+            Color32[] pixels = Rasterize(shapes, out Rect bounds);
+            Completed.Enqueue(new PendingIcon
+            {
+                Id = itemId,
+                Pixels = pixels,
+                Bounds = bounds,
+                Generation = generation
+            });
+        });
+        return false;
     }
 
     // Освобождает созданные текстуры. Нужно тестам и смене набора предметов;
@@ -111,17 +204,57 @@ public static class ItemIconFactory
         }
 
         Cache.Clear();
+        Pending.Clear();
+        _generation++;
     }
 
-    private static void DestroyObject(Object target)
+    // Забирает готовые фоновые расчёты и создаёт из них текстуры.
+    // Вызывается драйвером раз в кадр — SetPixels32/Apply/Sprite.Create только здесь.
+    private static void Pump()
     {
-        if (Application.isPlaying) Object.Destroy(target);
-        else Object.DestroyImmediate(target);
+        while (Completed.TryDequeue(out PendingIcon done))
+        {
+            // Снимаем отметку всегда: иначе после ClearCache id остался бы «занятым» навсегда.
+            Pending.Remove(done.Id);
+            if (done.Generation != _generation) continue;
+            if (Cache.TryGetValue(done.Id, out Sprite existing) && existing != null) continue;
+
+            Sprite sprite = CreateSprite(done.Id, done.Pixels, done.Bounds);
+            Cache[done.Id] = sprite;
+            IconReady?.Invoke(done.Id);
+        }
+    }
+
+    // Скрытый объект-драйвер: без него некому дренировать очередь на главном потоке.
+    private sealed class Driver : MonoBehaviour
+    {
+        private void Update()
+        {
+            Pump();
+        }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void HookDriver()
+    {
+        // Проверяем по ссылке, а не по флагу: при выключенном domain reload объект уже мог быть уничтожен.
+        if (_driver != null) return;
+
+        var driverObject = new GameObject("[ItemIconFactory]") { hideFlags = HideFlags.HideAndDontSave };
+        UnityEngine.Object.DontDestroyOnLoad(driverObject);
+        _driver = driverObject.AddComponent<Driver>();
+    }
+
+    private static void DestroyObject(UnityEngine.Object target)
+    {
+        if (Application.isPlaying) UnityEngine.Object.Destroy(target);
+        else UnityEngine.Object.DestroyImmediate(target);
     }
 
     // ---- Растеризация ----
 
-    private static Sprite Render(string id, List<Shape> shapes)
+    // Чистая математика без Unity-объектов: считается в фоновом потоке.
+    private static Color32[] Rasterize(List<Shape> shapes, out Rect bounds)
     {
         var pixels = new Color32[Size * Size];
         float step = 2f / Size;
@@ -187,18 +320,8 @@ public static class ItemIconFactory
             }
         }
 
-        var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, true)
-        {
-            name = "ItemIcon_" + id,
-            filterMode = FilterMode.Trilinear,
-            wrapMode = TextureWrapMode.Clamp,
-            hideFlags = HideFlags.HideAndDontSave
-        };
-        texture.SetPixels32(pixels);
-        texture.Apply(true, false);
-
-        // Спрайт обрезается по границам рисунка: в UI он растягивается с preserveAspect,
-        // поэтому предмет занимает блок целиком, а не «висит» в центре квадратной иконки.
+        // Обрезка по границам рисунка: в UI спрайт растягивается с preserveAspect,
+        // поэтому предмет занимает блок целиком, а не «висит» в центре квадрата.
         int minX = Size, minY = Size, maxX = -1, maxY = -1;
         for (int y = 0; y < Size; y++)
         {
@@ -223,7 +346,23 @@ public static class ItemIconFactory
         maxX = Mathf.Min(Size - 1, maxX + pad);
         maxY = Mathf.Min(Size - 1, maxY + pad);
 
-        var bounds = new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+        bounds = new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+        return pixels;
+    }
+
+    // Создание текстуры и спрайта — только главный поток (Unity-объекты).
+    private static Sprite CreateSprite(string id, Color32[] pixels, Rect bounds)
+    {
+        var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, true)
+        {
+            name = "ItemIcon_" + id,
+            filterMode = FilterMode.Trilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        texture.SetPixels32(pixels);
+        texture.Apply(true, false);
+
         Sprite sprite = Sprite.Create(texture, bounds, new Vector2(0.5f, 0.5f), 100f);
         sprite.name = "ItemIcon_" + id;
         sprite.hideFlags = HideFlags.HideAndDontSave;

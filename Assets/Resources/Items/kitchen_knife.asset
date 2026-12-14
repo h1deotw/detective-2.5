@@ -17,7 +17,7 @@ MonoBehaviour:
   _description: "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0447\u0438\u0441\u0442\u044B\u0439
     \u0434\u043B\u044F \u043A\u0443\u0445\u043D\u0438, \u0433\u0434\u0435 \u0432\u0441\u0451
     \u043F\u043E\u0448\u043B\u043E \u043D\u0435 \u0442\u0430\u043A."
-  _icon: {fileID: 21300000, guid: 84a8d68455af75046b0b85ef75046122, type: 3}
+  _icon: {fileID: 21300000, guid: 3ec1bb6dc7501404aae0652415d0fc80, type: 3}
   _type: 0
   _stackable: 0
   _maxStack: 1

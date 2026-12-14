@@ -168,6 +168,7 @@ public partial class InventoryUI : MonoBehaviour
         _inventory = InventoryService.Instance.Inventory;
         if (_inventory != null) _inventory.Changed += HandleInventoryChanged;
         if (InventoryService.Instance != null) InventoryService.Instance.HandChanged += HandleHandChanged;
+        ItemIconFactory.IconReady += HandleIconReady;
         RefreshHud();
     }
 
@@ -175,6 +176,16 @@ public partial class InventoryUI : MonoBehaviour
     {
         if (_inventory != null) _inventory.Changed -= HandleInventoryChanged;
         if (InventoryService.Instance != null) InventoryService.Instance.HandChanged -= HandleHandChanged;
+        ItemIconFactory.IconReady -= HandleIconReady;
+    }
+
+    // Фабрика досчитала иконку в фоне: обновляем HUD, а открытый инвентарь — целиком,
+    // иначе ячейка осталась бы с временной плашкой до следующей перерисовки.
+    private void HandleIconReady(string iconId)
+    {
+        RefreshGearIcon();
+        RefreshHud();
+        if (_canvas != null && _canvas.gameObject.activeSelf) Refresh();
     }
 
     private void OnDestroy()

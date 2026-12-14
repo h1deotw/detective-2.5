@@ -85,6 +85,8 @@ public class DodgeController : MonoBehaviour
             return;
         }
 
+        // Движение сейчас внешнее (подбор, рестарт) — свой уворот не начинаем.
+        if (_controller.IsExternallyControlled) return;
         if (UiInputLock.Blocked) return;
         if (Keyboard.current == null) return;
         if (!Keyboard.current.spaceKey.wasPressedThisFrame) return;

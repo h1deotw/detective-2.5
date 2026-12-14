@@ -671,6 +671,17 @@
 - **Проверка:** компиляция чистая (**0** ошибок / **0** предупреждений, в консоли только старые `Destroy may not be called from edit mode` от билдеров). EditMode-прогон **132** теста, `ContextMenuLogicTests` зелёные, единственный фейл — `ItemIconTests.EveryKnownItemHasIcon` (128 vs 256, задача иконок).
 - **Не сделано:** скриншот меню — запрос в `Docs/UNITY_QUEUE.md` (`Assets/Screenshots/ui_context_menu.png`). Бэкап/коммит — по команде пользователя.
 
+## 2026-12-14 — анимации подбора и смерти на запечённых клипах
+
+- **Задача:** проигрывать запечённые клипы `PickUpBaked` и `DeathBackwardsBaked` на события, подбор должен переходить в `Idle` без рывка и не прерываться бегом/уворотом.
+- **Бейкер:** `Assets/Editor/TempProportionBake.cs` — пропорции PSX-скелета (`Arm` X +15°, `Neck` Y ×0.75 / X −10°, `Head` Y ×1.3333 / X +10°, `Spine` 0.96, `Spine1` 0.95, глубина корпуса `DepthEdit(0.92, 1.03, 1.04, 1.01, 1.05)`) переносятся в чужие клипы по `q_out = q_raw(t) × delta`, `delta = Inverse(q_raw_idle) × q_baked_idle`; позиция `Hips` — `pos_raw + (prefabRest − rawAtStartT)`. Кроп — отрезки `startT/endT`, хвост подмешивания добавляется **сверх** сырых отрезков (`span = rawSpan + tail`, вес `smoothstep`).
+- **Клипы:** `Assets/Resources/Anim/PlayerMixamo/PickUpBaked.anim` — **1.70 с** (отрезок 0.4–1.6 + `idleBlendTail 0.5`), `DeathBackwardsBaked.anim` — **4.60 с**. Конец подбора совпадает с `IdleGeneric` на **0.0°** по 10 костям; шов склейки 27° → **26.3°** (родной замах `RightArm` в `PickUp.fbx`). Дубли `.anim` из `Assets/Anim/PlayerMixamo/` удалены, FBX-исходники остались.
+- **Смерть:** `Assets/Scripts/Game/RestartFlow.cs` — клип ставится подменой состояния `Idle`, тайминги привязаны к `normalizedTime`, экран `Альфа 0.65` + «ВЫ ПОГИБЛИ» в последние ~1.5 с, после клипа `timeScale = 0`. Проверено в Play Mode при гибели на бегу.
+- **Непрерываемость подбора:** `Assets/Scripts/Interaction/PickupAnimator.cs` — убран досрочный выход по `Speed > 0.01`, на время клипа `PlayerController.BeginExternalMove()`/`EndExternalMove()` (флаг `_moveLocked`, отпускание в `RestoreController` и при отключении); `Assets/Scripts/Player/DodgeController.cs` — уворот не стартует при `IsExternallyControlled`.
+- **Проверка:** Play Mode — во время подбора `playing=True`, `moveLocked=True`, `external=True`, `Speed=0`, клип `PickUpBaked`; после — `IdleGeneric`, блокировка снята. Компиляция **0** ошибок.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_0351_pickup_uninterruptible` (**16387 = 16387**, OK).
+- **Статус:** готово (ждёт просмотра пользователем).
+
 ## Параллельные задачи (с 12.12, демо к вторнику)
 
 > Распределение каналов — `Docs/PARALLEL_PLAN.md`. Запросы в редактор — `Docs/UNITY_QUEUE.md`.

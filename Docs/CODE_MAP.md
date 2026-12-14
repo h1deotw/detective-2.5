@@ -5,7 +5,7 @@
 > `powershell -ExecutionPolicy Bypass -File .\Tools\Update-CodeMap.ps1`
 > Роль берётся из первой строки `//` в файле. Нет комментария → `—`.
 
-**Игровых типов:** 113 · **без описания:** 0 · **пути от Assets/**
+**Игровых типов:** 114 · **без описания:** 0 · **пути от Assets/**
 
 ## Editor
 
@@ -15,6 +15,7 @@
 | `InteractionSceneSetup` | `Editor/InteractionSceneSetup.cs` | Автоматическая настройка сцены для системы взаимодействия (Этап 2): |
 | `ObjPlayerSetup` | `Editor/ObjPlayerSetup.cs` | Сборка игрока из Character.obj: |
 | `PrepareAutoRig` | `Editor/PrepareAutoRig.cs` | Подготовка Character.obj к AutoRig: |
+| `TempProportionBake` | `Editor/TempProportionBake.cs` | Временная утилита: перенос пропорций (из IdleGeneric.anim) на сырые mixamo-клипы подбора и смерти. |
 
 ## Items/Editor
 

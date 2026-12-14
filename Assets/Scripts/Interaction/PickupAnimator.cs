@@ -14,7 +14,7 @@ using UnityEngine;
 public class PickupAnimator : MonoBehaviour
 {
     [Header("Анимация подбора")]
-    [Tooltip("Клип разового подбора (Lifting.fbx). Если пусто — подбор анимацией не сопровождается.")]
+    [Tooltip("Клип разового подбора (PickUpBaked). Если пусто — подбор анимацией не сопровождается.")]
     [SerializeField] private AnimationClip _pickupClip;
 
     [Tooltip("Длительность перехода в анимацию подбора (сек).")]
@@ -29,10 +29,10 @@ public class PickupAnimator : MonoBehaviour
     // Имя состояния локомоции, в которое переводим игрока на время подбора.
     private const string LocomotionStateName = "Idle";
     // Имя клипа, который лежит в слоте Idle: именно его подменяем на клип подбора.
-    private const string LocomotionClipName = "Idle_Loop";
+    private const string LocomotionClipName = "IdleGeneric";
     private const string SpeedParameter = "Speed";
     // Клип подбора лежит в Resources — грузим сами, чтобы не править сцену.
-    private const string PickupClipResource = "Items/Pickup_Lifting";
+    private const string PickupClipResource = "Anim/PlayerMixamo/PickUpBaked";
 
     private Animator _anim;
     private RuntimeAnimatorController _baseController;
@@ -40,6 +40,9 @@ public class PickupAnimator : MonoBehaviour
     private AnimationClip _originalIdleClip;
     private Coroutine _routine;
     private bool _playing;
+    private PlayerController _controller;
+    // true, если мы сами заблокировали движение (чтобы не отпустить чужую блокировку).
+    private bool _moveLocked;
 
     // Компонент ставится на игрока сам при загрузке сцены — сцену не правим.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -56,6 +59,7 @@ public class PickupAnimator : MonoBehaviour
         if (_pickupClip == null)
             _pickupClip = Resources.Load<AnimationClip>(PickupClipResource);
         _anim = ResolveAnimator();
+        _controller = GetComponent<PlayerController>();
         CacheBaseController();
     }
 
@@ -111,6 +115,8 @@ public class PickupAnimator : MonoBehaviour
         // Idle включается только при нулевой скорости: гасим параметр.
         _anim.SetFloat(SpeedParameter, 0f);
         _anim.Play(LocomotionStateName, 0, 0f);
+        // На время подбора движение заблокировано: анимацию нельзя прервать бегом или уворотом.
+        LockMovement(true);
 
         // Ждём полное проигрывание клипа с учётом скорости, плюс кадр на вход.
         // Считаем по реальному времени (unscaled): анимация не должна «залипать»,
@@ -119,8 +125,8 @@ public class PickupAnimator : MonoBehaviour
         float deadline = Time.realtimeSinceStartup + duration;
         while (Time.realtimeSinceStartup < deadline)
         {
-            // Игрок пошёл во время подбора — прерываем досрочно.
-            if (_anim == null || _anim.GetFloat(SpeedParameter) > 0.01f) break;
+            // Клип доигрывается до конца: движение заблокировано, ранних выходов нет.
+            if (_anim == null) break;
             yield return null;
         }
 
@@ -141,7 +147,27 @@ public class PickupAnimator : MonoBehaviour
             _anim.runtimeAnimatorController = _baseController;
             _anim.Play(LocomotionStateName, 0, 0f);
         }
+        LockMovement(false);
         _playing = false;
+    }
+
+    // Блокирует ввод и движение игрока на время подбора, затем отпускает.
+    private void LockMovement(bool locked)
+    {
+        if (_controller == null) return;
+
+        if (locked)
+        {
+            if (_moveLocked) return;
+            _controller.BeginExternalMove();
+            _moveLocked = true;
+        }
+        else
+        {
+            if (!_moveLocked) return;
+            _controller.EndExternalMove();
+            _moveLocked = false;
+        }
     }
 
     // Пересобрать кэш базового контроллера из текущей модели.

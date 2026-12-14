@@ -176,6 +176,11 @@ public partial class InventoryUI
         BuildGearButton(parent);
     }
 
+    private const string GearIconId = "gear";
+
+    // Кнопка настроек: её иконка готовится в фоне, поэтому ссылка живёт в поле.
+    private Image _gearImage;
+
     private void BuildGearButton(RectTransform parent)
     {
         var gearObject = new GameObject("GearButton", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -186,11 +191,19 @@ public partial class InventoryUI
 
         Image background = gearObject.GetComponent<Image>();
         // Иконка шестерёнки — общий генератор иконок: одна текстура вместо сборки из примитивов.
-        background.sprite = ItemIconFactory.Get("gear");
+        _gearImage = background;
+        RefreshGearIcon();
         background.color = UiTheme.TextDim;
         background.preserveAspect = true;
         background.raycastTarget = false;
         gearObject.GetComponent<Button>().targetGraphic = background;
+    }
+
+    // Дорисовывает шестерёнку, когда фабрика закончила её в фоне.
+    private void RefreshGearIcon()
+    {
+        if (_gearImage == null || _gearImage.sprite != null) return;
+        if (ItemIconFactory.TryGet(GearIconId, out Sprite gear)) _gearImage.sprite = gear;
     }
 
     // Поляроид слева: растровая рамка со скрепкой; окно рамки прозрачное, под ним лежит снимок.

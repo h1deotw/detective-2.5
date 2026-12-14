@@ -230,7 +230,8 @@ public partial class InventoryUI
         _hudRevolverIcon.raycastTarget = false;
         _hudRevolverIcon.preserveAspect = true;
         _hudRevolverIcon.color = UiTheme.Text;
-        _hudRevolverIcon.sprite = ItemIconFactory.Get(HudRevolverIconId);
+        // Иконка рисуется в фоне; готовая подставится через RefreshHud по событию IconReady.
+        if (ItemIconFactory.TryGet(HudRevolverIconId, out Sprite revolverIcon)) _hudRevolverIcon.sprite = revolverIcon;
 
         // Патрон стоит вертикально над числом, справа от него — как на референсе.
         var cartridgeObject = new GameObject("Cartridge", typeof(RectTransform), typeof(Image));
@@ -247,7 +248,7 @@ public partial class InventoryUI
         _hudCartridgeIcon.raycastTarget = false;
         _hudCartridgeIcon.preserveAspect = true;
         _hudCartridgeIcon.color = UiTheme.TextDim;
-        _hudCartridgeIcon.sprite = ItemIconFactory.Get(HudCartridgeIconId);
+        if (ItemIconFactory.TryGet(HudCartridgeIconId, out Sprite cartridgeIcon)) _hudCartridgeIcon.sprite = cartridgeIcon;
 
         _hudAmmoText = CreateText("Ammo", cardObject.transform);
         _hudAmmoText.fontSize = 26f;
@@ -278,8 +279,19 @@ public partial class InventoryUI
             if (slot != null && !slot.IsEmpty) hand = slot.Item;
         }
 
-        Sprite sprite = hand != null ? ItemIconFactory.Get(hand.Id) : null;
-        if (sprite == null && hand != null) sprite = hand.Icon;
+        Sprite sprite = null;
+        if (hand != null)
+        {
+            // Ассет главнее процедурной иконки — её не надо ждать.
+            sprite = hand.Icon;
+            if (sprite == null) ItemIconFactory.TryGet(hand.Id, out sprite);
+        }
+
+        // Хромированные иконки HUD рисуются в фоне тоже: подставляем, когда станут готовы.
+        if (_hudRevolverIcon != null && _hudRevolverIcon.sprite == null &&
+            ItemIconFactory.TryGet(HudRevolverIconId, out Sprite revolverIcon)) _hudRevolverIcon.sprite = revolverIcon;
+        if (_hudCartridgeIcon != null && _hudCartridgeIcon.sprite == null &&
+            ItemIconFactory.TryGet(HudCartridgeIconId, out Sprite cartridgeIcon)) _hudCartridgeIcon.sprite = cartridgeIcon;
 
         _hudHandIcon.sprite = sprite;
         _hudHandIcon.enabled = sprite != null;
