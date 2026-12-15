@@ -3,10 +3,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Ищет ближайший интерактивный объект в радиусе игрока, рисует ЕДИНУЮ подсказку [E]
-// чуть выше объекта и по нажатию E запускает взаимодействие. Объекты берутся из реестра
-// InteractableEvent, поиск по сцене не используется. Подсказка одна на всю игру —
-// предметы и NPC выглядят одинаково.
+// Ищет ближайший интерактивный объект в радиусе игрока, рисует ЕДИНУЮ подсказку над объектом
+// (круглый бейдж с клавишей E + подпись) и по нажатию E запускает взаимодействие. Объекты
+// берутся из реестра InteractableEvent, поиск по сцене не используется. Подсказка одна на всю
+// игру — предметы и NPC выглядят одинаково.
 [DefaultExecutionOrder(-50)]
 public class PlayerInteractor : MonoBehaviour
 {
@@ -17,7 +17,7 @@ public class PlayerInteractor : MonoBehaviour
 
     [Header("Поиск цели")]
     [Tooltip("Радиус, в котором ищется интерактивный объект вокруг игрока.")]
-    [SerializeField] private float _radius = 3f;
+    [SerializeField] private float _radius = 2f;
 
     [Tooltip("Как часто (сек) пересчитывать ближайший объект. Поиск каждый кадр не нужен.")]
     [SerializeField] private float _searchInterval = 0.1f;
@@ -26,23 +26,49 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private bool _autoCreate = true;
 
     [Header("Подсказка")]
-    [Tooltip("Префикс подсказки; подставляется перед меткой объекта.")]
-    [SerializeField] private string _promptPrefix = "[E] ";
-
     [Tooltip("Зазор над верхней гранью объекта, в мировых единицах.")]
     [SerializeField] private float _promptGap = 0.25f;
 
-    [Tooltip("Высота текста подсказки в мировых единицах.")]
-    [SerializeField] private float _promptSize = 0.22f;
+    [Tooltip("Высота текста подписи в мировых единицах.")]
+    [SerializeField] private float _promptSize = 0.24f;
 
-    [SerializeField] private Color _promptColor = new Color(0.92f, 0.92f, 0.88f, 1f);
+    [Tooltip("Диаметр круглого бейджа клавиши в мировых единицах.")]
+    [SerializeField] private float _badgeDiameter = 0.34f;
+
+    [Tooltip("Размер буквы клавиши внутри бейджа.")]
+    [SerializeField] private float _badgeLetterSize = 0.2f;
+
+    [Tooltip("Зазор между бейджем и подписью в мировых единицах.")]
+    [SerializeField] private float _labelGap = 0.1f;
+
+    [Tooltip("Цвет заливки круглого бейджа.")]
+    [SerializeField] private Color _badgeColor = new Color(0.596f, 0.592f, 0.608f, 1f);
+
+    [Tooltip("Цвет буквы клавиши на бейдже.")]
+    [SerializeField] private Color _badgeLetterColor = new Color(0.1f, 0.08f, 0.08f, 1f);
+
+    [Tooltip("Цвет подписи рядом с бейджем.")]
+    [SerializeField] private Color _promptColor = new Color(0.784f, 0.8f, 0.824f, 1f);
+
+    [Tooltip("Цвет тени под подписью для читаемости на любом фоне.")]
+    [SerializeField] private Color _promptShadowColor = new Color(0f, 0f, 0f, 0.5f);
+
+    [Tooltip("Смещение тени подписи вниз в мировых единицах.")]
+    [SerializeField] private float _promptShadowOffset = 0.015f;
+
     [SerializeField] private int _promptSortingOrder = 10;
 
     private Transform _player;
     private IInteractable _focused;
     private bool _inputBlocked;
 
-    private TextMeshPro _prompt;
+    private Transform _promptRoot;
+    private SpriteRenderer _badge;
+    private TextMeshPro _badgeLetter;
+    private TextMeshPro _promptLabel;
+    private TextMeshPro _promptShadow;
+    private Texture2D _badgeTexture;
+    private Sprite _badgeSprite;
     private Camera _camera;
     private readonly List<Renderer> _focusRenderers = new List<Renderer>(8);
     private float _nextSearchTime;
@@ -77,7 +103,9 @@ public class PlayerInteractor : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        if (_prompt != null) Destroy(_prompt.gameObject);
+        if (_promptRoot != null) Destroy(_promptRoot.gameObject);
+        if (_badgeSprite != null) Destroy(_badgeSprite);
+        if (_badgeTexture != null) Destroy(_badgeTexture);
     }
 
     // Блокировка ввода на время диалога: цель и подсказка гаснут, E не срабатывает.
@@ -147,14 +175,14 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        if (_prompt == null || !_prompt.gameObject.activeSelf || _focused == null) return;
+        if (_promptRoot == null || !_promptRoot.gameObject.activeSelf || _focused == null) return;
 
         if (_camera == null) _camera = Camera.main;
         if (_camera == null) return;
 
         // Подсказка всегда над объектом и лицом к камере.
-        _prompt.transform.position = GetPromptPosition();
-        _prompt.transform.rotation = _camera.transform.rotation;
+        _promptRoot.position = GetPromptPosition();
+        _promptRoot.rotation = _camera.transform.rotation;
     }
 
     // Игрок ищется не чаще интервала поиска, пока не найден; дальше ссылка кэшируется.
@@ -210,15 +238,44 @@ public class PlayerInteractor : MonoBehaviour
     private void UpdatePrompt()
     {
         bool show = _focused != null && _focused.CanInteract;
-        if (show && _prompt == null) BuildPrompt();
-        if (_prompt == null) return;
+        if (show && _promptRoot == null) BuildPrompt();
+        if (_promptRoot == null) return;
 
         if (show)
         {
-            _prompt.text = _promptPrefix + _focused.Prompt;
-            _prompt.transform.position = GetPromptPosition();
+            // Буква бейджа следует за назначенной клавишей взаимодействия.
+            _badgeLetter.text = _interactKey == Key.None ? string.Empty : _interactKey.ToString();
+            string label = _focused.Prompt ?? string.Empty;
+            _promptLabel.text = label;
+            _promptShadow.text = label;
+            LayoutPrompt(label);
+            _promptRoot.position = GetPromptPosition();
         }
-        _prompt.gameObject.SetActive(show);
+        _promptRoot.gameObject.SetActive(show);
+    }
+
+    // Раскладка виджета по горизонтали: бейдж + зазор + подпись, центр всей группы
+    // совпадает с точкой над объектом, чтобы подсказка не съезжала при смене текста.
+    private void LayoutPrompt(string label)
+    {
+        float diameter = Mathf.Max(0.05f, _badgeDiameter);
+        float gap = Mathf.Max(0f, _labelGap);
+        float labelWidth = _promptLabel.GetPreferredValues(label).x;
+        float totalWidth = diameter + gap + labelWidth;
+        float left = -totalWidth * 0.5f;
+
+        Vector3 badgePos = new Vector3(left + diameter * 0.5f, 0f, 0f);
+        _badge.transform.localPosition = badgePos;
+        _badgeLetter.transform.localPosition = badgePos;
+        _badgeLetter.rectTransform.sizeDelta = new Vector2(diameter, diameter);
+
+        float labelX = left + diameter + gap;
+        // Ширина rect = ширине текста, pivot слева по центру: Left-выравнивание начинается ровно в labelX.
+        var labelSize = new Vector2(labelWidth, _promptSize * 2f);
+        _promptLabel.rectTransform.sizeDelta = labelSize;
+        _promptShadow.rectTransform.sizeDelta = labelSize;
+        _promptLabel.transform.localPosition = new Vector3(labelX, 0f, 0f);
+        _promptShadow.transform.localPosition = new Vector3(labelX, -_promptShadowOffset, 0f);
     }
 
     // Верхняя грань объекта: берём максимум по всем рендерикам, чтобы подсказка
@@ -244,15 +301,104 @@ public class PlayerInteractor : MonoBehaviour
         return position;
     }
 
+    // Собирает виджет подсказки кодом: круглый бейдж клавиши + подпись с тенью.
     private void BuildPrompt()
     {
-        var go = new GameObject("InteractPrompt");
-        _prompt = go.AddComponent<TextMeshPro>();
-        _prompt.fontSize = _promptSize;
-        _prompt.color = _promptColor;
-        _prompt.alignment = TextAlignmentOptions.Center;
-        _prompt.enableWordWrapping = false;
-        _prompt.sortingOrder = _promptSortingOrder;
-        go.SetActive(false);
+        var root = new GameObject("InteractPrompt");
+        _promptRoot = root.transform;
+
+        _badgeSprite = CreateCircleSprite(64);
+        var badgeGo = new GameObject("Badge");
+        badgeGo.transform.SetParent(_promptRoot, false);
+        _badge = badgeGo.AddComponent<SpriteRenderer>();
+        _badge.sprite = _badgeSprite;
+        _badge.color = _badgeColor;
+        _badge.sortingOrder = _promptSortingOrder;
+        // Шейдер с ZTest Always держит бейдж поверх игрока, при этом виджет остаётся
+        // привязан к объекту и не «едет» за игроком по глубине.
+        Shader badgeOverlay = Shader.Find("Darkwood/AlwaysOnTopSprite");
+        if (badgeOverlay != null)
+        {
+            _badge.sharedMaterial = new Material(badgeOverlay);
+        }
+        badgeGo.transform.localScale = Vector3.one * _badgeDiameter;
+
+        _badgeLetter = CreatePromptText("Key", _badgeLetterSize, _badgeLetterColor,
+            TextAlignmentOptions.Center, _promptSortingOrder + 1);
+        _badgeLetter.transform.SetParent(_promptRoot, false);
+
+        _promptShadow = CreatePromptText("LabelShadow", _promptSize, _promptShadowColor,
+            TextAlignmentOptions.Left, _promptSortingOrder + 1);
+        _promptShadow.transform.SetParent(_promptRoot, false);
+
+        _promptLabel = CreatePromptText("Label", _promptSize, _promptColor,
+            TextAlignmentOptions.Left, _promptSortingOrder + 2);
+        _promptLabel.transform.SetParent(_promptRoot, false);
+
+        root.SetActive(false);
+    }
+
+    private static TextMeshPro CreatePromptText(string name, float size, Color color,
+        TextAlignmentOptions alignment, int sortingOrder)
+    {
+        var go = new GameObject(name);
+        TextMeshPro text = go.AddComponent<TextMeshPro>();
+        // В мировом пространстве TMP fontSize задаётся в пунктах: 10 пунктов ≈ 1 мировая единица.
+        text.fontSize = size * 10f;
+        text.color = color;
+        text.alignment = alignment;
+        text.enableWordWrapping = false;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.sortingOrder = sortingOrder;
+        ApplyAlwaysOnTopShader(text);
+
+        // В world-space TMP rect по умолчанию большой и из-за выравнивания текст уезжает от точки.
+        // Задаём rect точечно: Center — квадрат по бейджу, Left — полоса от левого края (pivot 0, 0.5).
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = alignment == TextAlignmentOptions.Center ? new Vector2(0.5f, 0.5f) : new Vector2(0f, 0.5f);
+        rect.sizeDelta = Vector2.zero;
+        return text;
+    }
+
+    // Копия шрифтового материала с overlay-шейдером (ZTest Always): текст подсказки
+    // всегда поверх сцены и игрока, даже если объект ближе к камере, чем игрок.
+    private static void ApplyAlwaysOnTopShader(TextMeshPro text)
+    {
+        Shader shader = Shader.Find("TextMeshPro/Distance Field Overlay");
+        if (shader == null || text.fontSharedMaterial == null) return;
+
+        var material = new Material(text.fontSharedMaterial) { shader = shader };
+        text.fontSharedMaterial = material;
+    }
+
+    // Процедурная текстура круга с сглаженными краями: не тянет ассеты и не зависит от сцены.
+    private static Sprite CreateCircleSprite(int size)
+    {
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            name = "InteractPromptCircle",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        var pixels = new Color32[size * size];
+        float center = size * 0.5f;
+        float radius = center - 1f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x + 0.5f - center;
+                float dy = y + 0.5f - center;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                float alpha = Mathf.Clamp01(radius - dist + 0.5f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 }

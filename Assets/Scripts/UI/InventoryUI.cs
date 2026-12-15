@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Панель инвентаря. Создаётся целиком в рантайме, поэтому сцену и префабы править не нужно.
@@ -168,6 +169,9 @@ public partial class InventoryUI : MonoBehaviour
         if (_inventory != null) _inventory.Changed += HandleInventoryChanged;
         if (InventoryService.Instance != null) InventoryService.Instance.HandChanged += HandleHandChanged;
         ItemIconFactory.IconReady += HandleIconReady;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+        BindPlayerHealth();
+        RefreshHealthTicket();
         RefreshHud();
     }
 
@@ -176,6 +180,8 @@ public partial class InventoryUI : MonoBehaviour
         if (_inventory != null) _inventory.Changed -= HandleInventoryChanged;
         if (InventoryService.Instance != null) InventoryService.Instance.HandChanged -= HandleHandChanged;
         ItemIconFactory.IconReady -= HandleIconReady;
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        UnbindPlayerHealth();
     }
 
     // Фабрика досчитала иконку в фоне: обновляем HUD, а открытый инвентарь — целиком,
@@ -192,6 +198,7 @@ public partial class InventoryUI : MonoBehaviour
         if (Instance == this) Instance = null;
 
         if (_playerController != null) _playerController.enabled = true;
+        if (_isOpen) UiInputLock.Release();
         LockCursorBack();
 
         foreach (var kv in _previewCache)

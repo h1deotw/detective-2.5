@@ -702,6 +702,15 @@
 - **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_2229_cobra_street_lamps_and_japanese_house` (**16515 = 16515**, OK).
 - **Статус:** готово.
 
+### 2026-12-14 — стоп-знаки №15 «Stop Sign FREE» (Blender-превью, финал)
+
+- **Задача:** заменить процедурные стоп-знаки на готовые текстурированные модели из ассетов; пользователь выбрал **№15 «Stop Sign FREE»** (`Assets\Models\Building\psx-stop-sign\source\stop Sign FREE.fbx` + текстуры `stop sign.png`, `sto2sign.png`, `stopsteel.png`) для всех 3 знаков (x ≈ −22, +27, −30) вместо Zenthrall.
+- **Исправлено:** знаки уезжали на −1.16 м по X и +4 м по Y — `stop_sign()` центрирует по мировому `world_bounds`; лицевая сторона (local +Z → world −Y после поворота `rotation_euler.z = 180°`) смотрит в камеру, чистый STOP без белого клина (дефект UV тыла `lambert33`/`sto2sign.png`).
+- **Сравнение:** `Docs\Previews\street_sign_cmp_zenthrall.png` — Zenthrall PSX с одной камеры (для истории); в галерее `street_gallery.html` блок «Стоп-знаки крупным планом — сравнение» (`?v=7` для знаков, `?v=10` общие, `?v=6` близкие).
+- **Файлы:** `Docs\Previews\street_sign_*.png`, `street_sign_cmp_zenthrall.png`, `street_gallery.html`, копии в `_previews\renders\` и `C:\Users\h1deo\Downloads\detective_screens\`.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-14_2345_stop_signs_model_15` (**16515 = 16515**, OK).
+- **Статус:** готово.
+
 ## Параллельные задачи (с 12.12, демо к вторнику)
 
 > Распределение каналов — `Docs/PARALLEL_PLAN.md`. Запросы в редактор — `Docs/UNITY_QUEUE.md`.
@@ -718,3 +727,79 @@
 - **Сделано:** направления всех 46 ламп по `rot` манифеста (`BlenderLightDirection`/`OrientLight`), `AreaIntensityFactor` 0.065, тёплый `AmbientFillColor=(0.36,0.30,0.24)` Flat, фон `BackdropColor` только на камере, пост-грейд `postExposure=-0.20` / `contrast=0.12` / Bloom `1/0.30` / Neutral, оверрайды `FloorMat`/`CutFaceMat`/`WallMat`, 5 теней.
 - **Замеры FULL new|ref:** wide 16,11,8|19,16,12; booths 34,22,14|38,25,15; counter 33,23,16|40,29,19; exit 35,24,16|35,25,17; walk 24,16,11|20,14,9.
 - **Статус:** в работе; превью `?v=30`, бэкап/коммит/тег `v1.1` — после принятия.
+
+## 2026-12-15 — баги 1–4, HUD по референсу, блокировка действий при открытом инвентаре
+
+- **Задача:** исправить баги 1–4 (обмен с пересечением, автоперезаряд/`0/0`, `Q`-доставание револьвера, лампы под потолком), довести блок оружия HUD до референса и заблокировать геймплейные действия при открытом инвентаре.
+- **Баги 1–3:** `Assets/Scripts/Inventory/Inventory.cs` — `CanSwapAreas` запрещает частичное пересечение областей (тест `InventoryTests.TryMove_RefusesPartialOverlapSwap_AndKeepsBothItems`); `Assets/Scripts/Combat/WeaponLogic.cs` / `WeaponController.cs` — убран автоперезаряд, HUD при `0/0` показывает `0/0`, убраны `qKey`/`ToggleWeapon`/`FindFirstWeapon`/`PushHint`; тесты в `Assets/Tests/Editor/CombatTests.cs`.
+- **Лампы:** `Pendant0.y = 0.8`, `L_PendantSpot0.y = 2.342` (+0.6 м), 15 объектов на месте, сцена `SampleScene.unity` сохранена.
+- **HUD:** `Assets/Scripts/UI/InventoryUI.Hud.cs` — убран TMP `Plus` (крестик); `HudSlotSize` **120 → 96**, стрелки **44**, `HudRevolverLeft` **68 → 60**, `HudAmmoTextRight` **38 → 40**, `HudCartridgeLeft` **45 → 44**, `HudCartridgeHeight` **23 → 24**, `HudCartridgeBottom` **2 → 0**, `HudAmmoTextBottom` **0 → −6**, высота текста `Ammo` **60 → 40**, `HudAmmoFontSize=30`. Скриншот `Assets/Screenshots/screenshot-20261215-025225.png`.
+- **Блокировка инвентаря:** `Assets/Scripts/UI/InventoryUI.State.cs` — `SetOpen` занимает/освобождает `UiInputLock`; `InventoryUI.Keyboard.cs` — ввод инвентаря проходит при своём замке (`!_isOpen`); `InventoryUI.cs` — `OnDestroy` отпускает замок; `InventoryContextMenu.cs` — ПКМ-меню работает внутри инвентаря. При открытом инвентаре не работают `E`, движение, присед, рывок, стрельба, `Z`, подсказки.
+- **Проверка:** компиляция **0** ошибок; Play Mode — `UiInputLock.Blocked = true` при открытии инвентаря, цель `PlayerInteractor` сброшена, после закрытия замок снят; EditMode-тесты **134 / 134 passed**.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0317_bugs_fix_hud_inventory_input_lock` (**16517 = 16517**, OK).
+- **Статус:** готово.
+
+## 2026-12-15 — подсказка интерактива: бейдж E, якорь над объектом, AlwaysOnTop
+
+- **Задача:** довести world-space подсказку взаимодействия (круглый бейдж `E` + подпись над объектом) до вида по референсу и убрать эффект «тянущейся за игроком» надписи при беге.
+- **Виджет:** `Assets/Scripts/Interaction/PlayerInteractor.cs` — бейдж и подпись уменьшены на 15%: `_badgeDiameter` **0.34**, `_badgeLetterSize` **0.20**, `_labelGap` **0.10**; размер шрифта TMP `size * 10`; подпись — метки интерактива («Подобрать» / «Использовать» / `_promptLabel`).
+- **Фикс «тянущейся» надписи:** убрано поле `_promptDepthOffset` и Z-прижимание к игроку — подсказка жёстко привязана к объекту (`GetPromptPosition`), `_radius` **3 → 2**. Поверх сцены и игрока: новый шейдер `Assets/Shaders/Core/AlwaysOnTopSprite.shader` (`Darkwood/AlwaysOnTopSprite`, `ZTest Always`, `ZWrite Off`) назначается `_badge.sharedMaterial` в `BuildPrompt`; `ApplyAlwaysOnTopShader(TextMeshPro)` копирует `fontSharedMaterial` с шейдером `TextMeshPro/Distance Field Overlay` для текста и тени (`CreatePromptText`).
+- **Проверка:** компиляция **0** ошибок; Play Mode (`SampleScene`) — подсказка над кубом, текст поверх игрока: `Assets/Screenshots/screenshot-20261215-041548.png`; пользователь принял. Временный `Assets/Scripts/TempPromptProbe.cs` удалён; `Tools/Update-CodeMap.ps1` — **117** игровых типов, **0** без описания.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0425_interaction_prompt_anchor_overlay_radius2` (**16549 = 16549**, OK).
+- **Статус:** готово.
+
+## 2026-12-15 — бумажка здоровья на поляроиде: три состояния по HP
+
+- **Задача:** заменить старую зелёную записку здоровья на поляроиде тремя рваными бумажками по доле HP: **75–100%** — зелёная, **50–75%** — жёлтая, **< 50%** — красная.
+- **Спрайты:** из референса `_previews/refs_uploads/15.12_health_status_papers_reference.png` нарезаны `Tools/Slice-HealthNotes.py` три PNG **1185×234** в `Assets/Resources/UI/Inventory/`: `health_note_green.png` (GUID `f762583089904452bc4ec3e6e36274f8`), `health_note_yellow.png` (`82e0e99e83924a38a210acf20cc9ffba`), `health_note_red.png` (`6639037bd72e417a85c5a9059ebef2cd`), Sprite, `alphaIsTransparency`, без мипмапов; старый `health_note.png` и `.meta` удалены (ссылок в сценах/префабах не было).
+- **Логика:** `Assets/Scripts/UI/HealthTicketState.cs` — `enum HealthTicketKind { Green, Yellow, Red }`, `Evaluate(current, max)`: `>= 75%` — `Green`, `>= 50%` — `Yellow`, иначе `Red`; при `max <= 0` или `current <= 0` — `Red`. Тесты `Assets/Tests/Editor/HealthTicketTests.cs` (6 EditMode-тестов на границы).
+- **UI:** `Assets/Scripts/UI/InventoryUI.Build.cs` — кэш трёх спрайтов (`LoadHealthSprite`), `HealthSpritePrefix = "UI/Inventory/health_note_"`, `HealthAspectFallback = 234f / 1185f`, поле `_healthTicketImage`, `BindPlayerHealth`/`UnbindPlayerHealth`/`HandleSceneLoaded`/`RefreshHealthTicket`/`ApplyHealthTicket`; `Assets/Scripts/UI/InventoryUI.cs` — подписка на `OnPlayerDamaged`/`OnPlayerHealed`/`OnPlayerDied` и `SceneManager.sceneLoaded` в `OnEnable`/`OnDisable`; без игрока держится красная бумажка. Ширина **313** прежняя, высота **≈61.8** по аспекту растра.
+- **Проверка:** компиляция **0** ошибок; EditMode-тесты **140 / 140 passed**; Play Mode (`SampleScene`): 100 HP — `health_note_green`, 75 HP — `health_note_green`, 74 HP — `health_note_yellow`, 50 HP — `health_note_yellow`, 49 HP — `health_note_red`, лечение 49→50 — `health_note_yellow`, 74→75 — `health_note_green`. Скриншоты трёх состояний: `Assets/Screenshots/screenshot-20261215-043940.png`, `screenshot-20261215-044005.png`, `screenshot-20261215-044023.png`; монтаж `_previews/health_tickets_playmode.png`. `Tools/Update-CodeMap.ps1` — **119** игровых типов, **0** без описания.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0441_health_ticket_colors` (**16563 = 16563**, OK); ротация — оставлены **2** последних бэкапа (`-Keep 2`).
+- **Статус:** готово.
+
+## 2026-12-15 — восстановление `NPC_OldMan` и `Test_Hazard` в `SampleScene`
+
+- **Задача:** вернуть в `SampleScene` NPC с диалогом (`NPC_OldMan`) и объект урона (`Test_Hazard`), пропавшие при незакоммиченной перестройке сцены; оба должны быть отдельными перемещаемыми корнями рядом с игроком.
+- **NPC:** корень `NPC_OldMan` в `(-1.30, 0, 0.60)`, поворот `(0, 130.24, 0)` к игроку; `BoxCollider` center `(0, 0.9, 0)` size `(0.8, 1.8, 0.8)`; `Assets/Scripts/Dialogue/DialogueInteractable.cs` — `_dialogue = Assets/Dialogue/Dialogue_OldMan.asset`, `_promptLabel = "Поговорить"`. Визуал — дочерний `Visual` (Capsule mesh, без `CapsuleCollider`, localPos `(0, 0.9, 0)`, scale `(0.7, 0.9, 0.7)`, материал `Assets/Materials/Diner/WallMat.mat` вместо `M_PSX_Character_Matte.mat`, который давал белую нечитаемую текстуру).
+- **Объект урона:** корень `Test_Hazard` в `(0.9, 0.5, 0.9)`, Cube scale 1, материал `Assets/Materials/Test_Hazard_Mat.mat`; `BoxCollider` trigger, center 0 / size 1; `Assets/Scripts/Combat/DamageDealer.cs` — **25** урона, кулдаун **0.5 с**, `destroyOnHit = false` (как в `HEAD`).
+- **Проверка в Play Mode:** подсказка `[E] Поговорить` над NPC, `DialogueInteractable.CanInteract = true`; `Interact()` открывает диалог (`DialogueRunner.IsOpen = true`), UI показывает реплику и **3** кнопки; выбор 0 → терминальная реплика → `Continue()` закрывает. Игрок в `Test_Hazard` за ~2 с потерял 100 → 0 HP (25 × 4 тика / 0.5 с, урон смертельный). Консоль — **0** ошибок/предупреждений. Скриншоты `Assets/Screenshots/screenshot-20261215-045624.png`, `screenshot-20261215-045704.png`; кроп `_previews/crop_npc_hazard_check.png`.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0457_restore_npc_hazard` (**16569 = 16569**, OK); ротация `-Keep 2` (оставлены `2026-12-15_0441_health_ticket_colors` и новый).
+- **Статус:** готово.
+
+## 2026-12-15 — туалет забегаловки: оригинальная планировка + близкие кадры оригинала
+
+- **Задача:** отдельная сцена туалета по оригинальной геометрии `DINER.fbx` (стены, пол, кабинки, раковины на родных координатах), дверь-переход `[E]` из зала; близкие кадры туалета в исходном состоянии модели.
+- **Сделано:** `Tools/Blender/toilet_diorama.py` — сцена туалета (срез передней стены/потолка в обзоре, холодный флуоресцент, 4 кадра `t_overview`/`t_cubicles`/`t_sink`/`t_door`, 1600×900, Cycles CPU 48); `Tools/Blender/toilet_original.py` — 3 близких кадра оригинала без правок модели (`orig_cubicles`, `orig_sink`, `orig_room`). `Tools/Blender/diorama.py` — дверь-переход `WC` в зале, 4 кадра зала. PNG в `_previews/toilet_preview/`, `Docs/Previews/`, `_previews/diner_preview/`; блоки в `Docs/Previews/street_gallery.html` и `_previews/diner_preview/index.html` (`?v=3`, оригинальные `?v=4`).
+- **Проверка:** пользователь принял все кадры; `.blend` не сохранён; Unity-редактор не затрагивался.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0617_toilet_original_layout` (**16584 = 16584**, OK); ротация `-Keep 5`.
+- **Статус:** готово.
+
+## 2026-12-15 — инвентарь: раскладка поляроида, записки и быстрых слотов + портрет героя в поляроиде
+
+- **Задача:** сделать записку здоровья читаемой под поляроидом (контраст, увеличение поляроида, сдвиг быстрых слотов) и вставить присланный портрет героя в пустое окно поляроида вместо заглушки «ПОРТРЕТ».
+- **Записка здоровья:** `Tools/Slice-HealthNotes.py` — усилен контраст `health_note_green/yellow/red.png` (**1185×234**), тинт в UI белый (`HealthTint = Color.white`).
+- **Раскладка:** `Assets/Scripts/UI/InventoryUI.Build.cs` — поляроид **408×509** (+12% от **364×454**), `PolaroidX=0.0527`, `PolaroidY=0.0770`; записка шириной **360** (было **404**): `HealthX=0.0652`, `HealthY=0.5622`, `HealthWidth=360` → в рантайме **360×71.1**, поляроид выступает на **24 px** с каждой стороны, зазор **15 px** от рамки; быстрые слоты сдвинуты на **+80 px**: `QuickColumnX=0.2990` (≈**574 px**). Play Mode: `Polaroid:408x509@101.2 y=961.5`, `HealthTicket:360x71.1@x=125.2`, `QuickSlots:282x385@574`. Скриншот `Assets/Screenshots/inventory_layout_check2.png`.
+- **Портрет:** исходник `_previews/refs_uploads/15.12_detective_portrait_ref.jpg` (**858×1280**), кроп под пропорции окна `Polaroid/Photo` **`(35, 95) → (770, 840)` = 735×745** (белых пикселей по краям кропа **0%**), приглушение красок — насыщенность ×**0.72**, яркость ×**0.92** (скрипт `%TEMP%\opencode\make_portrait.py`). Ассет `Assets/Resources/UI/Inventory/detective_portrait.png` импортирован как Sprite (Single, mipmap off). `InventoryUI.Build.cs` — `PortraitSpritePath = "UI/Inventory/detective_portrait"`, кэш `_portraitSprite`, в `BuildPortrait` под `Photo` — `CreateSpriteBlock("Portrait", photo, portrait, Color.white)`; если спрайт не найден, остаётся прежняя надпись «ПОРТРЕТ».
+- **Проверка:** компиляция **0** ошибок; Play Mode (`SampleScene`) — портрет заполняет окно, 0 ошибок/предупреждений в консоли; скриншоты `Assets/Screenshots/inventory_portrait_check.png` (исходная яркость), `inventory_portrait_check2.png` (приглушённый, принят). EditMode-тесты **140/140** (после `HealthTicketState`).
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0625_inventory_portrait_and_dialogue_input_lock` (**16587 = 16587**, OK, общий с задачей блокировки ввода в диалоге); ротация `-Keep 2`.
+- **Статус:** готово.
+
+## 2026-12-15 — блокировка инвентаря во время диалога и Esc-закрытие диалога
+
+- **Задача:** во время диалога нельзя открывать инвентарь и использовать быстрые слоты; `Esc` сначала закрывает диалог, а повторное нажатие открывает меню паузы.
+- **Код:** `Assets/Scripts/UI/InventoryUI.Keyboard.cs` — в `Update` добавлен ранний выход `if (DialogueRunner.IsOpen) return;` после проверки `UiInputLock.Blocked`. `Assets/Scripts/UI/PauseMenu.cs` — в `Update` запрет открытия паузы при `DialogueRunner.IsOpen`. `Assets/Scripts/UI/DialogueUI.cs` — событие `CancelRequested` и обработка `escapeKey.wasPressedThisFrame` (до ветки `_allowContinue`). `Assets/Scripts/Dialogue/DialoguePresenter.cs` — подписка `_ui.CancelRequested += OnCancelRequested`, метод вызывает `DialogueRunner.Instance.EndDialogue()`.
+- **Проверка:** компиляция **0** ошибок; консоль Unity — **0** записей; поведение принято пользователем в Play Mode. `Tools/Update-CodeMap.ps1`: **119** типов, **0** без описания.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0625_inventory_portrait_and_dialogue_input_lock` (**16587 = 16587**, OK); ротация `-Keep 2`, удалены `2026-12-15_0457_restore_npc_hazard` и `2026-12-15_0441_health_ticket_colors`.
+- **Статус:** готово.
+
+## 2026-12-15 - Главное меню, оптимизация и Windows-сборка
+
+- **Задача:** стартовое главное меню (по стилю `PauseMenu`) + оптимизация настроек сборки и ресурсов без удаления ассетов/изменения визуала, Windows-билд в `Builds/Windows`.
+- **Главное меню:** `Assets/Scripts/UI/MainMenu.cs`, `MainMenu.Build.cs`, `MainMenu.Settings.cs` — `Bootstrap` при `buildIndex == 0` (`DontDestroyOnLoad`), заголовок «ХАРЛОУ-БЕЙ», кнопки «Продолжить / Настройки / Выход»; «Настройки» — 3 ползунка громкости как в паузе, `Esc` — назад; «Продолжить» закрывает меню и запускает геймплей (`Time.timeScale = 1`, `CursorLockMode.Locked`, музыка стоп); «Выход» — `Application.Quit()` / `EditorApplication.isPlaying = false`. `UiInputLock`, затемнение `UiTheme.Overlay` alpha **0.75**.
+- **Оптимизация:** 11 треков >500 КБ в `Assets/Resources/Audio` (`rain_loop`, `amb_diner`, `amb_street`, `menu_theme`, 4 радио, `breath`, `low_hp`, `typewriter`) — `AudioImporter.quality = 0.5`, `loadType = CompressedInMemory`, `SaveAndReimport()`; `PlayerSettings.SetManagedStrippingLevel(Standalone, Low)`. Файлы не удалялись.
+- **Сборка:** `Assets/Editor/BuildGame.cs` — `[MenuItem("Build/Windows Build")]`, сцены из `EditorBuildSettings`, `BuildPipeline.BuildPlayer` (`Builds/Windows/Detective.exe`, `StandaloneWindows64`, `CompressWithLz4HC`). Результат: `Builds/Windows` **110 файлов / 105.9 МБ** (старая `Build/` **201 файл / 163.4 МБ**, не тронута). Архив `Builds/Windows.zip` **59.6 МБ**.
+- **Проверка:** компиляция 0 ошибок; Play Mode — меню/настройки/«Продолжить»/Esc-пауза без конфликтов, скриншоты `Assets/Screenshots/15.12_main_menu_check.png`, `15.12_main_menu_settings_check.png`; билд запущен — меню «ХАРЛОУ-БЕЙ», музыка `menu_theme`, кнопки, геймплей на фоне, `Player.log` без ошибок (только служебные d3d12/curl строки).
+- **Теги:** `v1.1` уже существует на `8a3ee7f3`; следующий свободный — **`v1.2`**. Коммит/пуш/тег/Release не делались.
+- **Бэкап:** `C:\Unity\_backups\Detective 2.5 d game\2026-12-15_0707_main_menu_and_windows_build`; **16599 = 16599**, OK; ротация `-Keep 2`, удалён `2026-12-15_0617_toilet_original_layout`.
+- **Статус:** готово.

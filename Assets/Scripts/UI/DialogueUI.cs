@@ -33,6 +33,8 @@ public class DialogueUI : MonoBehaviour
     public event Action<int> ChoiceSelected;
     // Игрок просит закрыть финальную реплику.
     public event Action ContinueRequested;
+    // Игрок закрывает диалог целиком (Esc).
+    public event Action CancelRequested;
 
     private Canvas _canvas;
     private RectTransform _panel;
@@ -98,6 +100,13 @@ public class DialogueUI : MonoBehaviour
         if (Time.frameCount == _openedFrame) return;
 
         Keyboard keyboard = Keyboard.current;
+
+        // Esc закрывает диалог целиком; следующее нажатие Esc уже откроет паузу.
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+        {
+            CancelRequested?.Invoke();
+            return;
+        }
 
         if (_allowContinue)
         {

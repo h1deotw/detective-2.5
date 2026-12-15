@@ -54,13 +54,8 @@ public partial class InventoryUI
 
         // Иконка занимает блок почти целиком: спрайт обрезан по границам рисунка,
         // preserveAspect держит пропорции предмета (1x2 и 2x2 не растягиваются).
-        RectTransform iconRect = icon.rectTransform;
-        iconRect.anchorMin = Vector2.zero;
-        iconRect.anchorMax = Vector2.one;
-        iconRect.pivot = new Vector2(0.5f, 0.5f);
-        iconRect.offsetMin = new Vector2(4f, 4f);
-        iconRect.offsetMax = new Vector2(-4f, -4f);
-        iconRect.anchoredPosition = Vector2.zero;
+        // Поворот касается только иконки/превью; надпись количества лежит отдельно в блоке.
+        ApplyItemOrientation(icon.rectTransform, preview.rectTransform, slot.Rotated, width, height, 4f);
 
         // Иконки/превью: у всех при _showItemIcons, иначе только у первого занятого слота (тест).
         bool showContent = _showItemIcons || index == FindFirstUsedCell();
@@ -251,6 +246,27 @@ public partial class InventoryUI
         rect.anchorMax = Vector2.one;
         rect.offsetMin = new Vector2(inset, inset);
         rect.offsetMax = new Vector2(-inset, -inset);
+    }
+
+    // Поворачивает иконку и превью предмета вместе с его размещением: для повёрнутого
+    // слота прямоугольник меняет ширину с высотой и крутится на 90° вокруг центра.
+    private static void ApplyItemOrientation(RectTransform iconRect, RectTransform previewRect, bool rotated,
+        float width, float height, float iconInset)
+    {
+        ApplyOrientation(iconRect, rotated, width, height, iconInset);
+        if (previewRect != null) ApplyOrientation(previewRect, rotated, width, height, 4f);
+    }
+
+    private static void ApplyOrientation(RectTransform rect, bool rotated, float width, float height, float inset)
+    {
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        float w = Mathf.Max(0f, width - inset * 2f);
+        float h = Mathf.Max(0f, height - inset * 2f);
+        rect.sizeDelta = rotated ? new Vector2(h, w) : new Vector2(w, h);
+        rect.localRotation = rotated ? Quaternion.Euler(0f, 0f, 90f) : Quaternion.identity;
     }
 
     // Выбирает, чем показать предмет: 3D-превью (модель) → спрайт-иконка → цветная плашка.

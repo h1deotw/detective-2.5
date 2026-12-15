@@ -420,13 +420,13 @@ public class InventoryTests
     }
 
     [Test]
-    public void DefaultInventory_IsFourByFour_SixteenCells()
+    public void DefaultInventory_IsSixByFive_ThirtyCells()
     {
         var inventory = new Inventory();
 
-        Assert.AreEqual(16, inventory.Capacity);
-        Assert.AreEqual(4, inventory.Columns);
-        Assert.AreEqual(4, inventory.Rows);
+        Assert.AreEqual(30, inventory.Capacity);
+        Assert.AreEqual(6, inventory.Columns);
+        Assert.AreEqual(5, inventory.Rows);
     }
 
     [Test]
@@ -470,7 +470,7 @@ public class InventoryTests
     }
 
     [Test]
-    public void TryMove_SwapsTwoSingleCellItems()
+    public void TryMove_RefusesMoveOntoOccupiedCell()
     {
         var inventory = new Inventory(9); // 3x3
         ItemData tape = CreateSized("tape", 1, 1);
@@ -478,11 +478,11 @@ public class InventoryTests
         inventory.Add(tape, 1);
         inventory.Add(ammo, 1);
 
-        Assert.IsTrue(inventory.TryMove(0, 1, 0), "Два 1x1 меняются местами.");
+        Assert.IsFalse(inventory.TryMove(0, 1, 0), "Обмена местами нет: занятая ячейка запрещена.");
 
-        Assert.AreSame(ammo, inventory.GetSlot(0).Item);
-        Assert.AreSame(tape, inventory.GetSlot(1).Item);
-        Assert.AreEqual(2, inventory.UsedSlotsCount, "Обмен не должен размножать размещения.");
+        Assert.AreSame(tape, inventory.GetSlot(0).Item);
+        Assert.AreSame(ammo, inventory.GetSlot(1).Item);
+        Assert.AreEqual(2, inventory.UsedSlotsCount);
     }
 
     [Test]
@@ -578,7 +578,7 @@ public class InventoryTests
     }
 
     [Test]
-    public void CanMoveTo_AllowsSwapOfSingleCellItemWithWideItem()
+    public void CanMoveTo_RefusesSingleCellOverWideItem()
     {
         var inventory = new Inventory(16); // 4x4
         ItemData wide = CreateSized("wide", 2, 1);
@@ -586,7 +586,7 @@ public class InventoryTests
         inventory.Add(wide, 1);  // ячейки 0,1
         inventory.Add(tape, 1);  // ячейка 2
 
-        Assert.IsTrue(inventory.CanMoveTo(2, 0, 0), "1x1 меняется местами с 2x1: широкий влезает в ячейки 2-3.");
+        Assert.IsFalse(inventory.CanMoveTo(2, 0, 0), "Обмена местами нет: цель занята широким предметом.");
         Assert.AreEqual(2, inventory.UsedSlotsCount, "Проверка не меняет инвентарь.");
     }
 

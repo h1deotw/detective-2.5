@@ -65,16 +65,20 @@ public partial class InventoryUI
 
         var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         icon.transform.SetParent(_dragGhost.transform, false);
-        Stretch(icon.GetComponent<RectTransform>(), 10f);
+        RectTransform iconRect = icon.GetComponent<RectTransform>();
+        Stretch(iconRect, 10f);
         icon.GetComponent<Image>().raycastTarget = false;
         _dragGhostIcon = icon.GetComponent<Image>();
 
         var preview = new GameObject("Preview", typeof(RectTransform), typeof(RawImage));
         preview.transform.SetParent(_dragGhost.transform, false);
-        Stretch(preview.GetComponent<RectTransform>(), 4f);
+        RectTransform previewRect = preview.GetComponent<RectTransform>();
+        Stretch(previewRect, 4f);
         preview.GetComponent<RawImage>().raycastTarget = false;
         _dragGhostPreview = preview.GetComponent<RawImage>();
 
+        // Призрак тоже носит поворот предмета: иконка/превью крутятся, рамка слота — нет.
+        ApplyItemOrientation(iconRect, previewRect, _dragRotated, width, height, 10f);
         ApplyContent(_dragGhost.GetComponent<Image>(), _dragGhostIcon, _dragGhostPreview, slot.Item);
         _dragGhost.SetActive(true);
     }
@@ -96,10 +100,11 @@ public partial class InventoryUI
             HideHighlight();
             return;
         }
+
         int cols = _inventory.Columns;
         int tx = cell % cols;
         int ty = cell / cols;
-        // Валидность считает модель: свободная область или обмен с одним предметом.
+        // Валидность считает модель: целевая область должна быть свободна.
         bool valid = _inventory.CanMoveTo(_dragSourceIndex, tx, ty, _dragRotated);
         Vector2Int size = DragSize();
         // Подсветка рисуется в экранных координатах 6x5.

@@ -35,6 +35,7 @@ public class DialoguePresenter : MonoBehaviour
         _ui = gameObject.AddComponent<DialogueUI>();
         _ui.ChoiceSelected += OnChoiceSelected;
         _ui.ContinueRequested += OnContinueRequested;
+        _ui.CancelRequested += OnCancelRequested;
     }
 
     private void OnEnable()
@@ -106,5 +107,12 @@ public class DialoguePresenter : MonoBehaviour
     {
         DialogueRunner runner = DialogueRunner.Instance;
         if (runner != null) runner.Continue();
+    }
+
+    // Esc закрывает диалог целиком, независимо от текущего узла.
+    private void OnCancelRequested()
+    {
+        DialogueRunner runner = DialogueRunner.Instance;
+        if (runner != null) runner.EndDialogue();
     }
 }

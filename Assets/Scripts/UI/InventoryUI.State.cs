@@ -14,6 +14,9 @@ public partial class InventoryUI
         if (_isOpen == open) return;
 
         _isOpen = open;
+        // Открытый инвентарь — модальный экран: геймплейный ввод (E, присед, уклонение,
+        // быстрый слот Z) идёт через UiInputLock и не срабатывает поверх панели.
+        if (open) UiInputLock.Acquire(); else UiInputLock.Release();
         if (_canvas != null) _canvas.gameObject.SetActive(open);
         // Затемнение живёт только вместе с открытым инвентарём: закрыли — камеру-клон гасим.
         if (open) EnableDim(); else DisableDim();

@@ -15,24 +15,67 @@
   .new { position:absolute; top:10px; left:10px; background:#e03a3a; color:#fff;
          font:700 12px/1 "Segoe UI",sans-serif; letter-spacing:.06em; padding:5px 9px;
          border-radius:3px; box-shadow:0 2px 6px rgba(0,0,0,.5); }
+  .cmp { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .cmp figure { margin:0; }
+  @media (max-width:900px) { .cmp { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <header><h1>Нуар-улица — 2 кадра + 10 близких кадров вдоль дороги (2.5D)</h1></header>
 <div class="wrap">
-  <figure><span class="new">НОВОЕ</span><img src="street_game.png?v=8"><figcaption>1. Игровой кадр 2.5D — камера с уровня пояса, смотрит чуть вверх, дорога поперёк кадра, дома и фонари на заднем плане. 21:9</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_full.png?v=8"><figcaption>2. Вся улица целиком — тот же ракурс (низко, чуть вверх), 3 стоп-знака, один ряд деревянных столбов с проводами и кобра-светильниками у домов, Japanese House на переднем плане, парковка у бордюра, 4 задних дома (разведены с передними, без пересечений). Панорама 3:1</figcaption></figure>
+  <h2>Стоп-знаки крупным планом — сравнение (одна камера, точка x≈−22, высота 3.4 м)</h2>
+  <div class="cmp">
+    <figure><span class="new">№15</span><img src="street_sign_left_near.png?v=7"><figcaption>A. №15 «Stop Sign FREE» — крупный яркий STOP, стальной столб</figcaption></figure>
+    <figure><span class="new">Zenthrall</span><img src="street_sign_cmp_zenthrall.png?v=7"><figcaption>B. Zenthrall (PSX) — тёмно-красный STOP + табличка MAIN ST</figcaption></figure>
+  </div>
+  <h2>Стоп-знак №15 в сцене — 3 точки и вертикальный кадр</h2>
+  <div class="cmp">
+    <figure><img src="street_sign_right_mid.png?v=7"><figcaption>C. Средний знак (x≈+27, справа у дома)</figcaption></figure>
+    <figure><img src="street_sign_left_far.png?v=7"><figcaption>D. Дальний знак (x≈−30)</figcaption></figure>
+  </div>
+  <figure><img src="street_sign_full_left_near.png?v=7"><figcaption>E. Вертикальный кадр 900×1200 — знак у x≈−22 целиком</figcaption></figure>
+  <h2>Общие кадры и 10 близких кадров улицы</h2>
+  <figure><span class="new">НОВОЕ</span><img src="street_game.png?v=10"><figcaption>1. Игровой кадр 2.5D — камера с уровня пояса, смотрит чуть вверх, дорога поперёк кадра, дома и фонари на заднем плане. 21:9</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_full.png?v=10"><figcaption>2. Вся улица целиком — тот же ракурс (низко, чуть вверх), 3 стоп-знака, один ряд деревянных столбов с проводами и кобра-светильниками у домов, Japanese House на переднем плане, парковка у бордюра, 4 задних дома (разведены с передними, без пересечений). Панорама 3:1</figcaption></figure>
   <h2>Близкие кадры вдоль всей улицы (новое)</h2>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_store_l.png?v=4"><figcaption>3. Store_L (x≈−100)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_cottage_l.png?v=4"><figcaption>4. Cottage_L (x≈−88)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_house_far.png?v=4"><figcaption>5. House_Far (x≈−74)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_pizza.png?v=4"><figcaption>6. Pizza и Back_Pizza за ней (x≈−50)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_diner.png?v=4"><figcaption>7. Diner (x≈−34)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_church.png?v=4"><figcaption>8. Church и проулки рядом (x≈−18)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_general.png?v=4"><figcaption>9. GeneralStore и до окраины вправо (x≈6)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_japanese.png?v=4"><figcaption>10. Japanese House на переднем плане (x 21.7–30.3), столб с кобра-светильником и STOP (x≈26)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_house_right.png?v=4"><figcaption>11. House_Right, Golf GTI и STOP (x≈40)</figcaption></figure>
-  <figure><span class="new">НОВОЕ</span><img src="street_close_store_r.png?v=4"><figcaption>12. Cottage_R2 и Store_R (x≈64)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_store_l.png?v=6"><figcaption>3. Store_L (x≈−100)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_cottage_l.png?v=6"><figcaption>4. Cottage_L (x≈−88)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_house_far.png?v=6"><figcaption>5. House_Far (x≈−74)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_pizza.png?v=6"><figcaption>6. Pizza и Back_Pizza за ней (x≈−50)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_diner.png?v=6"><figcaption>7. Diner (x≈−34)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_church.png?v=6"><figcaption>8. Church и проулки рядом (x≈−18)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_general.png?v=6"><figcaption>9. GeneralStore и до окраины вправо (x≈6)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_japanese.png?v=6"><figcaption>10. Japanese House на переднем плане (x 21.7–30.3), столб с кобра-светильником и STOP (x≈26)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_house_right.png?v=6"><figcaption>11. House_Right, Golf GTI и STOP (x≈40)</figcaption></figure>
+  <figure><span class="new">НОВОЕ</span><img src="street_close_store_r.png?v=6"><figcaption>12. Cottage_R2 и Store_R (x≈64)</figcaption></figure>
+  <h2>Вендинговый аппарат — 4 близких рендера (PSX, ночная улица)</h2>
+  <div class="cmp">
+    <figure><span class="new">НОВОЕ</span><img src="vend_side.png?v=11"><figcaption>В1. 3/4 сбоку — весь аппарат и вертикальный логотип на боку (лучший кадр)</figcaption></figure>
+    <figure><span class="new">НОВОЕ</span><img src="vend_hero.png?v=11"><figcaption>В2. 3/4 спереди — герой-кадр</figcaption></figure>
+  </div>
+  <div class="cmp">
+    <figure><img src="vend_front.png?v=11"><figcaption>В3. Прямой фас</figcaption></figure>
+    <figure><img src="vend_panel.png?v=11"><figcaption>В4. Крупный план витрины и «Drink Coca-Cola»</figcaption></figure>
+  </div>
+  <h2>Туалет забегаловки — отдельная сцена, 4 кадра (Blender, Cycles, 1600×900, lens 45)</h2>
+  <div class="cmp">
+    <figure><span class="new">НОВОЕ</span><img src="t_overview.png?v=3"><figcaption>Т1. Общий 2.5D — оригинальная планировка: 3 кабинки с приоткрытыми дверцами вдоль дальней стены, блок из 3 раковин с зеркалами и дозаторами у передней стены, бумажный дозатор и сушилка на левой стене; передняя стена и потолок срезаны, холодный флуоресцент</figcaption></figure>
+    <figure><span class="new">НОВОЕ</span><img src="t_cubicles.png?v=3"><figcaption>Т2. Кабинки крупно — оригинальные перегородки и дверцы с петлями, приоткрыты, видны унитазы</figcaption></figure>
+  </div>
+  <div class="cmp">
+    <figure><img src="t_sink.png?v=3"><figcaption>Т3. Умывальники — 3 раковины, зеркала, дозаторы мыла</figcaption></figure>
+    <figure><img src="t_door.png?v=3"><figcaption>Т4. Вход — дверь туалета изнутри, справа раковина и зеркало (табличка TOILET снаружи, в зале)</figcaption></figure>
+  </div>
+  <p><small>Дверь-переход у проёма x 15.85–17.35 в зале: подойти, [E] → перенос в отдельную сцену туалета. Скрипты: <code>Tools/Blender/toilet_diorama.py</code>, <code>Tools/Blender/diorama.py</code>.</small></p>
+  <h2>Туалет в оригинальном состоянии из DINER.fbx — 3 близких кадра (Blender, Cycles, 1600×900, lens 45)</h2>
+  <div class="cmp">
+    <figure><span class="new">НОВОЕ</span><img src="orig_cubicles.png?v=4"><figcaption>Т5. Кабинки вплотную — закрытые деревянные дверцы, перегородки и родные петли, как в исходной модели</figcaption></figure>
+    <figure><span class="new">НОВОЕ</span><img src="orig_sink.png?v=4"><figcaption>Т6. Раковины — оригинальные раковины, смесители и мыльницы у передней стены</figcaption></figure>
+  </div>
+  <div class="cmp">
+    <figure><img src="orig_room.png?v=4"><figcaption>Т7. Изнутри — входная дверь, стена, зеркало и раковина, оригинальные объекты на своих местах</figcaption></figure>
+  </div>
+  <p><small>Модель без изменений: дверцы закрыты, родные материалы, без среза стен; добавлены только камера и холодный свет. Скрипт: <code>Tools/Blender/toilet_original.py</code>.</small></p>
 </div>
 </body>
 </html>

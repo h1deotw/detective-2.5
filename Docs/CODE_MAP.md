@@ -5,12 +5,13 @@
 > `powershell -ExecutionPolicy Bypass -File .\Tools\Update-CodeMap.ps1`
 > Роль берётся из первой строки `//` в файле. Нет комментария → `—`.
 
-**Игровых типов:** 117 · **без описания:** 0 · **пути от Assets/**
+**Игровых типов:** 123 · **без описания:** 0 · **пути от Assets/**
 
 ## Editor
 
 | Тип | Файл | Роль |
 |---|---|---|
+| `BuildGame` | `Editor/BuildGame.cs` | Сборка Windows-версии игры из редактора: меню Build → Windows Build или вызов BuildWindows(). |
 | `BuildPlayerAutoRig` | `Editor/BuildPlayerAutoRig.cs` | Завершениецель AutoRig-игрока: |
 | `InteractionSceneSetup` | `Editor/InteractionSceneSetup.cs` | Автоматическая настройка сцены для системы взаимодействия (Этап 2): |
 | `ItemMaterialSetup` | `Editor/ItemMaterialSetup.cs` | Приводит материалы импортированных FBX к URP Lit с правильными текстурами. |
@@ -97,7 +98,7 @@
 | `InventoryPickup` | `Scripts/Interaction/InventoryPickup.cs` | Предмет, который подбирается на E и кладётся в инвентарь игрока. |
 | `MinigameEvent` | `Scripts/Interaction/MinigameObject.cs` | Шина событий запуска мини-игры. Конкретные мини-игры подписываются сами, |
 | `PickupAnimator` | `Scripts/Interaction/PickupAnimator.cs` | Проигрывает разовую анимацию подбора (Lifting) поверх локомоции игрока. |
-| `PlayerInteractor` | `Scripts/Interaction/PlayerInteractor.cs` | Ищет ближайший интерактивный объект в радиусе игрока, рисует ЕДИНУЮ подсказку [E] |
+| `PlayerInteractor` | `Scripts/Interaction/PlayerInteractor.cs` | Ищет ближайший интерактивный объект в радиусе игрока, рисует ЕДИНУЮ подсказку над объектом |
 | `WorldItemPickup` | `Scripts/Interaction/WorldItemPickup.cs` | Подбираемый предмет, выброшенный из инвентаря: лежит в мире и возвращается в инвентарь по E. |
 
 ## Scripts/Inventory
@@ -139,6 +140,7 @@
 | Тип | Файл | Роль |
 |---|---|---|
 | `DialogueUI` | `Scripts/UI/DialogueUI.cs` | Окно диалога: реплика NPC и кнопки-ответы внизу по центру экрана. |
+| `HealthTicketKind (enum)` | `Scripts/UI/HealthTicketState.cs` | Вид бумажки здоровья: зелёная (норма), жёлтая (тяжело), красная (критично). |
 | `InventoryContextMenu` | `Scripts/UI/InventoryContextMenu.cs` | Контекстное меню предмета в инвентаре (ПКМ по ячейке): только доступные строки, |
 | `InventoryUI` | `Scripts/UI/InventoryUI.Build.cs` | InventoryUI, часть построения UI: полноэкранный оверлей, шапка, поляроид, быстрые слоты, сетка. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.cs` | Панель инвентаря. Создаётся целиком в рантайме, поэтому сцену и префабы править не нужно. |
@@ -149,6 +151,9 @@
 | `InventoryUI` | `Scripts/UI/InventoryUI.Keyboard.cs` | InventoryUI, часть клавиатура/мышь: Update, Tab, 1-9, Q, рамка выбора, поворот и бросок. |
 | `InventoryUI` | `Scripts/UI/InventoryUI.State.cs` | InventoryUI, часть состояние: открытие/закрытие, курсор, подписки на Inventory, Refresh. |
 | `ItemIconFactory` | `Scripts/UI/ItemIconFactory.cs` | Иконки предметов рисуются процедурно: SDF-силуэт в низком разрешении (64 px), три тона |
+| `MainMenu` | `Scripts/UI/MainMenu.Build.cs` | Сборка главного меню кодом в рантайме: канвас, затемнение, панель, кнопки. |
+| `MainMenu` | `Scripts/UI/MainMenu.cs` | Главное меню при запуске игры: оверлей «Продолжить / Настройки / Выход» в стиле паузы. |
+| `MainMenu` | `Scripts/UI/MainMenu.Settings.cs` | Блок настроек главного меню: три ползунка громкости — общая, музыка, SFX. |
 | `PauseMenu` | `Scripts/UI/PauseMenu.Build.cs` | Сборка меню-паузы кодом в рантайме: канвас, затемнение, панель, кнопки. |
 | `PauseMenu` | `Scripts/UI/PauseMenu.cs` | Меню-пауза (Д5.1): оверлей поверх кадра с пунктами «Продолжить / Настройки / Выход». |
 | `PauseMenu` | `Scripts/UI/PauseMenu.Settings.cs` | Блок настроек паузы: три ползунка громкости — общая, музыка, SFX. |
@@ -224,6 +229,7 @@
 | `ContextMenuLogicTests` | `Tests/Editor/ContextMenuLogicTests.cs` | EditMode-тесты логики контекстного меню: набор строк для предмета и навигация по индексу. |
 | `DialogueTests` | `Tests/Editor/DialogueTests.cs` | EditMode-тесты логики диалога. Запускаются без запуска игры. |
 | `EnemyTests` | `Tests/Editor/EnemyTests.cs` | EditMode-тесты слуха врагов-заражённых и шины шума. asmdef нет намеренно: |
+| `HealthTicketTests` | `Tests/Editor/HealthTicketTests.cs` | EditMode-тесты выбора бумажки здоровья по доле HP (пороги 75% и 50%). |
 | `InventoryTests` | `Tests/Editor/InventoryTests.cs` | EditMode-тесты модели инвентаря. Запускаются без запуска игры. |
 | `ItemIconTests` | `Tests/Editor/ItemIconTests.cs` | EditMode-тесты процедурных иконок: проверяют, что для каждого id предмета |
 | `RestartSequenceTests` | `Tests/Editor/RestartSequenceTests.cs` | EditMode-тесты логики рестарта: переходы фаз, тайминги затемнения и приём клавиши. |

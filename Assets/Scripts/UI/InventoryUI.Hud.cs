@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public partial class InventoryUI
 {
     // Размеры в пространстве UiTheme.UiReferenceResolution (1920x1080).
-    private const float HudSlotSize = 120f;
+    private const float HudSlotSize = 96f;
     private const float HudArrowWidth = 44f;
     private const float HudArrowHeight = 44f;
     private const float HudEdgeMargin = 56f;
@@ -18,18 +18,20 @@ public partial class InventoryUI
     private static readonly Color HudAmmoColor = new Color32(0xAD, 0xAD, 0xAD, 0xFF);
 
     // Блок оружия справа внизу — компактный виджет как в HUD-референсе 1312x133
-    // (пересчёт в 1920x1080: ×1.46): весь блок ~188x66, револьвер 120x61,
-    // патрон 7x18, текст 5/5 ~30pt.
+    // (пересчёт в 1920x1080: ×1.46): весь блок ~180x66, револьвер 120x61,
+    // патрон 10x24, текст 5/5 30pt; патрон и счётчик стоят вплотную внизу.
     private const float HudRevolverWidth = 120f;
     private const float HudRevolverHeight = 61f;
-    private const float HudRevolverLeft = 68f;
+    private const float HudRevolverLeft = 60f;
     private const float HudRevolverBottom = 5f;
     private const float HudCartridgeWidth = 10f;
-    private const float HudCartridgeHeight = 23f;
-    private const float HudCartridgeLeft = 45f;
-    private const float HudCartridgeBottom = 2f;
-    private const float HudAmmoTextRight = 38f;
-    private const float HudAmmoTextBottom = 0f;
+    private const float HudCartridgeHeight = 24f;
+    private const float HudCartridgeLeft = 44f;
+    private const float HudCartridgeBottom = 0f;
+    private const float HudAmmoTextRight = 40f;
+    // TMP оставляет под цифрами запас под выносные элементы, поэтому текст сдвинут ниже:
+    // нижний край «6/6» совпадает с низом патрона.
+    private const float HudAmmoTextBottom = -6f;
     private const float HudAmmoFontSize = 30f;
 
     // Схематичные иконки HUD: заметно крупнее инвентарных, поэтому отдельные фигуры.
@@ -123,20 +125,6 @@ public partial class InventoryUI
         nameRect.pivot = Vector2.zero;
         nameRect.anchoredPosition = new Vector2(HudEdgeMargin + HudArrowWidth + 10f, HudEdgeMargin - 20f);
         nameRect.sizeDelta = new Vector2(420f, 32f);
-
-        // Маленький «+» над иконкой — метка предмета в руках, как в референсе.
-        TMP_Text plus = CreateText("Plus", parent);
-        plus.text = "+";
-        plus.fontSize = 26f;
-        plus.color = UiTheme.TextDim;
-        plus.alignment = TextAlignmentOptions.Center;
-        RectTransform plusRect = plus.rectTransform;
-        plusRect.anchorMin = Vector2.zero;
-        plusRect.anchorMax = Vector2.zero;
-        plusRect.pivot = new Vector2(0.5f, 0f);
-        plusRect.anchoredPosition = new Vector2(HudEdgeMargin + HudArrowWidth + 10f + HudSlotSize * 0.5f,
-            HudEdgeMargin + 26f + HudSlotSize + 8f);
-        plusRect.sizeDelta = new Vector2(40f, 30f);
 
         // Стрелки по бокам слота: левая — предыдущий быстрый слот, правая — следующий.
         float arrowY = HudEdgeMargin + 26f + (HudSlotSize - HudArrowHeight) * 0.5f;
@@ -279,7 +267,7 @@ public partial class InventoryUI
         ammoRect.anchorMin = new Vector2(0f, 0f);
         ammoRect.anchorMax = new Vector2(0f, 0f);
         ammoRect.pivot = new Vector2(1f, 0f);
-        ammoRect.sizeDelta = new Vector2(120f, 60f);
+        ammoRect.sizeDelta = new Vector2(120f, 40f);
         ammoRect.anchoredPosition = new Vector2(HudAmmoTextRight, HudAmmoTextBottom);
 
         _hudRevolverCard.gameObject.SetActive(false);

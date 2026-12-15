@@ -69,6 +69,9 @@ public partial class PauseMenu : MonoBehaviour
         // Другой модальный экран (экран смерти) уже занял замок ввода: паузу не открываем.
         if (!_isOpen && UiInputLock.Blocked) return;
 
+        // Во время диалога Esc закрывает сам диалог (DialogueUI), а не открывает паузу.
+        if (!_isOpen && DialogueRunner.IsOpen) return;
+
         // Инвентарь главнее: когда он открыт, Esc закрывает его, а не паузу.
         if (!_isOpen && InventoryUI.Instance != null && InventoryUI.Instance.IsOpen) return;
 

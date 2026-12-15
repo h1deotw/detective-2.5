@@ -178,7 +178,9 @@ public class InventoryContextMenu : MonoBehaviour
 
     private void Update()
     {
-        if (!IsOpen || UiInputLock.Blocked) return;
+        // Меню открывается только из инвентаря, а инвентарь сам держит UiInputLock —
+        // проверять замок здесь нельзя, иначе меню перестанет реагировать на ввод.
+        if (!IsOpen) return;
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null)

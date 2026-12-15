@@ -123,8 +123,12 @@ public partial class InventoryUI
 
     private void Update()
     {
-        // Пауза открыта — клавиши инвентаря и быстрых слотов не читаем.
-        if (UiInputLock.Blocked) return;
+        // Пауза или другой модальный экран — клавиши инвентаря и быстрых слотов не читаем.
+        // Исключение — замок держит сам инвентарь: иначе его нельзя было бы закрыть.
+        if (UiInputLock.Blocked && !_isOpen) return;
+
+        // Во время диалога инвентарь и быстрые слоты не открываются и не срабатывают.
+        if (DialogueRunner.IsOpen) return;
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
@@ -501,6 +505,14 @@ public partial class InventoryUI
         float width = size.x * _cellSize + (size.x - 1) * _spacing;
         float height = size.y * _cellSize + (size.y - 1) * _spacing;
         _dragGhost.GetComponent<RectTransform>().sizeDelta = new Vector2(width, height);
+
+        // Пересчитываем ориентацию иконки и превью под новое направление предмета.
+        if (_dragGhostIcon != null)
+        {
+            ApplyItemOrientation(_dragGhostIcon.rectTransform,
+                _dragGhostPreview != null ? _dragGhostPreview.rectTransform : null,
+                _dragRotated, width, height, 10f);
+        }
     }
 
     // Клик по предмету выделяет его, клик по пустой ячейке снимает выбор.

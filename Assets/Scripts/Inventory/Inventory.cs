@@ -60,15 +60,15 @@ public class InventorySlot
     }
 }
 
-// Инвентарь игрока: сетка ячеек (по умолчанию 4x4), предметы занимают блок w x h ячеек.
+// Инвентарь игрока: сетка ячеек (по умолчанию 6x5), предметы занимают блок w x h ячеек.
 // Обычный класс без MonoBehaviour — логика покрывается EditMode-тестами.
 // Изменения подписываются через событие Changed, UI на него реагирует.
 // Для предметов 1x1 поведение и API совпадают с прежней плоской моделью слотов.
 public sealed class Inventory
 {
-    public const int DefaultCapacity = 16;
-    public const int DefaultColumns = 4;
-    // Шесть быстрых слотов под клавиши 1-6. Живут вне сетки и хранят целый стак.
+    public const int DefaultCapacity = 30;
+    public const int DefaultColumns = 6;
+    // Три быстрых слота под клавиши 1-3. Живут вне сетки и хранят целый стак.
     public const int QuickSlotsCount = 3;
 
     // Размещение предмета: куда встаёт блок ячеек и сколько добавить.
@@ -110,7 +110,7 @@ public sealed class Inventory
         for (int i = 0; i < _quickSlots.Length; i++) _quickSlots[i] = new InventorySlot();
     }
 
-    // Подбирает ширину сетки: по умолчанию 4x4, иначе квадратная при делителе, иначе одиночный столбец.
+    // Подбирает ширину сетки: по умолчанию 6x5, иначе квадратная при делителе, иначе одиночный столбец.
     private static int ChooseColumns(int cells)
     {
         if (cells <= 0) return 1;
@@ -188,61 +188,20 @@ public sealed class Inventory
         int sx = source.Cell.x;
         int sy = source.Cell.y;
         Vector2Int size = SizeFor(source.Item, rotated);
-        int sw = size.x;
-        int sh = size.y;
         if (targetX == sx && targetY == sy && rotated == source.Rotated) return false;
-        if (!AreaInBounds(targetX, targetY, sw, sh)) return false;
+        if (!AreaInBounds(targetX, targetY, size.x, size.y)) return false;
 
-        // Предметы в целевой области, кроме самого перемещаемого блока.
-        var others = new List<InventorySlot>();
-        for (int yy = 0; yy < sh; yy++)
+        // Целевая область должна быть свободна от других предметов: обмена местами нет.
+        for (int yy = 0; yy < size.y; yy++)
         {
-            for (int xx = 0; xx < sw; xx++)
+            for (int xx = 0; xx < size.x; xx++)
             {
                 InventorySlot other = _cellSlots[(targetY + yy) * _columns + (targetX + xx)];
-                if (other == null || other.IsEmpty || other == source) continue;
-                if (!others.Contains(other)) others.Add(other);
+                if (other != null && !other.IsEmpty && other != source) return false;
             }
         }
 
-        // Свободная область — просто переносим блок на новое место.
-        if (others.Count == 0)
-        {
-            PlaceMoved(source, targetX, targetY, size, rotated);
-            Changed?.Invoke();
-            return true;
-        }
-
-        // Обмен возможен только с одним предметом и только если на новых местах
-        // блоки не делят ячейки (иначе один затёр бы другой).
-        if (others.Count != 1) return false;
-        InventorySlot otherSlot = others[0];
-        Vector2Int otherSize = otherSlot.CellSize;
-        if (!AreaInBounds(sx, sy, otherSize.x, otherSize.y)) return false;
-        if (!CanSwapAreas(targetX, targetY, sw, sh, sx, sy, otherSize.x, otherSize.y, source, otherSlot))
-            return false;
-
-        ItemData sourceItem = source.Item;
-        int sourceCount = source.Count;
-        ItemData otherItem = otherSlot.Item;
-        int otherCount = otherSlot.Count;
-        bool otherRotated = otherSlot.Rotated;
-
-        ClearCells(source);
-        ClearCells(otherSlot);
-
-        var moved = new InventorySlot();
-        moved.Set(sourceItem, sourceCount);
-        moved.SetCell(targetX, targetY, sw, sh, rotated);
-        MarkArea(_cellSlots, targetX, targetY, sw, sh, moved);
-        _entries.Add(moved);
-
-        var swapped = new InventorySlot();
-        swapped.Set(otherItem, otherCount);
-        swapped.SetCell(sx, sy, otherSize.x, otherSize.y, otherRotated);
-        MarkArea(_cellSlots, sx, sy, otherSize.x, otherSize.y, swapped);
-        _entries.Add(swapped);
-
+        PlaceMoved(source, targetX, targetY, size, rotated);
         Changed?.Invoke();
         return true;
     }
@@ -274,8 +233,7 @@ public sealed class Inventory
     }
 
     // Проверка без изменения состояния: встанет ли блок из sourceIndex в targetX/targetY.
-    // Повторяет правила TryMove: свободная область либо обмен с одним предметом,
-    // который помещается на старое место.
+    // Повторяет правила TryMove: целевая область должна быть свободна от других предметов.
     public bool CanMoveTo(int sourceIndex, int targetX, int targetY)
     {
         InventorySlot slot = GetOriginSlot(sourceIndex);
@@ -293,23 +251,17 @@ public sealed class Inventory
         if (targetX == sx && targetY == sy && rotated == source.Rotated) return false;
         if (!AreaInBounds(targetX, targetY, size.x, size.y)) return false;
 
-        InventorySlot other = null;
         for (int yy = 0; yy < size.y; yy++)
         {
             for (int xx = 0; xx < size.x; xx++)
             {
                 InventorySlot slot = _cellSlots[(targetY + yy) * _columns + (targetX + xx)];
                 if (slot == null || slot.IsEmpty || slot == source) continue;
-                if (other == null) other = slot;
-                else if (slot != other) return false; // два разных предмета — обмен невозможен
+                return false;
             }
         }
 
-        if (other == null) return true;
-
-        Vector2Int otherSize = other.CellSize;
-        if (!AreaInBounds(sx, sy, otherSize.x, otherSize.y)) return false;
-        return CanSwapAreas(targetX, targetY, size.x, size.y, sx, sy, otherSize.x, otherSize.y, source, other);
+        return true;
     }
 
     // Поворачивает предмет на 90°. Сначала пробует оставить левый верхний угол,
@@ -489,34 +441,6 @@ public sealed class Inventory
     private bool AreaInBounds(int x, int y, int w, int h)
     {
         return x >= 0 && y >= 0 && x + w <= _columns && y + h <= _rows;
-    }
-
-    // Обмен двух блоков возможен, если ни одна ячейка их областей не занята третьим предметом
-    // и целевая область не пересекается со старой: иначе MarkArea затёр бы часть блока.
-    private bool CanSwapAreas(int tx, int ty, int tw, int th, int sx, int sy, int sw, int sh,
-        InventorySlot source, InventorySlot other)
-    {
-        if (tx < sx + sw && sx < tx + tw && ty < sy + sh && sy < ty + th) return false;
-
-        for (int y = 0; y < th; y++)
-        {
-            for (int x = 0; x < tw; x++)
-            {
-                InventorySlot slot = _cellSlots[(ty + y) * _columns + (tx + x)];
-                if (slot != null && !slot.IsEmpty && slot != source && slot != other) return false;
-            }
-        }
-
-        for (int y = 0; y < sh; y++)
-        {
-            for (int x = 0; x < sw; x++)
-            {
-                InventorySlot slot = _cellSlots[(sy + y) * _columns + (sx + x)];
-                if (slot != null && !slot.IsEmpty && slot != source && slot != other) return false;
-            }
-        }
-
-        return true;
     }
 
     // Переносит существующий блок на новое место с сохранением предмета и количества.

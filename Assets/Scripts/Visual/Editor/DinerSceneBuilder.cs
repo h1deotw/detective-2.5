@@ -23,7 +23,6 @@ public static class DinerSceneBuilder
     const string MeshDir = "Assets/Models/Building/Street/Diners/Scene/Generated";
     const string PreviewDir = "_previews/diner_preview";
 
-    const float LegacyShiftX = 60f;
     const float CameraDistance = 14f;
     const float CameraHeight = 1.72f;
     const float CameraFov = 25.4f;
@@ -57,15 +56,33 @@ public static class DinerSceneBuilder
     // omni-точка заливала потолок и стены ровным светом.
     const float AreaSpotAngle = 140f;
     const float AreaSpotInnerRatio = 0.5f;
-    const float AreaIntensityFactor = 0.065f; // 0.040 при верных направлениях AREA дал перетемнение ~в 2 раза
-    const float SpotIntensityFactor = 0.045f;
+    const float AreaIntensityFactor = 0.075f; // поднято с 0.065 после удаления скрытых заливок
+    const float SpotIntensityFactor = 0.052f;
+    const float PendantSpotFactor = 0.020f; // приглушено: столы/будущие NPC за столами не пересвечивать
+    // Трубчатые потолочные светильники Tube/ExitTube: их AREA-источники в манифесте почти не светили.
+    const float TubeAreaFactor = 0.55f;
+    const float TubeAreaRange = 5.5f;
     const float PointIntensityFactor = 0.065f;
     // Компенсация GI Cycles плоским тёплым ambient в URP: синий world.color давал тёмные холодные стены.
-    static readonly Color AmbientFillColor = new Color(0.36f, 0.30f, 0.24f);
+    static readonly Color AmbientFillColor = new Color(0.50f, 0.42f, 0.33f);
     const float AreaRangeMin = 4f;
     const float AreaRangeMax = 14f;
     const float AreaRangeFactor = 2.2f;
     static readonly Color BackdropColor = new Color(0.004f, 0.005f, 0.007f);
+    // Подъём подвесов над кабинками: меши плафонов/колб и их источники сдвигаются на одну величину.
+    const float PendantRaise = 0.80f;
+    // Множитель яркости точечных ламп у табличек EXIT/WC и локальная дальность их подсветки.
+    const float SignPointBoost = 7f;
+    const float SignPointRange = 3.0f;
+    // Потолочные плафоны CeilBox0-4: широкий тёплый спот вниз под каждым (сам плафон эмиссивный, но не светил).
+    static readonly Color CeilBoxLightColor = new Color(1.0f, 0.72f, 0.46f);
+    const float CeilBoxIntensity = 36f;
+    const float CeilBoxSpotAngle = 125f;
+    const float CeilBoxInnerRatio = 0.45f;
+    const float CeilBoxRange = 12f;
+    const float CeilBoxDropBelow = 0.04f;
+    // Оконный свет WinIn0-2 перенесён из-за задней стены в проём окна (чуть впереди жалюзи z=-6.08).
+    const float WinInPlaneZ = -6.0f;
 
     // --- модели манифеста ------------------------------------------------
 
@@ -188,6 +205,7 @@ public static class DinerSceneBuilder
         }
 
         AssignMaterials(root, mats, meshMap);
+        RaisePendants(root);
         ApplyWorldUV(root, manifest);
         TrimCeiling(root);
         AddColliders(root);
@@ -199,18 +217,18 @@ public static class DinerSceneBuilder
             if (mr.name == "Floor") { floorBounds = mr.bounds; break; }
         }
 
-        BuildLights(scene, manifest);
+        int lightCount = BuildLights(scene, manifest, root);
         ApplyWorld(manifest);
         ApplyPostVolume();
 
-        Transform player = ShiftLegacyAndGround(scene, floorBounds);
+        Transform player = CleanLegacyAndGround(scene, floorBounds);
         SetupPlayerAndCamera(scene, player, manifest, floorBounds.max.y);
         PlaceNpcs(scene, floorBounds.max.y);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
-        Debug.Log("[Diner] сцена собрана: материалов=" + mats.Count + " ламп=" + (manifest.lights != null ? manifest.lights.Length : 0)
+        Debug.Log("[Diner] сцена собрана: материалов=" + mats.Count + " ламп=" + lightCount
             + " пол=" + floorBounds.size.x.ToString("0.0") + "x" + floorBounds.size.z.ToString("0.0"));
     }
 
@@ -324,6 +342,40 @@ public static class DinerSceneBuilder
                 // Стена по эталону чуть светлее манифестного tint 0.42.
                 baseColor = new Color(0.48f, 0.48f, 0.434f, 1f);
             }
+            else if (used == "CeilMat")
+            {
+                // Потолок в эталоне читаемо тёплый, а манифестный tint 0.2 давал почти чёрный.
+                baseColor = new Color(0.48f, 0.41f, 0.32f, 1f);
+            }
+            else if (used == "PendantShade")
+            {
+                // Плафоны подвесов в эталоне тёмные тёплые: светлая база + emission 0.55 давали белёсые.
+                baseColor = new Color(0.20f, 0.16f, 0.10f, 1f);
+                smoothness = 0.30f;
+            }
+            else if (used == "ExitSignGlow" || used == "RestSignGlow")
+            {
+                // Буквы табличек — чистый неон, как emission-only материал в Blender:
+                // без диффузной базы и бликов, иначе тёплый ambient и specular выбеляют цвет.
+                baseColor = new Color(0.015f, 0.015f, 0.015f, 1f);
+                smoothness = 0f;
+            }
+            else if (used == "ExitSignPanel")
+            {
+                baseColor = new Color(0.055f, 0.013f, 0.010f, 1f);
+            }
+            else if (used == "Emissor")
+            {
+                // Неоновая вывеска OPEN 24 HRS: тёмная база, чтобы жёлтая диффузная не выбеляла цвет.
+                baseColor = new Color(0.02f, 0.01f, 0.005f, 1f);
+                smoothness = 0f;
+            }
+            else if (used == "CeilBoxLamp" || used == "FluoTube")
+            {
+                // Плафоны/трубки: тёмная база, свечение только эмиссией (иначе светлые полосы перетягивают внимание).
+                baseColor = new Color(0.05f, 0.035f, 0.02f, 1f);
+                smoothness = 0f;
+            }
 
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", baseColor);
@@ -340,14 +392,36 @@ public static class DinerSceneBuilder
                 && (d.emission[0] > 0f || d.emission[1] > 0f || d.emission[2] > 0f) && d.emission_str > 0f;
             if (hasEmission)
             {
-                mat.SetColor("_EmissionColor", ToColor(d.emission, Color.black) * d.emission_str);
+                Color emission = ToColor(d.emission, Color.black) * d.emission_str;
+                // Подбор под Neutral-тонмаппинг: EXIT — кораллово-розовый неон (в манифесте
+                // 0.165/0.118 уходил в бежевый), WC — чуть ярче и теплее.
+                // Яркая эмиссия Neutral-тонмаппинг выбеляет в белый, поэтому держим peak у порога bloom:
+                // после снятия клипа (HDR-превью) EXIT/WC подтянуты к замерам d_exit/d_counter.
+                if (used == "ExitSignGlow") emission = new Color(1.0f, 0.30f, 0.26f) * 2.2f;
+                else if (used == "RestSignGlow") emission = new Color(0.92f, 0.90f, 0.86f) * 1.4f;
+                // Неон "OPEN 24 HRS" (Sign_s): в манифесте emission (1,0,0.0055)*1 почти не светится.
+                // Neutral-тонмаппинг выбеляет пик — держим ~1.75 с малым G и нулевым B, чтобы неон был оранжево-красным.
+                else if (used == "Emissor") emission = new Color(1.0f, 0.06f, 0.0f) * 1.75f;
+                // Потолочные светильники: выше порога bloom, но теплее и не белым пятном.
+                else if (used == "CeilBoxLamp") emission = new Color(1.0f, 0.62f, 0.36f) * 1.9f;
+                else if (used == "FluoTube") emission = new Color(1.0f, 0.68f, 0.40f) * 1.8f;
+                else if (used == "PendantShade") emission = new Color(0.95f, 0.75f, 0.50f) * 0.17f;
+
+                bool neonOnly = used == "ExitSignGlow" || used == "RestSignGlow" || used == "Emissor"
+                    || used == "CeilBoxLamp" || used == "FluoTube";
+                mat.SetColor("_EmissionColor", emission);
                 mat.EnableKeyword("_EMISSION");
+                mat.SetFloat("_SpecularHighlights", neonOnly ? 0f : 1f);
+                if (neonOnly) mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                else mat.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             else
             {
                 mat.SetColor("_EmissionColor", Color.black);
                 mat.DisableKeyword("_EMISSION");
+                mat.SetFloat("_SpecularHighlights", 1f);
+                mat.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
 
@@ -425,6 +499,21 @@ public static class DinerSceneBuilder
         AssetDatabase.CreateAsset(mesh, path);
         mf.sharedMesh = mesh;
         Debug.Log("[Diner] Ceiling обрезан по Z: вершин=" + changed + " frontZ=" + CeilingFrontZ.ToString("0.0"));
+    }
+
+    // Поднимает подвесные лампы над кабинками на PendantRaise: верх плафона уходит за потолок и скрыт им.
+    static void RaisePendants(GameObject root)
+    {
+        int count = 0;
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (!t.name.StartsWith("Pendant") && !t.name.StartsWith("Bulb")) continue;
+            Vector3 p = t.localPosition;
+            p.y += PendantRaise;
+            t.localPosition = p;
+            count++;
+        }
+        Debug.Log("[Diner] подвесы подняты на " + PendantRaise.ToString("0.00", CultureInfo.InvariantCulture) + ": объектов=" + count);
     }
 
     // Создаёт статичные BoxCollider'ы по bounds мешей: стойка, кабинки, перегородки, стулья, стены и двери.
@@ -552,53 +641,132 @@ public static class DinerSceneBuilder
         t.localRotation = Quaternion.LookRotation(dir, up);
     }
 
-    static void BuildLights(Scene scene, Manifest manifest)
+    // Оставляет только источники с видимым светильником, окном или табличкой; скрытые заливки Blender отброшены.
+    static bool IsFixtureLight(string name)
     {
-        if (manifest.lights == null) return;
+        if (name.StartsWith("PendantSpot") || name.StartsWith("PendantGlow") || name.StartsWith("WinIn")) return true;
+        switch (name)
+        {
+            case "TubeArea0":
+            case "TubeArea1":
+            case "CounterSpot":
+            case "ExitTubeArea":
+            case "ExitSpot":
+            case "ExitSignGlow":
+            case "RestSignGlow":
+                return true;
+        }
+        return false;
+    }
+
+    // Добавляет по споту под каждый видимый потолочный плафон CeilBox: позиция берётся из bounds меша плафона.
+    static int BuildCeilBoxLights(Transform holder, GameObject root)
+    {
+        var bounds = new Dictionary<string, Bounds>();
+        foreach (MeshRenderer mr in root.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (mr.name.StartsWith("CeilBox") && !bounds.ContainsKey(mr.name)) bounds[mr.name] = mr.bounds;
+        }
+        int count = 0;
+        for (int i = 0; i < 16; i++)
+        {
+            Bounds b;
+            if (!bounds.TryGetValue("CeilBox" + i, out b)) continue;
+            GameObject go = new GameObject("L_CeilBox" + i);
+            go.transform.SetParent(holder, false);
+            go.transform.localPosition = new Vector3(b.center.x, b.min.y - CeilBoxDropBelow, b.center.z);
+            Light l = go.AddComponent<Light>();
+            l.type = LightType.Spot;
+            l.color = CeilBoxLightColor;
+            l.spotAngle = CeilBoxSpotAngle;
+            l.innerSpotAngle = CeilBoxSpotAngle * CeilBoxInnerRatio;
+            l.range = CeilBoxRange;
+            l.intensity = CeilBoxIntensity;
+            l.shadows = LightShadows.None;
+            l.renderMode = LightRenderMode.ForcePixel;
+            OrientLight(go.transform, Vector3.down);
+            count++;
+        }
+        return count;
+    }
+
+    // Собирает свет: привязанные к светильникам источники манифеста + новые лампы под CeilBox; возвращает число ламп.
+    static int BuildLights(Scene scene, Manifest manifest, GameObject root)
+    {
         GameObject holder = new GameObject("DinerLights");
         SceneManager.MoveGameObjectToScene(holder, scene);
-        foreach (LightData d in manifest.lights)
+        int count = 0;
+        if (manifest.lights != null)
         {
-            GameObject go = new GameObject("L_" + d.name);
-            go.transform.SetParent(holder.transform, false);
-            float x = d.loc != null && d.loc.Length > 0 ? d.loc[0] : 0f;
-            float y = d.loc != null && d.loc.Length > 1 ? d.loc[1] : 0f;
-            float z = d.loc != null && d.loc.Length > 2 ? d.loc[2] : 0f;
-            go.transform.localPosition = new Vector3(-x, z, -y);
-            go.transform.localRotation = Quaternion.identity;
-            Vector3 dir = BlenderLightDirection(d.rot);
+            foreach (LightData d in manifest.lights)
+            {
+                if (!IsFixtureLight(d.name)) continue;
+                GameObject go = new GameObject("L_" + d.name);
+                go.transform.SetParent(holder.transform, false);
+                float x = d.loc != null && d.loc.Length > 0 ? d.loc[0] : 0f;
+                float y = d.loc != null && d.loc.Length > 1 ? d.loc[1] : 0f;
+                float z = d.loc != null && d.loc.Length > 2 ? d.loc[2] : 0f;
+                Vector3 localPos = new Vector3(-x, z, -y);
+                // Источники подвесов поднимаются синхронно с их плафонами.
+                if (d.name.StartsWith("PendantSpot") || d.name.StartsWith("PendantGlow")) localPos.y += PendantRaise;
+                // Оконный свет светит из проёма окна, а не из-за задней стены.
+                if (d.name.StartsWith("WinIn")) localPos.z = WinInPlaneZ;
+                go.transform.localPosition = localPos;
+                go.transform.localRotation = Quaternion.identity;
+                Vector3 dir = BlenderLightDirection(d.rot);
 
-            Light l = go.AddComponent<Light>();
-            l.color = ToColor(d.color, Color.white);
-            l.renderMode = LightRenderMode.ForcePixel;
-            l.shadows = ShadowSpots.Contains(d.name) ? LightShadows.Soft : LightShadows.None;
+                Light l = go.AddComponent<Light>();
+                l.color = ToColor(d.color, Color.white);
+                l.renderMode = LightRenderMode.ForcePixel;
+                l.shadows = ShadowSpots.Contains(d.name) ? LightShadows.Soft : LightShadows.None;
 
-            if (d.type == "SPOT")
-            {
-                l.type = LightType.Spot;
-                l.spotAngle = Mathf.Clamp(d.spot_size, 1f, 179f);
-                l.innerSpotAngle = Mathf.Clamp(d.spot_size * (1f - d.spot_blend * 0.8f), 1f, l.spotAngle);
-                l.intensity = d.energy * SpotIntensityFactor;
-                OrientLight(go.transform, dir);
-            }
-            else if (d.type == "AREA")
-            {
-                // Плоские AREA-лампы Blender → широкие споты вдоль направления из манифеста:
-                // часть ламп светит горизонтально (окна, залив стен и стойки), а не вниз.
-                l.type = LightType.Spot;
-                l.spotAngle = AreaSpotAngle;
-                l.innerSpotAngle = AreaSpotAngle * AreaSpotInnerRatio;
-                l.range = Mathf.Clamp(Mathf.Max(d.size, d.size_y) * AreaRangeFactor, AreaRangeMin, AreaRangeMax);
-                l.intensity = d.energy * AreaIntensityFactor;
-                OrientLight(go.transform, dir);
-            }
-            else
-            {
-                l.type = LightType.Point;
-                l.range = Mathf.Clamp(Mathf.Sqrt(Mathf.Max(d.energy, 0f)) * 1.2f, 5f, 16f);
-                l.intensity = d.energy * PointIntensityFactor;
+                if (d.type == "SPOT")
+                {
+                    l.type = LightType.Spot;
+                    l.spotAngle = Mathf.Clamp(d.spot_size, 1f, 179f);
+                    l.innerSpotAngle = Mathf.Clamp(d.spot_size * (1f - d.spot_blend * 0.8f), 1f, l.spotAngle);
+                    // Подвесы над столами светят слабее: иначе пересвет столешниц и будущих NPC за столами.
+                    float spotFactor = d.name.StartsWith("PendantSpot") ? PendantSpotFactor : SpotIntensityFactor;
+                    l.intensity = d.energy * spotFactor;
+                    OrientLight(go.transform, dir);
+                }
+                else if (d.type == "AREA")
+                {
+                    // Плоские AREA-лампы Blender → широкие споты вдоль направления из манифеста:
+                    // часть ламп светит горизонтально (окна, залив стен и стойки), а не вниз.
+                    l.type = LightType.Spot;
+                    l.spotAngle = AreaSpotAngle;
+                    l.innerSpotAngle = AreaSpotAngle * AreaSpotInnerRatio;
+                    bool isTube = d.name.StartsWith("TubeArea") || d.name == "ExitTubeArea";
+                    l.range = isTube ? TubeAreaRange : Mathf.Clamp(Mathf.Max(d.size, d.size_y) * AreaRangeFactor, AreaRangeMin, AreaRangeMax);
+                    l.intensity = d.energy * (isTube ? TubeAreaFactor : AreaIntensityFactor);
+                    OrientLight(go.transform, dir);
+                }
+                else
+                {
+                    l.type = LightType.Point;
+                    l.range = Mathf.Clamp(Mathf.Sqrt(Mathf.Max(d.energy, 0f)) * 1.2f, 5f, 16f);
+                    l.intensity = d.energy * PointIntensityFactor;
+                    // У табличек EXIT/WC подсветка панели усилена: слабый en=1 не давал тёмно-бордового ореола.
+                    if (d.name == "ExitSignGlow")
+                    {
+                        l.color = new Color(1.0f, 0.38f, 0.26f);
+                        l.intensity *= SignPointBoost;
+                        l.range = SignPointRange;
+                    }
+                    else if (d.name == "RestSignGlow")
+                    {
+                        l.color = new Color(0.95f, 0.90f, 0.82f);
+                        l.intensity *= SignPointBoost * 0.75f;
+                        l.range = SignPointRange;
+                    }
+                }
+                count++;
             }
         }
+        count += BuildCeilBoxLights(holder.transform, root);
+        Debug.Log("[Diner] источников света=" + count + " (манифест " + (manifest.lights != null ? manifest.lights.Length : 0) + ")");
+        return count;
     }
 
     static void ApplyWorld(Manifest manifest)
@@ -668,29 +836,9 @@ public static class DinerSceneBuilder
             + " bloom=" + BloomThreshold.ToString(CultureInfo.InvariantCulture) + "/" + BloomIntensity.ToString(CultureInfo.InvariantCulture));
     }
 
-    // Сдвигает старые корни на +60 по X (кроме keep-списка и билдера), создаёт новый Ground.
-    static Transform ShiftLegacyAndGround(Scene scene, Bounds floorBounds)
+    // Удаляет старые корни тестовой сцены (кроме keep-списка и билдера), создаёт новый Ground.
+    static Transform CleanLegacyAndGround(Scene scene, Bounds floorBounds)
     {
-        // Старый Ground с мешем — в Ground_OldPlatform; коллайдер-заглушку прошлой сборки удаляем.
-        bool legacyRenamed = false;
-        foreach (GameObject go in scene.GetRootGameObjects())
-        {
-            if (go == null) continue;
-            if (go.name == "Ground_OldPlatform") legacyRenamed = true;
-            if (go.name == "Ground")
-            {
-                if (go.GetComponent<MeshRenderer>() != null && !legacyRenamed)
-                {
-                    go.name = "Ground_OldPlatform";
-                    legacyRenamed = true;
-                }
-                else if (go.GetComponent<MeshRenderer>() == null)
-                {
-                    UnityEngine.Object.DestroyImmediate(go);
-                }
-            }
-        }
-
         Transform keep = null;
         foreach (GameObject go in scene.GetRootGameObjects())
         {
@@ -704,15 +852,10 @@ public static class DinerSceneBuilder
 
             if (Array.IndexOf(KeepNames, go.name) >= 0) continue;
             if (go.name.StartsWith("Diner")) continue;
-            // Старое содержимое сцены (лампы с тенями, NPC, спавнеры, канвасы) выключаем:
-            // оно вне кадра диорамы, но каждый кадр тратит время на рендер и скрипты.
-            Vector3 p = go.transform.position;
-            if (p.x < 40f)
-            {
-                p.x += LegacyShiftX;
-                go.transform.position = p;
-            }
-            go.SetActive(false);
+
+            // Всё остальное — старые объекты тестовой/уличной сцены: удаляем,
+            // чтобы в SampleScene не оставалось двойного содержимого.
+            UnityEngine.Object.DestroyImmediate(go);
         }
 
         GameObject ground = new GameObject("Ground");
@@ -919,7 +1062,8 @@ public static class DinerSceneBuilder
             pc.backgroundColor = BackdropColor;
             pc.targetTexture = null;
 
-            RenderTexture rt = new RenderTexture(v.width, v.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            // HDR-таргет: LDR RT режет линейный цвет до 1.0 до постобработки (клип яркости, как в Game view без HDR).
+            RenderTexture rt = new RenderTexture(v.width, v.height, 24, RenderTextureFormat.DefaultHDR, RenderTextureReadWrite.Linear);
             rt.antiAliasing = 1;
             pc.targetTexture = rt;
             pc.Render();
@@ -927,11 +1071,24 @@ public static class DinerSceneBuilder
 
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
-            Texture2D tex = new Texture2D(v.width, v.height, TextureFormat.RGBA32, false);
-            tex.ReadPixels(new Rect(0, 0, v.width, v.height), 0, 0);
-            tex.Apply();
+            Texture2D hdr = new Texture2D(v.width, v.height, TextureFormat.RGBAHalf, false, true);
+            hdr.ReadPixels(new Rect(0, 0, v.width, v.height), 0, 0);
+            hdr.Apply();
             RenderTexture.active = prev;
             rt.Release();
+
+            // В HDR RT после постобработки лежит линейный цвет — переводим в sRGB вручную.
+            Color[] src = hdr.GetPixels();
+            UnityEngine.Object.DestroyImmediate(hdr);
+            Texture2D tex = new Texture2D(v.width, v.height, TextureFormat.RGBA32, false, true);
+            Color[] dst = new Color[src.Length];
+            for (int i = 0; i < src.Length; i++)
+            {
+                Color c = src[i];
+                dst[i] = new Color(LinearToSrgb(c.r), LinearToSrgb(c.g), LinearToSrgb(c.b), 1f);
+            }
+            tex.SetPixels(dst);
+            tex.Apply();
 
             byte[] png = tex.EncodeToPNG();
             string file = Path.Combine(outDir, "unity_" + v.name + ".png");
@@ -948,6 +1105,13 @@ public static class DinerSceneBuilder
             UnityEngine.Object.DestroyImmediate(tex);
             UnityEngine.Object.DestroyImmediate(clone);
         }
+    }
+
+    // Перевод линейного канала в sRGB (стандартная кривая, как в финальном бэке).
+    static float LinearToSrgb(float c)
+    {
+        c = Mathf.Clamp01(c);
+        return c <= 0.0031308f ? 12.92f * c : 1.055f * Mathf.Pow(c, 1f / 2.4f) - 0.055f;
     }
 
     // Вертикальный FOV: сенсор 36 мм по горизонтали, lens — мм, кадр WxH.

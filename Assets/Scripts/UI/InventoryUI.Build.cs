@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // InventoryUI, часть построения UI: полноэкранный оверлей, шапка, поляроид, быстрые слоты, сетка.
@@ -11,27 +12,31 @@ public partial class InventoryUI
 {
     // Раскладка в долях панели: положение блока привязано к доле экрана (не уезжает
     // при другом разрешении), а размеры — в design px, чтобы пропорции совпадали с референсом.
-    // Поляроид: доли и размер сняты с референса (бумага 220×274 px рефа = 364×454 design).
+    // Поляроид увеличен на +12% от референса (364×454 → 408×509 design): портрет и записка
+    // читаются крупнее, пропорции рамки 718×891 сохранены.
     private const float PolaroidX = 0.0527f;
     // Поляроид поднят над подписью «ЭКИПИРОВАНО» (QuickColumnY 0.1124), как на референсе.
     private const float PolaroidY = 0.0770f;
-    private const float PolaroidWidth = 364f;
-    private const float PolaroidHeight = 454f;
-    // Тикет здоровья пришпилен к нижнему полю поляроида: верх записки заходит на рамку на ~16 px.
-    private const float HealthX = 0.0717f;
-    // Записка сдвигается вместе с поляроидом, иначе они разъезжаются по вертикали.
-    private const float HealthY = 0.5067f;
-    private const float HealthWidth = 313f;
-    // Записка рисуется растром 638×141, поэтому высота считается от ширины по пропорции
-    // картинки. Константа нужна только как фолбэк, если спрайт не найдётся.
-    private const float HealthAspectFallback = 55f / 313f;
+    private const float PolaroidWidth = 408f;
+    private const float PolaroidHeight = 509f;
+    // Тикет здоровья пришпилен к нижнему полю поляроида: рамка шире записки на 24 px
+    // с каждой стороны, слева записка выровнена по центру поляроида.
+    private const float HealthX = 0.0652f;
+    // Верх записки на 15 px ниже низа рамки — тот же зазор, что был до увеличения.
+    private const float HealthY = 0.5622f;
+    private const float HealthWidth = 360f;
+    // Записка рисуется растром 1185×234 (три варианта на одном холсте), поэтому высота
+    // считается от ширины по пропорции картинки. Константа — фолбэк, если спрайт не найдётся.
+    private const float HealthAspectFallback = 234f / 1185f;
     // Тинт растров: приглушает бумагу до тона кадра. У рамки он выше, потому что её растр
     // темнее записки — иначе два листа читаются как разная бумага.
     private static readonly Color PolaroidTint = new Color(0.94f, 0.93f, 0.90f, 1f);
-    private static readonly Color HealthTint = new Color(0.86f, 0.86f, 0.86f, 1f);
-    // Растровые PNG из Resources: рамка поляроида со скрепкой и записка здоровья.
+    // Записку не приглушаем: контраст бумаги и чернил уже заложен в спрайтах.
+    private static readonly Color HealthTint = Color.white;
+    // Растровые PNG из Resources: рамка поляроида со скрепкой и три бумажки здоровья.
     private const string PolaroidSpritePath = "UI/Inventory/polaroid_frame";
-    private const string HealthSpritePath = "UI/Inventory/health_note";
+    private const string HealthSpritePrefix = "UI/Inventory/health_note_";
+    private const string PortraitSpritePath = "UI/Inventory/detective_portrait";
     // Падающая тень от поляроида на записку. Полоса тени заведомо шире и длиннее бумаги,
     // а края отсекает маска самой записки (Mask по альфе PNG). Поэтому тень лежит только
     // на бумаге: не обрывается раньше её края и не свисает на фон — независимо от разрешения.
@@ -52,7 +57,8 @@ public partial class InventoryUI
     // Три строки «Экипировано»: подпись (номер + имя) над рамкой, внутри рамки — предмет.
     // Высота рамки равна ячейке сетки, чтобы предмет в быстром слоте и в инвентаре
     // был одного размера; иконка внутри — с тем же отступом 4 px, что и в ячейке.
-    private const float QuickColumnX = 0.2573f;
+    // Колонка сдвинута на +80 px к сетке: после увеличения поляроида зазор до рамки остаётся.
+    private const float QuickColumnX = 0.2990f;
     private const float QuickColumnY = 0.1124f;
     private const float QuickSlotWidth = 282f;
     private const float QuickFrameHeight = GridCellSize;            // 69 — как ячейка сетки
@@ -62,7 +68,7 @@ public partial class InventoryUI
     private const float QuickLabelHeight = 34f;                     // верх колонки под заголовок «ЭКИПИРОВАНО»
     private const float StageAspect = 1.9268f;
     // Сетка: панель 416x347 с обводкой 1 px, внутри 6x5 ячеек по 69 px без зазоров.
-    // Данных только на 16 ячеек (Inventory.DefaultCapacity): остальные — пустые плашки.
+    // Размер совпадает с моделью Inventory.DefaultCapacity (30 ячеек, 6 колонок).
     private const int DisplayColumns = 6;
     private const int DisplayRows = 5;
     private const float GridRight = 0.1313f;
@@ -89,7 +95,13 @@ public partial class InventoryUI
     private static Sprite _polaroidShadowSprite;
     // Растровые PNG панели грузятся из Resources один раз и живут до перезагрузки домена.
     private static Sprite _polaroidSprite;
-    private static Sprite _healthSprite;
+    private static Sprite _portraitSprite;
+    private static Sprite _healthGreenSprite;
+    private static Sprite _healthYellowSprite;
+    private static Sprite _healthRedSprite;
+    // Бумажка на поляроиде и игрок, чьи события HP меняют её цвет.
+    private Image _healthTicketImage;
+    private PlayerHealth _playerHealth;
 
     private void BuildCanvas()
     {
@@ -222,7 +234,7 @@ public partial class InventoryUI
 
         // Своя тень не нужна: она уже нарисована в растре, вторая копия давала двойной контур.
 
-        // Снимок: портрет героя появится позже, пока тёмное поле. Лежит ПОД рамкой,
+        // Снимок: тёмная подложка + портрет героя. Лежит ПОД рамкой,
         // потому что окно в текстуре рамки полностью прозрачное.
         RectTransform photo = CreateBlock("Photo", rect, new Color32(0x15, 0x14, 0x13, 0xFF));
         photo.anchorMin = new Vector2(PhotoLeft, 1f - PhotoBottom);
@@ -230,13 +242,22 @@ public partial class InventoryUI
         photo.offsetMin = Vector2.zero;
         photo.offsetMax = Vector2.zero;
 
-        TMP_Text placeholder = CreateText("Placeholder", photo);
-        placeholder.text = "ПОРТРЕТ";
-        placeholder.fontSize = 14f;
-        placeholder.characterSpacing = 6f;
-        placeholder.color = new Color(1f, 1f, 1f, 0.12f);
-        placeholder.alignment = TextAlignmentOptions.Center;
-        Stretch(placeholder.rectTransform, 0f);
+        // Портрет героя (кроп без белых полей под пропорции окна); без него — старая надпись-заглушка.
+        Sprite portrait = LoadUiSprite(PortraitSpritePath, ref _portraitSprite);
+        if (portrait != null)
+        {
+            CreateSpriteBlock("Portrait", photo, portrait, Color.white);
+        }
+        else
+        {
+            TMP_Text placeholder = CreateText("Placeholder", photo);
+            placeholder.text = "ПОРТРЕТ";
+            placeholder.fontSize = 14f;
+            placeholder.characterSpacing = 6f;
+            placeholder.color = new Color(1f, 1f, 1f, 0.12f);
+            placeholder.alignment = TextAlignmentOptions.Center;
+            Stretch(placeholder.rectTransform, 0f);
+        }
 
         // Наклон листа уже нарисован в текстуре, поэтому поворот в коде не нужен.
         // Тинт приглушает бумагу до тона кадра — на референсе она не самый яркий объект.
@@ -314,7 +335,7 @@ public partial class InventoryUI
     // Возвращает rect записки: тень от поляроида добавляется её дочерним объектом.
     private RectTransform BuildHealthTicket(RectTransform parent)
     {
-        Sprite note = LoadUiSprite(HealthSpritePath, ref _healthSprite);
+        Sprite note = LoadHealthSprite(HealthTicketKind.Red);
         // Пропорции картинки не искажаем: высоту считаем от ширины записки.
         float aspect = note != null ? note.rect.height / note.rect.width : HealthAspectFallback;
         Vector2 size = new Vector2(HealthWidth, HealthWidth * aspect);
@@ -322,13 +343,90 @@ public partial class InventoryUI
         // Своя тень по контуру уже нарисована в растре — вторая копия давала двойной контур.
         RectTransform ticket = CreateSpriteBlock("HealthTicket", parent, note, HealthTint);
         // Пропорции держит сам Image: если size где-то разойдётся, растр не сплющится.
-        ticket.GetComponent<Image>().preserveAspect = true;
+        _healthTicketImage = ticket.GetComponent<Image>();
+        _healthTicketImage.preserveAspect = true;
         PlaceTopLeft(ticket, HealthX, HealthY, size);
 
         // Маска по альфе растра: дочерняя тень обрезается точно по контуру бумаги.
         Mask mask = ticket.gameObject.AddComponent<Mask>();
         mask.showMaskGraphic = true;
         return ticket;
+    }
+
+    // Подписка на события игрока: бумажка меняет цвет при уроне, лечении и смерти.
+    private void BindPlayerHealth()
+    {
+        if (_playerHealth != null) return;
+
+        _playerHealth = FindFirstObjectByType<PlayerHealth>();
+        if (_playerHealth == null) return;
+
+        _playerHealth.OnPlayerDamaged += HandlePlayerHealthChanged;
+        _playerHealth.OnPlayerHealed += HandlePlayerHealthChanged;
+        _playerHealth.OnPlayerDied += HandlePlayerDied;
+        RefreshHealthTicket();
+    }
+
+    private void UnbindPlayerHealth()
+    {
+        if (_playerHealth == null) return;
+
+        _playerHealth.OnPlayerDamaged -= HandlePlayerHealthChanged;
+        _playerHealth.OnPlayerHealed -= HandlePlayerHealthChanged;
+        _playerHealth.OnPlayerDied -= HandlePlayerDied;
+        _playerHealth = null;
+    }
+
+    // Сцена перезагрузилась после смерти — ищем нового игрока и обновляем бумажку.
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        UnbindPlayerHealth();
+        BindPlayerHealth();
+        RefreshHealthTicket();
+    }
+
+    private void HandlePlayerHealthChanged(float amount)
+    {
+        RefreshHealthTicket();
+    }
+
+    private void HandlePlayerDied()
+    {
+        ApplyHealthTicket(HealthTicketKind.Red);
+    }
+
+    // Пересчитывает цвет бумажки по текущему HP; без игрока держим красную.
+    private void RefreshHealthTicket()
+    {
+        if (_playerHealth == null)
+        {
+            ApplyHealthTicket(HealthTicketKind.Red);
+            return;
+        }
+
+        ApplyHealthTicket(HealthTicketState.Evaluate(_playerHealth.CurrentHealth, _playerHealth.MaxHealth));
+    }
+
+    private void ApplyHealthTicket(HealthTicketKind kind)
+    {
+        if (_healthTicketImage == null) return;
+
+        Sprite sprite = LoadHealthSprite(kind);
+        if (sprite != null) _healthTicketImage.sprite = sprite;
+    }
+
+    // Кэширует три спрайта бумажек: зелёную, жёлтую и красную (общий холст 1185×234).
+    private static Sprite LoadHealthSprite(HealthTicketKind kind)
+    {
+        switch (kind)
+        {
+            case HealthTicketKind.Green:
+                return LoadUiSprite(HealthSpritePrefix + "green", ref _healthGreenSprite);
+            case HealthTicketKind.Yellow:
+                return LoadUiSprite(HealthSpritePrefix + "yellow", ref _healthYellowSprite);
+            default:
+                return LoadUiSprite(HealthSpritePrefix + "red", ref _healthRedSprite);
+        }
     }
 
     // «ЭКИПИРОВАНО»: подпись и три компактные строки (номер, иконка, имя, счётчик).
@@ -466,6 +564,11 @@ public partial class InventoryUI
             Image cell = _quickCellImages[i];
             Image icon = _quickIcons[i];
             RawImage preview = _quickPreviews[i];
+
+            // Повёрнутый в сетке предмет остаётся повёрнутым и в быстром слоте.
+            // Превью — дочерний объект иконки, поэтому поворот её RectTransform крутит и его.
+            bool rotated = slot != null && !slot.IsEmpty && slot.Rotated;
+            ApplyOrientation(icon.rectTransform, rotated, QuickSlotWidth - 2f, QuickFrameHeight - 2f, 4f);
 
             // Предмет в руках подсвечивается белой рамкой, заливка при этом не меняется.
             Image frameImage = cell.transform.parent.GetComponent<Image>();
